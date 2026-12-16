@@ -36,6 +36,7 @@ h1 {
   display: flex;
   justify-content: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .controls button {
@@ -48,8 +49,72 @@ h1 {
   cursor: pointer;
 }
 
-.controls button:hover {
+.controls button:hover:not(:disabled) {
   background: #1e56c9;
+}
+
+.controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.controls button.btn-stop {
+  background: #dc2626;
+}
+
+.controls button.btn-stop:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.breath-hud {
+  background: #141b24;
+  border: 1px solid #263140;
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.breath-phase {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.2;
+}
+
+.breath-meta {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.breath-countdown {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #8fd3ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.breath-round {
+  font-size: 0.95rem;
+  color: #94a3b8;
+}
+
+.breath-warning {
+  font-size: 0.82rem;
+  color: #fbbf24;
 }
 
 .stage {
