@@ -1,0 +1,6 @@
+{
+  "name": "Napas Jernih AR — Uji Kamera",
+  "description": "Aplikasi uji kamera pelacakan wajah real-time menggunakan MediaPipe FaceLandmarker di Web Worker.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
