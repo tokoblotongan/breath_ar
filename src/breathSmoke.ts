@@ -64,6 +64,7 @@ export class BreathSmoke {
   private phase: Phase = 'IDLE';
   private debt = 0;
   private releaseRate = 0;
+  private made = 0;
   private input: BreathInput | null = null;
   private create: () => Canvas;
 
@@ -80,21 +81,22 @@ export class BreathSmoke {
 
   clear() { this.parts = []; this.phase = 'IDLE'; }
 
-  // Tempat parkir awan: lengkungan di atas dan samping kepala.
   private slotPos(p: P): Point {
     const f = this.input!.face!;
-    const a = p.slot + Math.sin(this.time * 0.35 + p.rot) * 0.18;
-    const r = f.width * p.rad;
+    const W = f.width;
+    const a = p.slot + Math.sin(this.time * 0.6 + p.rot) * 0.035;
     return {
-      x: f.crown.x + Math.cos(a) * r * 1.05 + Math.sin(this.time * 0.9 + p.rot) * 4,
-      y: Math.max(14, f.crown.y + f.width * 0.25 + Math.sin(a) * r * 0.65),
+      x: f.crown.x + Math.cos(a) * W * (0.72 + p.rad),
+      y: Math.max(W * 0.12, f.crown.y - W * 0.14 + Math.sin(a) * W * (0.3 + p.rad)),
     };
   }
+
+  private nextSlot() { return (this.made++ * 0.618034) % 1; }
 
   private make(state: State, x: number, y: number): P {
     return {
       state, x, y, vx: 0, vy: 0, sx: x, sy: y, t: 0, dur: 1,
-      slot: Math.PI * (1 + Math.random()), rad: 0.55 + Math.random() * 0.35,
+      slot: Math.PI * (1.12 + 0.76 * this.nextSlot()), rad: (Math.random() - 0.5) * 0.09,
       rot: Math.random() * 6.28, spin: (Math.random() - 0.5) * 0.8,
       sprite: Math.floor(Math.random() * 6), size: 0, alpha: 0,
       side: Math.random() < 0.5 ? -1 : 1, fromNose: false,
@@ -156,7 +158,7 @@ export class BreathSmoke {
       if (p.state === 'pool') {
         const to = this.slotPos(p), k = 1 - Math.exp(-3 * dt);
         p.x += (to.x - p.x) * k; p.y += (to.y - p.y) * k;
-        p.size += (W * 0.42 - p.size) * k; p.alpha += (0.3 - p.alpha) * k;
+        p.size += (W * 0.28 - p.size) * k; p.alpha += (0.26 - p.alpha) * k;
       } else if (p.state === 'inhale') {
         p.t += dt / p.dur;
         const t = Math.min(1, p.t), e = t * t * (3 - 2 * t);
