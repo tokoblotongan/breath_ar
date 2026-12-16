@@ -65,6 +65,8 @@ export class BreathSmoke {
   private debt = 0;
   private releaseRate = 0;
   private made = 0;
+  /** true pada tema Awan: awan parkir diganti CloudCrown. */
+  hidePool = false;
   private input: BreathInput | null = null;
   private create: () => Canvas;
 
@@ -81,6 +83,7 @@ export class BreathSmoke {
 
   clear() { this.parts = []; this.phase = 'IDLE'; }
 
+  // Tempat parkir awan: satu busur rapi sedikit di atas kepala.
   private slotPos(p: P): Point {
     const f = this.input!.face!;
     const W = f.width;
@@ -91,6 +94,7 @@ export class BreathSmoke {
     };
   }
 
+  // Urutan rasio emas: posisi tersebar rata, tanpa celah atau gumpalan.
   private nextSlot() { return (this.made++ * 0.618034) % 1; }
 
   private make(state: State, x: number, y: number): P {
@@ -201,6 +205,7 @@ export class BreathSmoke {
     if (!input?.face) return;
     ctx.save();
     for (const p of this.parts) {
+      if (this.hidePool && p.state === 'pool') continue;
       ctx.globalAlpha = p.alpha;
       ctx.save();
       ctx.translate(p.x, p.y);

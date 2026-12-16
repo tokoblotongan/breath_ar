@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, useCallback, type RefObject } from 'react';
 import { BreathSmoke, type BreathInput } from './breathSmoke';
+import { CloudCrown, MOODS, type Mood } from './cloudCrown';
 import type { BreathTimerRefData } from './useBreathTimer';
 import type { WorkerRequest, WorkerResponse } from './vision.worker';
+
+export type VisualStyle = 'asap' | 'awan';
 
 export interface LandmarkPoint {
   x: number;
@@ -26,7 +29,9 @@ export function useFaceTracking(
   canvasRef: RefObject<HTMLCanvasElement | null>,
   breathRef: RefObject<BreathTimerRefData>,
   showPoints: boolean,
+  style: VisualStyle,
   themeColors: string[],
+  mood: Mood,
   onStopTimer?: () => void
 ) {
   const [debug, setDebug] = useState<TrackingDebug>({
@@ -40,8 +45,16 @@ export function useFaceTracking(
   });
 
   const smokeRef = useRef<BreathSmoke | null>(null);
+  const cloudRef = useRef<CloudCrown | null>(null);
+
+  const styleRef = useRef<VisualStyle>(style);
+  styleRef.current = style;
+
   const themeColorsRef = useRef<string[]>(themeColors);
   themeColorsRef.current = themeColors;
+
+  const moodRef = useRef<Mood>(mood);
+  moodRef.current = mood;
 
   const mouthOpenRef = useRef(false);
   const showPointsRef = useRef(showPoints);
@@ -71,14 +84,39 @@ export function useFaceTracking(
 
   const getSmoke = useCallback(() => {
     if (!smokeRef.current) {
-      smokeRef.current = new BreathSmoke(themeColorsRef.current);
+      const isAwan = styleRef.current === 'awan';
+      const smoke = new BreathSmoke(
+        isAwan ? MOODS[moodRef.current].stream : themeColorsRef.current
+      );
+      smoke.hidePool = isAwan;
+      smokeRef.current = smoke;
     }
     return smokeRef.current;
   }, []);
 
+  const getCloud = useCallback(() => {
+    if (!cloudRef.current) {
+      cloudRef.current = new CloudCrown(moodRef.current);
+    }
+    return cloudRef.current;
+  }, []);
+
   useEffect(() => {
-    smokeRef.current?.setTheme(themeColors);
-  }, [themeColors]);
+    const smoke = smokeRef.current;
+    const cloud = cloudRef.current;
+    if (style === 'awan') {
+      if (smoke) {
+        smoke.hidePool = true;
+        smoke.setTheme(MOODS[mood].stream);
+      }
+      cloud?.setMood(mood);
+    } else {
+      if (smoke) {
+        smoke.hidePool = false;
+        smoke.setTheme(themeColors);
+      }
+    }
+  }, [style, themeColors, mood]);
 
   const clearSmoke = useCallback(() => {
     smokeRef.current?.clear();
@@ -105,6 +143,13 @@ export function useFaceTracking(
 
     onStopTimerRef.current?.();
     smokeRef.current?.clear();
+    cloudRef.current?.update(0, {
+      phase: 'IDLE',
+      phaseSec: 0,
+      face: null,
+      mouthOpen: false,
+      exit: 'any',
+    });
 
     const canvas = canvasRef.current;
     if (canvas) {
@@ -205,16 +250,28 @@ export function useFaceTracking(
         }
       }
 
-      const smoke = getSmoke();
       const { phase, phaseSec, exit } = breathRef.current;
-      smoke.update(dtDetik, {
+      const input: BreathInput = {
         phase,
         phaseSec,
         face,
         mouthOpen: mouthOpenRef.current,
         exit,
-      });
-      smoke.draw(ctx);
+      };
+
+      const smoke = getSmoke();
+      if (styleRef.current === 'awan') {
+        const cloud = getCloud();
+        smoke.hidePool = true;
+        cloud.update(dtDetik, input);
+        smoke.update(dtDetik, input);
+        cloud.draw(ctx);
+        smoke.draw(ctx);
+      } else {
+        smoke.hidePool = false;
+        smoke.update(dtDetik, input);
+        smoke.draw(ctx);
+      }
 
       if (showPointsRef.current && s) {
         const p98 = s[98];
@@ -243,7 +300,7 @@ export function useFaceTracking(
         }
       }
     },
-    [canvasRef, videoRef, breathRef, getSmoke]
+    [canvasRef, videoRef, breathRef, getSmoke, getCloud]
   );
 
   const updateDebug = useCallback((now: number) => {
@@ -357,6 +414,7 @@ export function useFaceTracking(
       await video.play();
 
       getSmoke();
+      getCloud();
 
       if (!workerRef.current) {
         const worker = new Worker(new URL('./vision.worker.ts', import.meta.url), {
@@ -419,7 +477,7 @@ export function useFaceTracking(
       stopCamera();
       return false;
     }
-  }, [videoRef, getSmoke, loop, stopCamera]);
+  }, [videoRef, getSmoke, getCloud, loop, stopCamera]);
 
   useEffect(() => {
     return () => {

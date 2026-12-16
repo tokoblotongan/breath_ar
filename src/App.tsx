@@ -1,4 +1,5 @@
 import { useRef, useState, useCallback } from 'react';
+import { MOODS, type Mood } from './cloudCrown';
 import {
   SMOKE_THEMES,
   TECHNIQUES,
@@ -6,7 +7,13 @@ import {
   type Technique,
 } from './techniques';
 import { useBreathTimer } from './useBreathTimer';
-import { useFaceTracking } from './useFaceTracking';
+import { useFaceTracking, type VisualStyle } from './useFaceTracking';
+
+const CLOUD_MOODS: { id: Mood; label: string }[] = [
+  { id: 'cerah', label: 'Cerah' },
+  { id: 'ungu', label: 'Ungu' },
+  { id: 'biru', label: 'Biru' },
+];
 
 function phaseLabel(phase: string): string {
   switch (phase) {
@@ -36,7 +43,9 @@ export default function App() {
   const [showPoints, setShowPoints] = useState(false);
 
   const [technique, setTechnique] = useState<Technique>(TECHNIQUES[0]);
+  const [style, setStyle] = useState<VisualStyle>('asap');
   const [theme, setTheme] = useState<SmokeTheme>(SMOKE_THEMES[0]);
+  const [mood, setMood] = useState<Mood>('cerah');
 
   const {
     state: breath,
@@ -50,7 +59,9 @@ export default function App() {
     canvasRef,
     timerRef,
     showPoints,
+    style,
     theme.colors,
+    mood,
     stopBreath
   );
 
@@ -130,30 +141,81 @@ export default function App() {
         </div>
 
         <div className="option-row">
-          <span className="option-label">Warna</span>
-          <div className="theme-buttons" role="group" aria-label="Warna asap">
-            {SMOKE_THEMES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`theme-btn ${theme.id === item.id ? 'active' : ''}`}
-                aria-pressed={theme.id === item.id}
-                onClick={() => setTheme(item)}
-              >
-                <span
-                  className="theme-swatch"
-                  style={{
-                    background:
-                      item.colors.length > 1
-                        ? `linear-gradient(135deg, ${item.colors.join(', ')})`
-                        : item.colors[0],
-                  }}
-                />
-                {item.name}
-              </button>
-            ))}
+          <span className="option-label">Gaya</span>
+          <div className="style-buttons" role="group" aria-label="Gaya visual">
+            <button
+              type="button"
+              className={`theme-btn ${style === 'asap' ? 'active' : ''}`}
+              aria-pressed={style === 'asap'}
+              onClick={() => setStyle('asap')}
+            >
+              Asap
+            </button>
+            <button
+              type="button"
+              className={`theme-btn ${style === 'awan' ? 'active' : ''}`}
+              aria-pressed={style === 'awan'}
+              onClick={() => setStyle('awan')}
+            >
+              Awan
+            </button>
           </div>
         </div>
+
+        {style === 'asap' ? (
+          <div className="option-row">
+            <span className="option-label">Warna</span>
+            <div className="theme-buttons" role="group" aria-label="Warna asap">
+              {SMOKE_THEMES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`theme-btn ${theme.id === item.id ? 'active' : ''}`}
+                  aria-pressed={theme.id === item.id}
+                  onClick={() => setTheme(item)}
+                >
+                  <span
+                    className="theme-swatch"
+                    style={{
+                      background:
+                        item.colors.length > 1
+                          ? `linear-gradient(135deg, ${item.colors.join(', ')})`
+                          : item.colors[0],
+                    }}
+                  />
+                  {item.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="option-row">
+            <span className="option-label">Suasana</span>
+            <div className="mood-buttons" role="group" aria-label="Suasana awan">
+              {CLOUD_MOODS.map((item) => {
+                const aura = MOODS[item.id].aura;
+                const shade = MOODS[item.id].shade;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`theme-btn ${mood === item.id ? 'active' : ''}`}
+                    aria-pressed={mood === item.id}
+                    onClick={() => setMood(item.id)}
+                  >
+                    <span
+                      className="theme-swatch"
+                      style={{
+                        background: `linear-gradient(135deg, rgb(${aura.join(',')}), rgb(${shade.join(',')}))`,
+                      }}
+                    />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="breath-hud">
