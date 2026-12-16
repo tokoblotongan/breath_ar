@@ -26,6 +26,7 @@ export function useFaceTracking(
   canvasRef: RefObject<HTMLCanvasElement | null>,
   breathRef: RefObject<BreathTimerRefData>,
   showPoints: boolean,
+  themeColors: string[],
   onStopTimer?: () => void
 ) {
   const [debug, setDebug] = useState<TrackingDebug>({
@@ -39,6 +40,9 @@ export function useFaceTracking(
   });
 
   const smokeRef = useRef<BreathSmoke | null>(null);
+  const themeColorsRef = useRef<string[]>(themeColors);
+  themeColorsRef.current = themeColors;
+
   const mouthOpenRef = useRef(false);
   const showPointsRef = useRef(showPoints);
   showPointsRef.current = showPoints;
@@ -67,10 +71,14 @@ export function useFaceTracking(
 
   const getSmoke = useCallback(() => {
     if (!smokeRef.current) {
-      smokeRef.current = new BreathSmoke();
+      smokeRef.current = new BreathSmoke(themeColorsRef.current);
     }
     return smokeRef.current;
   }, []);
+
+  useEffect(() => {
+    smokeRef.current?.setTheme(themeColors);
+  }, [themeColors]);
 
   const clearSmoke = useCallback(() => {
     smokeRef.current?.clear();
@@ -198,13 +206,13 @@ export function useFaceTracking(
       }
 
       const smoke = getSmoke();
-      const { phase, phaseSec } = breathRef.current;
+      const { phase, phaseSec, exit } = breathRef.current;
       smoke.update(dtDetik, {
         phase,
         phaseSec,
         face,
         mouthOpen: mouthOpenRef.current,
-        exit: 'any',
+        exit,
       });
       smoke.draw(ctx);
 

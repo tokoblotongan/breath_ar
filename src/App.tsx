@@ -1,4 +1,10 @@
 import { useRef, useState, useCallback } from 'react';
+import {
+  SMOKE_THEMES,
+  TECHNIQUES,
+  type SmokeTheme,
+  type Technique,
+} from './techniques';
 import { useBreathTimer } from './useBreathTimer';
 import { useFaceTracking } from './useFaceTracking';
 
@@ -17,6 +23,11 @@ function phaseLabel(phase: string): string {
   }
 }
 
+function formatPattern(t: Technique): string {
+  const { INHALE, HOLD_IN, EXHALE, HOLD_OUT } = t.durations;
+  return `${INHALE}-${HOLD_IN}-${EXHALE}-${HOLD_OUT}`;
+}
+
 export default function App() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -24,13 +35,22 @@ export default function App() {
   const [cameraStarting, setCameraStarting] = useState(false);
   const [showPoints, setShowPoints] = useState(false);
 
-  const { state: breath, timerRef, start: startBreath, stop: stopBreath } = useBreathTimer();
+  const [technique, setTechnique] = useState<Technique>(TECHNIQUES[0]);
+  const [theme, setTheme] = useState<SmokeTheme>(SMOKE_THEMES[0]);
+
+  const {
+    state: breath,
+    timerRef,
+    start: startBreath,
+    stop: stopBreath,
+  } = useBreathTimer(technique);
 
   const { debug, startCamera, stopCamera, clearSmoke } = useFaceTracking(
     videoRef,
     canvasRef,
     timerRef,
     showPoints,
+    theme.colors,
     stopBreath
   );
 
@@ -56,6 +76,15 @@ export default function App() {
     clearSmoke();
   }, [stopBreath, clearSmoke]);
 
+  const handleTechniqueChange = useCallback(
+    (e: React.ChangeEvent<HTMLSelectElement>) => {
+      if (breath.running) return;
+      const found = TECHNIQUES.find((item) => item.id === e.target.value);
+      if (found) setTechnique(found);
+    },
+    [breath.running]
+  );
+
   return (
     <div className="app">
       <h1>Napas Jernih AR — Uji Kamera</h1>
@@ -78,6 +107,53 @@ export default function App() {
             Berhenti
           </button>
         )}
+      </div>
+
+      <div className="options-card">
+        <div className="option-row">
+          <label htmlFor="technique-select" className="option-label">
+            Teknik
+          </label>
+          <select
+            id="technique-select"
+            className="technique-select"
+            value={technique.id}
+            disabled={breath.running}
+            onChange={handleTechniqueChange}
+          >
+            {TECHNIQUES.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name} ({formatPattern(t)} • {t.rounds}x)
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="option-row">
+          <span className="option-label">Warna</span>
+          <div className="theme-buttons" role="group" aria-label="Warna asap">
+            {SMOKE_THEMES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`theme-btn ${theme.id === item.id ? 'active' : ''}`}
+                aria-pressed={theme.id === item.id}
+                onClick={() => setTheme(item)}
+              >
+                <span
+                  className="theme-swatch"
+                  style={{
+                    background:
+                      item.colors.length > 1
+                        ? `linear-gradient(135deg, ${item.colors.join(', ')})`
+                        : item.colors[0],
+                  }}
+                />
+                {item.name}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className="breath-hud">
