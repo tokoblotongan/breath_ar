@@ -1,0 +1,1051 @@
+
+### `src/progress.ts` (baru)
+
+```ts
+const STORAGE_KEY = 'nj.sessions';
+const SCHEMA_VERSION = 1;
+const MAX_SESSIONS = 200;
+
+export interface SessionRecord {
+  id: string;
+  startedAt: number; // epoch ms
+  day: string; // 'YYYY-MM-DD' lokal
+  techniqueId: string;
+  roundsPlanned: number;
+  roundsDone: number;
+  durationSec: number;
+  completed: boolean;
+}
+
+export interface ProgressStats {
+  sessionsToday: number;
+  streak: number;
+  totalMinutes: number;
+  week: boolean[]; // Senin..Minggu minggu ini
+  sessions: SessionRecord[];
+}
+
+interface StoredShape {
+  schemaVersion: number;
+  sessions: SessionRecord[];
+}
+
+function localDayString(ts: number): string {
+  const d = new Date(ts);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function dayOf(ts: number): string {
+  return localDayString(ts);
+}
+
+function readRaw(): StoredShape {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { schemaVersion: SCHEMA_VERSION, sessions: [] };
+    const parsed = JSON.parse(raw) as Partial<StoredShape>;
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      !Array.isArray(parsed.sessions)
+    ) {
+      return { schemaVersion: SCHEMA_VERSION, sessions: [] };
+    }
+    const valid = parsed.sessions.filter(
+      (s): s is SessionRecord =>
+        !!s &&
+        typeof s === 'object' &&
+        typeof (s as SessionRecord).id === 'string' &&
+        typeof (s as SessionRecord).startedAt === 'number' &&
+        typeof (s as SessionRecord).day === 'string' &&
+        typeof (s as SessionRecord).techniqueId === 'string' &&
+        typeof (s as SessionRecord).roundsPlanned === 'number' &&
+        typeof (s as SessionRecord).roundsDone === 'number' &&
+        typeof (s as SessionRecord).durationSec === 'number' &&
+        typeof (s as SessionRecord).completed === 'boolean'
+    );
+    return { schemaVersion: SCHEMA_VERSION, sessions: valid };
+  } catch {
+    return { schemaVersion: SCHEMA_VERSION, sessions: [] };
+  }
+}
+
+function writeRaw(data: StoredShape): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // abaikan quota / private mode
+  }
+}
+
+export function loadSessions(): SessionRecord[] {
+  const data = readRaw();
+  // urutkan terbaru dulu
+  return [...data.sessions].sort((a, b) => b.startedAt - a.startedAt);
+}
+
+export function saveSession(rec: SessionRecord): void {
+  const data = readRaw();
+  const next = [...data.sessions, rec].sort((a, b) => a.startedAt - b.startedAt);
+  // buang yang lama jika > MAX_SESSIONS
+  while (next.length > MAX_SESSIONS) next.shift();
+  writeRaw({ schemaVersion: SCHEMA_VERSION, sessions: next });
+}
+
+export function clearSessions(): void {
+  writeRaw({ schemaVersion: SCHEMA_VERSION, sessions: [] });
+}
+
+function daysBetween(a: string, b: string): number {
+  // selisih hari kalender lokal antara dua string YYYY-MM-DD
+  const [ay, am, ad] = a.split('-').map(Number);
+  const [by, bm, bd] = b.split('-').map(Number);
+  const da = new Date(ay, am - 1, ad).getTime();
+  const db = new Date(by, bm - 1, bd).getTime();
+  return Math.round((db - da) / 86400000);
+}
+
+export function getStats(now: number = Date.now()): ProgressStats {
+  const sessions = loadSessions();
+  const todayStr = localDayString(now);
+
+  // sesi hari ini
+  const sessionsToday = sessions.filter((s) => s.day === todayStr).length;
+
+  // total menit
+  const totalSec = sessions.reduce((acc, s) => acc + s.durationSec, 0);
+  const totalMinutes = Math.round(totalSec / 60);
+
+  // streak: hari berurutan yang ada sesinya; jika hari ini belum, hitung dari kemarin
+  const daySet = new Set(sessions.map((s) => s.day));
+  let streak = 0;
+  let cursor = todayStr;
+  if (!daySet.has(cursor)) {
+    // cek kemarin
+    const yesterday = localDayString(now - 86400000);
+    if (!daySet.has(yesterday)) {
+      streak = 0;
+    } else {
+      cursor = yesterday;
+    }
+  }
+  if (streak === 0 && daySet.has(cursor)) {
+    // hitung mundur
+    while (daySet.has(cursor)) {
+      streak += 1;
+      const [y, m, d] = cursor.split('-').map(Number);
+      const prev = new Date(y, m - 1, d - 1);
+      cursor = localDayString(prev.getTime());
+      // pengaman
+      if (streak > 3650) break;
+    }
+  }
+
+  // week: Senin..Minggu minggu ini (lokal)
+  const nowDate = new Date(now);
+  const dayIdx = (nowDate.getDay() + 6) % 7; // 0=Senin .. 6=Minggu
+  const monday = new Date(
+    nowDate.getFullYear(),
+    nowDate.getMonth(),
+    nowDate.getDate() - dayIdx
+  );
+  const week: boolean[] = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(
+      monday.getFullYear(),
+      monday.getMonth(),
+      monday.getDate() + i
+    );
+    const ds = localDayString(d.getTime());
+    week.push(daySet.has(ds));
+  }
+
+  return {
+    sessionsToday,
+    streak,
+    totalMinutes,
+    week,
+    sessions,
+  };
+}
+
+export function exportJSON(): string {
+  const data = readRaw();
+  return JSON.stringify(
+    { schemaVersion: SCHEMA_VERSION, sessions: data.sessions },
+    null,
+    2
+  );
+}
+
+export function lastNDays(now: number, n: number): string[] {
+  const out: string[] = [];
+  for (let i = n - 1; i >= 0; i--) {
+    out.push(localDayString(now - i * 86400000));
+  }
+  return out;
+}
+
+// util kecil untuk memastikan daysBetween tidak dibuang oleh noUnusedLocals
+export function _daysBetween(a: string, b: string): number {
+  return daysBetween(a, b);
+}
+```
+
+---
+
+### `src/WeekRow.tsx` (baru)
+
+```tsx
+export interface WeekRowProps {
+  week: boolean[]; // 7 nilai, Senin..Minggu
+  todayIndex: number; // 0..6 (0=Senin)
+}
+
+const LABELS = ['S', 'S', 'R', 'K', 'J', 'S', 'M'];
+
+export default function WeekRow({ week, todayIndex }: WeekRowProps) {
+  return (
+    <div className="week-row" role="list" aria-label="Minggu ini">
+      {LABELS.map((label, i) => {
+        const done = !!week[i];
+        const isToday = i === todayIndex;
+        return (
+          <div
+            key={i}
+            role="listitem"
+            className={
+              'week-cell' +
+              (done ? ' week-cell-done' : '') +
+              (isToday ? ' week-cell-today' : '')
+            }
+            title={`${label}${isToday ? ' (hari ini)' : ''}`}
+          >
+            <span className="week-star">{done ? '★' : ''}</span>
+            <span className="week-label">{label}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+```
+
+---
+
+### `src/App.tsx` (diubah)
+
+```tsx
+import { useRef, useState, useCallback, useEffect } from 'react';
+import { useFaceTracking, type FrameInfo } from './useFaceTracking';
+import { useBreathTimer, type BreathPhase } from './useBreathTimer';
+import { BreathSmoke } from './breathSmoke';
+import { StarBurst } from './stars';
+import { Chime } from './chime';
+import {
+  saveSession,
+  getStats,
+  exportJSON,
+  clearSessions,
+  dayOf,
+  type SessionRecord,
+  type ProgressStats,
+} from './progress';
+import WeekRow from './WeekRow';
+
+const TECHNIQUE_ID = 'napas-4-4-4-4';
+const TECHNIQUE_NAME = 'Napas 4-4-4-4';
+const MIN_DURATION_SEC = 20;
+
+export default function App() {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const smokeRef = useRef<BreathSmoke | null>(null);
+  if (!smokeRef.current) {
+    smokeRef.current = new BreathSmoke();
+  }
+
+  const starsRef = useRef<StarBurst | null>(null);
+  if (!starsRef.current) {
+    starsRef.current = new StarBurst();
+  }
+
+  const chimeRef = useRef<Chime | null>(null);
+  if (!chimeRef.current) {
+    chimeRef.current = new Chime();
+  }
+
+  const [cameraOn, setCameraOn] = useState(false);
+  const [showPoints, setShowPoints] = useState(false);
+  const [chimeOn, setChimeOn] = useState(chimeRef.current.isEnabled());
+  const [sessionComplete, setSessionComplete] = useState(false);
+  const [progressOpen, setProgressOpen] = useState(false);
+  const [stats, setStats] = useState<ProgressStats | null>(null);
+
+  const mouthOpenRef = useRef(false);
+  const breathPhaseRef = useRef<BreathPhase>('IDLE');
+  const breathPhaseSecRef = useRef(0);
+  const lastFaceRef = useRef<FrameInfo['face']>(null);
+  const lastPhaseRef = useRef<BreathPhase>('IDLE');
+  const sessionDoneHandledRef = useRef(false);
+
+  // Pencatatan sesi
+  const sessionStartRef = useRef<number | null>(null);
+  const sessionRoundsDoneRef = useRef<number>(0);
+
+  const { state: breath, start: startBreath, stop: stopBreath } = useBreathTimer();
+
+  useEffect(() => {
+    breathPhaseRef.current = breath.phase;
+    breathPhaseSecRef.current = breath.phaseSec;
+  }, [breath.phase, breath.phaseSec]);
+
+  // chime saat fase berganti
+  useEffect(() => {
+    const prev = lastPhaseRef.current;
+    const cur = breath.phase;
+    if (prev !== cur) {
+      if (cur === 'INHALE') chimeRef.current?.inhale();
+      else if (cur === 'HOLD_IN' || cur === 'HOLD_OUT') chimeRef.current?.hold();
+      else if (cur === 'EXHALE') chimeRef.current?.exhale();
+      lastPhaseRef.current = cur;
+    }
+  }, [breath.phase]);
+
+  const loadStats = useCallback(() => {
+    setStats(getStats(Date.now()));
+  }, []);
+
+  // saat sesi selesai
+  useEffect(() => {
+    const finished =
+      !breath.running && breath.round >= breath.totalRounds && breath.round > 0;
+    if (finished && !sessionDoneHandledRef.current) {
+      sessionDoneHandledRef.current = true;
+      setSessionComplete(true);
+      chimeRef.current?.done();
+      smokeRef.current?.clear();
+      const face = lastFaceRef.current;
+      if (face) {
+        starsRef.current?.start(face);
+      }
+      // finalisasi sesi (completed = true)
+      finalizeSession(true);
+      loadStats();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [breath.running, breath.round, breath.totalRounds]);
+
+  // fungsi finalisasi sesi: simpan lalu kosongkan ref
+  const finalizeSession = useCallback(
+    (completed: boolean) => {
+      const startTs = sessionStartRef.current;
+      if (startTs === null) return;
+      sessionStartRef.current = null;
+
+      const now = Date.now();
+      const durationSec = Math.max(0, Math.round((now - startTs) / 1000));
+      if (durationSec < MIN_DURATION_SEC) {
+        sessionRoundsDoneRef.current = 0;
+        return;
+      }
+
+      const roundsPlanned = breath.totalRounds || 5;
+      let roundsDone: number;
+      if (completed) {
+        roundsDone = roundsPlanned;
+      } else {
+        const r = Math.max(0, breath.round - 1);
+        roundsDone = Math.min(roundsPlanned, r);
+      }
+
+      const rec: SessionRecord = {
+        id: `${startTs}-${Math.random().toString(36).slice(2, 8)}`,
+        startedAt: startTs,
+        day: dayOf(startTs),
+        techniqueId: TECHNIQUE_ID,
+        roundsPlanned,
+        roundsDone,
+        durationSec,
+        completed,
+      };
+      saveSession(rec);
+      sessionRoundsDoneRef.current = 0;
+    },
+    [breath.totalRounds, breath.round]
+  );
+
+  const onFrame = useCallback((info: FrameInfo) => {
+    if (info.buka !== null) {
+      if (info.buka > 0.12) mouthOpenRef.current = true;
+      else if (info.buka < 0.08) mouthOpenRef.current = false;
+    }
+    lastFaceRef.current = info.face;
+
+    const canvas = canvasRef.current;
+    const smoke = smokeRef.current;
+    if (!canvas || !smoke) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const phase = breathPhaseRef.current;
+    const phaseSec = breathPhaseSecRef.current;
+
+    smoke.update(info.dt, {
+      phase,
+      phaseSec,
+      face: info.face,
+      mouthOpen: mouthOpenRef.current,
+      exit: 'any',
+    });
+    smoke.draw(ctx);
+
+    starsRef.current?.update(info.dt);
+    starsRef.current?.draw(ctx);
+  }, []);
+
+  const { debug, startCamera, stopCamera } = useFaceTracking(
+    videoRef,
+    canvasRef,
+    showPoints,
+    onFrame
+  );
+
+  const handleStart = useCallback(async () => {
+    setCameraOn(true);
+    await startCamera();
+  }, [startCamera]);
+
+  // hentikan kamera: jika sesi sedang berjalan, catat sebagai tidak selesai
+  const handleStop = useCallback(() => {
+    if (sessionStartRef.current !== null) {
+      finalizeSession(false);
+    }
+    setCameraOn(false);
+    stopCamera();
+    starsRef.current?.clear();
+  }, [stopCamera, finalizeSession]);
+
+  const handleStartBreath = useCallback(() => {
+    chimeRef.current?.unlock();
+    sessionDoneHandledRef.current = false;
+    setSessionComplete(false);
+    starsRef.current?.clear();
+    lastPhaseRef.current = 'IDLE';
+    sessionStartRef.current = Date.now();
+    sessionRoundsDoneRef.current = 0;
+    startBreath();
+  }, [startBreath]);
+
+  const handleStopBreath = useCallback(() => {
+    if (sessionStartRef.current !== null) {
+      finalizeSession(false);
+    }
+    stopBreath();
+    smokeRef.current?.clear();
+    starsRef.current?.clear();
+    lastPhaseRef.current = 'IDLE';
+    sessionDoneHandledRef.current = false;
+    setSessionComplete(false);
+    loadStats();
+  }, [stopBreath, finalizeSession, loadStats]);
+
+  // "Selesai" setelah sesi complete: sudah dicatat oleh effect; cukup reset UI
+  const handleSessionFinish = useCallback(() => {
+    stopBreath();
+    smokeRef.current?.clear();
+    starsRef.current?.clear();
+    lastPhaseRef.current = 'IDLE';
+    sessionDoneHandledRef.current = false;
+    setSessionComplete(false);
+  }, [stopBreath]);
+
+  const handleToggleChime = useCallback(() => {
+    const next = !chimeOn;
+    chimeRef.current?.setEnabled(next);
+    setChimeOn(next);
+  }, [chimeOn]);
+
+  const handleToggleProgress = useCallback(() => {
+    setProgressOpen((open) => {
+      const next = !open;
+      if (next) loadStats();
+      return next;
+    });
+  }, [loadStats]);
+
+  const handleExport = useCallback(() => {
+    const json = exportJSON();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Riwayat Napas Jernih.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, []);
+
+  const handleClearHistory = useCallback(() => {
+    if (window.confirm('Hapus semua riwayat sesi? Tindakan ini tidak bisa dibatalkan.')) {
+      clearSessions();
+      loadStats();
+    }
+  }, [loadStats]);
+
+  let bigText = '';
+  switch (breath.phase) {
+    case 'INHALE':
+      bigText = 'Tarik napas...';
+      break;
+    case 'HOLD_IN':
+      bigText = 'Tahan...';
+      break;
+    case 'EXHALE':
+      bigText = 'Hembuskan...';
+      break;
+    case 'HOLD_OUT':
+      bigText = 'Tahan...';
+      break;
+    default:
+      bigText = '';
+  }
+
+  const todayIndex = (new Date().getDay() + 6) % 7; // 0=Senin..6=Minggu
+
+  return (
+    <div className="app">
+      <h1>Napas Jernih AR — Uji Kamera</h1>
+
+      <div className="controls">
+        {!cameraOn ? (
+          <button onClick={handleStart}>Mulai Kamera</button>
+        ) : (
+          <button onClick={handleStop}>Hentikan Kamera</button>
+        )}
+        <button
+          className="chime-btn"
+          onClick={handleToggleChime}
+          aria-label={chimeOn ? 'Matikan lonceng' : 'Nyalakan lonceng'}
+          title={chimeOn ? 'Lonceng aktif' : 'Lonceng mati'}
+        >
+          {chimeOn ? '🔔' : '🔕'}
+        </button>
+      </div>
+
+      <div className="breath-panel">
+        {sessionComplete ? (
+          <>
+            <div className="breath-big">
+              Sesi selesai! {breath.totalRounds} putaran {TECHNIQUE_NAME} tercapai.
+            </div>
+            <div className="breath-buttons">
+              <button onClick={handleSessionFinish}>Selesai</button>
+              <button onClick={handleStartBreath}>Ulangi</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="breath-big">{bigText || 'Siap'}</div>
+            {breath.running && (
+              <>
+                <div className="breath-count">{Math.ceil(breath.remaining)}s</div>
+                <div className="breath-round">
+                  Putaran {breath.round}/{breath.totalRounds}
+                </div>
+              </>
+            )}
+            <div className="breath-buttons">
+              {!breath.running ? (
+                <button onClick={handleStartBreath}>Mulai Napas</button>
+              ) : (
+                <button onClick={handleStopBreath}>Berhenti</button>
+              )}
+            </div>
+          </>
+        )}
+        <div className="breath-warning">Berhenti jika pusing.</div>
+      </div>
+
+      <div className="stage">
+        <div className="mirror-wrap">
+          <video ref={videoRef} autoPlay playsInline muted className="video" />
+          <canvas ref={canvasRef} className="canvas" />
+        </div>
+      </div>
+
+      <div className="controls">
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={showPoints}
+            onChange={(e) => setShowPoints(e.target.checked)}
+          />
+          Tampilkan titik hidung &amp; mulut
+        </label>
+      </div>
+
+      {/* Chip Progres */}
+      <div className="progress-chip-row">
+        <button className="progress-chip" onClick={handleToggleProgress}>
+          Progres {progressOpen ? '▴' : '▾'}
+        </button>
+      </div>
+
+      {progressOpen && stats && (
+        <div className="progress-panel">
+          <WeekRow week={stats.week} todayIndex={todayIndex} />
+
+          <div className="progress-numbers">
+            <div className="progress-num">
+              <div className="progress-num-val">{stats.sessionsToday}</div>
+              <div className="progress-num-label">Sesi Hari Ini</div>
+            </div>
+            <div className="progress-num">
+              <div className="progress-num-val">{stats.streak}</div>
+              <div className="progress-num-label">Beruntun</div>
+            </div>
+            <div className="progress-num">
+              <div className="progress-num-val">{stats.totalMinutes}</div>
+              <div className="progress-num-label">Total Menit</div>
+            </div>
+          </div>
+
+          <div className="progress-list-title">10 Sesi Terakhir</div>
+          {stats.sessions.length === 0 ? (
+            <div className="progress-empty">Belum ada sesi.</div>
+          ) : (
+            <ul className="progress-list">
+              {stats.sessions.slice(0, 10).map((s) => {
+                const d = new Date(s.startedAt);
+                const dateStr = `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+                const min = Math.floor(s.durationSec / 60);
+                const sec = s.durationSec % 60;
+                const durStr = `${min}:${String(sec).padStart(2, '0')}`;
+                return (
+                  <li key={s.id} className="progress-item">
+                    <span className="progress-item-date">{dateStr}</span>
+                    <span className="progress-item-tech">{TECHNIQUE_NAME}</span>
+                    <span className="progress-item-rounds">
+                      {s.roundsDone}/{s.roundsPlanned}
+                    </span>
+                    <span className="progress-item-dur">{durStr}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          <div className="progress-actions">
+            <button onClick={handleExport}>Ekspor riwayat</button>
+            <button className="danger" onClick={handleClearHistory}>
+              Hapus riwayat
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="debug">
+        <div>FPS layar: {debug.fps}</div>
+        <div>Deteksi per detik: {debug.detectionsPerSec}</div>
+        <div>Waktu deteksi: {debug.detectMs} ms</div>
+        <div>Wajah terdeteksi: {debug.found ? 'Ya' : 'Tidak'}</div>
+        <div>buka: {debug.buka !== null ? debug.buka.toFixed(3) : '-'}</div>
+        <div>
+          MULUT:{' '}
+          <span
+            className={
+              debug.mouth === 'TERBUKA'
+                ? 'mouth-open'
+                : debug.mouth === 'TERTUTUP'
+                ? 'mouth-closed'
+                : 'mouth-neutral'
+            }
+          >
+            {debug.mouth}
+          </span>
+        </div>
+        {debug.error && <div className="error">{debug.error}</div>}
+      </div>
+    </div>
+  );
+}
+```
+
+---
+
+### `src/style.css` (diubah — tambah gaya Progres & WeekRow)
+
+```css
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0b0f14;
+  color: #e8eef5;
+}
+
+.app {
+  min-height: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+h1 {
+  font-size: 1.1rem;
+  margin: 0;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.controls button {
+  background: #2a6df4;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.controls button:hover {
+  background: #1e56c9;
+}
+
+.chime-btn {
+  background: #263140;
+  padding: 8px 12px;
+  font-size: 1.1rem;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #ccc;
+}
+
+.stage {
+  display: flex;
+  justify-content: center;
+}
+
+.mirror-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+  transform: scaleX(-1);
+}
+
+.video,
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video {
+  display: block;
+}
+
+.canvas {
+  pointer-events: none;
+}
+
+.breath-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: #141b24;
+  border: 1px solid #263140;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.breath-big {
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+}
+
+.breath-count {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #8fd3ff;
+}
+
+.breath-round {
+  font-size: 0.9rem;
+  color: #9fb3c8;
+}
+
+.breath-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.breath-buttons button {
+  background: #2a6df4;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.breath-buttons button:hover {
+  background: #1e56c9;
+}
+
+.breath-warning {
+  font-size: 0.8rem;
+  color: #fbbf24;
+  text-align: center;
+}
+
+/* === Progres === */
+
+.progress-chip-row {
+  display: flex;
+  justify-content: center;
+}
+
+.progress-chip {
+  background: #263140;
+  color: #cfe2f5;
+  border: 1px solid #33445a;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.progress-chip:hover {
+  background: #2f3d50;
+}
+
+.progress-panel {
+  background: #141b24;
+  border: 1px solid #263140;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.week-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.week-cell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 0;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: #1b2430;
+  color: #7f93a8;
+  font-size: 0.75rem;
+}
+
+.week-cell-done {
+  background: #24384d;
+  color: #ffe9a8;
+}
+
+.week-cell-today {
+  border-color: #8fd3ff;
+}
+
+.week-star {
+  font-size: 0.85rem;
+  line-height: 1;
+  min-height: 0.85rem;
+}
+
+.week-label {
+  font-weight: 600;
+}
+
+.progress-numbers {
+  display: flex;
+  gap: 8px;
+}
+
+.progress-num {
+  flex: 1;
+  background: #1b2430;
+  border-radius: 10px;
+  padding: 8px 4px;
+  text-align: center;
+}
+
+.progress-num-val {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.progress-num-label {
+  font-size: 0.7rem;
+  color: #9fb3c8;
+}
+
+.progress-list-title {
+  font-size: 0.8rem;
+  color: #9fb3c8;
+  font-weight: 600;
+}
+
+.progress-empty {
+  font-size: 0.85rem;
+  color: #7f93a8;
+}
+
+.progress-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress-item {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto auto;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.78rem;
+  background: #1b2430;
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.progress-item-date {
+  color: #cfe2f5;
+}
+
+.progress-item-tech {
+  color: #9fb3c8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress-item-rounds {
+  color: #ffe9a8;
+  font-weight: 600;
+}
+
+.progress-item-dur {
+  color: #8fd3ff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.progress-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.progress-actions button {
+  flex: 1;
+  background: #2a6df4;
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.progress-actions button:hover {
+  background: #1e56c9;
+}
+
+.progress-actions button.danger {
+  background: #7a2a2a;
+}
+
+.progress-actions button.danger:hover {
+  background: #963636;
+}
+
+.debug {
+  background: #141b24;
+  border: 1px solid #263140;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.mouth-open {
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.mouth-closed {
+  color: #f87171;
+  font-weight: 700;
+}
+
+.mouth-neutral {
+  color: #fbbf24;
+}
+
+.error {
+  margin-top: 8px;
+  color: #fca5a5;
+  background: #3a1111;
+  padding: 8px;
+  border-radius: 6px;
+}
+```
+
+---
+
