@@ -13,69 +13,329 @@ body {
   font-family: system-ui, -apple-system, sans-serif;
   background: #0b0f14;
   color: #e8eef5;
+  transition: background-color 0.5s ease;
 }
 
 .app {
   min-height: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: 10px 12px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 h1 {
-  font-size: 1.05rem;
+  font-size: 1.2rem;
   margin: 0;
   text-align: center;
   letter-spacing: 0.02em;
 }
 
-.controls {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
+.home-sub {
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #9fb3c8;
 }
 
-.controls button {
-  background: #2a6df4;
+.app-carousel {
+  color: #1a2430;
+}
+
+.carousel-title {
+  font-size: 1.2rem;
+  margin: 0;
+  text-align: center;
+  color: #1a2430;
+}
+
+/* === Carousel === */
+.carousel-root {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  border-radius: 16px;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 14px;
+  background: #ffffff;
+  border-radius: 16px;
+  color: #1a2430;
+  box-shadow: 0 6px 20px rgba(26, 36, 48, 0.08);
+}
+
+.slide-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.slide-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.slide-pattern {
+  font-size: 0.85rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #4a5a6a;
+}
+
+.slide-tagline {
+  font-size: 0.9rem;
+  color: #4a5a6a;
+}
+
+.slide-art {
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide-art .breathing-art {
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide-art .breathing-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.slide-flow {
+  font-size: 0.82rem;
+  text-align: center;
+  color: #2a3644;
+  background: #f2f5f8;
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+
+.slide-tip {
+  font-size: 0.82rem;
+  text-align: center;
+  color: #5a6a7a;
+}
+
+.slide-start-btn {
+  width: 100%;
   color: #fff;
   border: none;
-  padding: 9px 16px;
-  border-radius: 8px;
-  font-size: 0.92rem;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.controls button:hover:not(:disabled) {
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.carousel-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: none;
+  background: #c4d0dc;
+  cursor: pointer;
+  padding: 0;
+}
+
+.carousel-dot-active {
+  width: 24px;
+  border-radius: 5px;
+}
+
+.carousel-warning {
+  font-size: 0.78rem;
+  text-align: center;
+  color: #5a6a7a;
+}
+
+/* === BreathingArt === */
+.breathing-art-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.breathing-art {
+  width: 70%;
+  max-width: 320px;
+  margin: 0 auto;
+  transform-origin: center center;
+}
+
+/* === Kartu teknik (beranda) === */
+.tech-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tech-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: #141b24;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: #e8eef5;
+  cursor: pointer;
+}
+
+.tech-card:hover {
+  background: #1b2430;
+}
+
+.tech-card-selected {
+  background: #1b2430;
+}
+
+.tech-accent {
+  width: 8px;
+  align-self: stretch;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.tech-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tech-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.tech-pattern {
+  font-size: 0.85rem;
+  color: #cfe2f5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tech-context {
+  font-size: 0.78rem;
+  color: #9fb3c8;
+}
+
+/* === Pratinjau fase === */
+.preview-panel {
+  background: #141b24;
+  border: 1px solid #263140;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preview-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #cfe2f5;
+}
+
+.preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.preview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #1b2430;
+  border: 1px solid #2f3d50;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  color: #e8eef5;
+}
+
+.preview-chip-icon {
+  width: 26px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.preview-chip-icon svg {
+  width: 100%;
+  height: auto;
+}
+
+.preview-arrow {
+  margin-left: 2px;
+  color: #7f93a8;
+}
+
+.preview-tips {
+  font-size: 0.8rem;
+  color: #fbbf24;
+}
+
+.big-start-btn {
+  background: #2a6df4;
+  color: #fff;
+  border: none;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+}
+
+.big-start-btn:hover {
   background: #1e56c9;
 }
 
-.controls button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.controls button.btn-stop {
-  background: #dc2626;
-}
-
-.controls button.btn-stop:hover:not(:disabled) {
-  background: #b91c1c;
-}
-
-.controls button.chime-btn {
-  background: #263140;
-  padding: 8px 12px;
-  font-size: 1.05rem;
-}
-
-.controls button.chime-btn:hover:not(:disabled) {
-  background: #334155;
-}
-
+/* === Pilihan gaya / warna / suasana === */
 .options-card {
   background: #141b24;
   border: 1px solid #263140;
@@ -95,23 +355,7 @@ h1 {
 .option-label {
   font-size: 0.82rem;
   color: #94a3b8;
-  min-width: 46px;
-}
-
-.technique-select {
-  flex: 1;
-  min-width: 0;
-  background: #0b0f14;
-  color: #e8eef5;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  padding: 7px 10px;
-  font-size: 0.88rem;
-}
-
-.technique-select:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+  min-width: 52px;
 }
 
 .style-buttons {
@@ -164,96 +408,62 @@ h1 {
   border: 1px solid rgba(255, 255, 255, 0.35);
 }
 
+/* === Header sesi === */
+.session-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.back-btn {
+  background: #263140;
+  color: #cfe2f5;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.back-btn:hover {
+  background: #2f3d50;
+}
+
+.session-tech-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.chime-btn {
+  background: #263140;
+  padding: 8px 12px;
+  font-size: 1.1rem;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.chime-btn:hover {
+  background: #334155;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .toggle {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   color: #cbd5e1;
   cursor: pointer;
-}
-
-.breath-hud {
-  background: #141b24;
-  border: 1px solid #263140;
-  border-radius: 10px;
-  padding: 10px 12px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.breath-phase {
-  font-size: 1.65rem;
-  font-weight: 700;
-  color: #f8fafc;
-  line-height: 1.2;
-}
-
-.breath-meta {
-  display: flex;
-  justify-content: center;
-  align-items: baseline;
-  gap: 14px;
-}
-
-.breath-countdown {
-  font-size: 1.45rem;
-  font-weight: 700;
-  color: #8fd3ff;
-  font-variant-numeric: tabular-nums;
-}
-
-.breath-round {
-  font-size: 0.9rem;
-  color: #94a3b8;
-}
-
-.breath-complete {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #fde68a;
-  line-height: 1.35;
-}
-
-.breath-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.breath-buttons button {
-  background: #2a6df4;
-  color: #fff;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-
-.breath-buttons button:hover:not(:disabled) {
-  background: #1e56c9;
-}
-
-.breath-buttons button.btn-secondary {
-  background: #334155;
-}
-
-.breath-buttons button.btn-secondary:hover:not(:disabled) {
-  background: #475569;
-}
-
-.breath-buttons button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.breath-warning {
-  font-size: 0.8rem;
-  color: #fbbf24;
 }
 
 .stage {
@@ -288,8 +498,108 @@ h1 {
   pointer-events: none;
 }
 
-/* === Progres === */
+.breath-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: #141b24;
+  border: 1px solid #263140;
+  border-radius: 10px;
+  padding: 12px;
+}
 
+.active-phase-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.active-phase-icon {
+  width: 96px;
+  flex-shrink: 0;
+}
+
+.active-phase-icon svg {
+  width: 100%;
+  height: auto;
+}
+
+.breath-big {
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+  line-height: 1.25;
+}
+
+.breath-count {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #8fd3ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.breath-round {
+  font-size: 0.9rem;
+  color: #9fb3c8;
+}
+
+.next-row {
+  font-size: 0.82rem;
+  color: #cfe2f5;
+  text-align: center;
+}
+
+.face-wait-msg {
+  font-size: 0.9rem;
+  color: #fbbf24;
+  text-align: center;
+}
+
+.breath-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.breath-buttons button {
+  background: #2a6df4;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.breath-buttons button:hover:not(:disabled) {
+  background: #1e56c9;
+}
+
+.breath-buttons button.btn-secondary {
+  background: #334155;
+}
+
+.breath-buttons button.btn-secondary:hover:not(:disabled) {
+  background: #475569;
+}
+
+.breath-buttons button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.breath-warning {
+  font-size: 0.8rem;
+  color: #fbbf24;
+  text-align: center;
+}
+
+/* === Progres === */
 .progress-chip-row {
   display: flex;
   justify-content: center;
@@ -518,4 +828,16 @@ h1 {
   background: #3a1111;
   padding: 8px;
   border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+  .breathing-art img {
+    animation: none !important;
+  }
+  .carousel-track {
+    scroll-behavior: auto;
+  }
 }

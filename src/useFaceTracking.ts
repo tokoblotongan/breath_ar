@@ -161,6 +161,11 @@ export function useFaceTracking(
 
     smoothedRef.current = null;
     latestRef.current = { found: false, points: null, ts: 0, ms: 0 };
+    setDebug((d) =>
+      d.found || d.buka !== null || d.mouth !== '-'
+        ? { ...d, found: false, buka: null, mouth: '-' }
+        : d
+    );
 
     onStopTimerRef.current?.();
     smokeRef.current?.clear();

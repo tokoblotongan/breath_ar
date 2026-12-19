@@ -1,0 +1,142 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import BreathingArt from './BreathingArt';
+import { exitLabel, patternFromDurations, TECHNIQUES } from './techniques';
+
+interface Props {
+  activeId: string;
+  onActiveChange: (id: string, index: number) => void;
+  onStart: () => void;
+}
+
+function phaseSummary(tech: (typeof TECHNIQUES)[number]): string {
+  const d = tech.durations;
+  const parts: string[] = [];
+  if (d.INHALE > 0) parts.push(`Tarik ${d.INHALE} dtk`);
+  if (d.HOLD_IN > 0) parts.push(`Tahan ${d.HOLD_IN} dtk`);
+  if (d.EXHALE > 0) parts.push(`Hembus ${d.EXHALE} dtk`);
+  if (d.HOLD_OUT > 0) parts.push(`Tahan ${d.HOLD_OUT} dtk`);
+  return parts.join(' → ') + ` (${exitLabel(tech.exit)})`;
+}
+
+export default function TechniqueCarousel({
+  activeId,
+  onActiveChange,
+  onStart,
+}: Props) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [index, setIndex] = useState<number>(() => {
+    const i = TECHNIQUES.findIndex((t) => t.id === activeId);
+    return i >= 0 ? i : 0;
+  });
+  const indexRef = useRef(index);
+  indexRef.current = index;
+  const rafRef = useRef<number | null>(null);
+
+  // sinkronkan initial scroll ke slide aktif
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const w = el.clientWidth;
+    el.scrollTo({ left: w * indexRef.current, behavior: 'auto' });
+  }, []);
+
+  const computeNearest = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const w = el.clientWidth || 1;
+    const i = Math.round(el.scrollLeft / w);
+    const clamped = Math.max(0, Math.min(TECHNIQUES.length - 1, i));
+    if (indexRef.current !== clamped) {
+      indexRef.current = clamped;
+      setIndex(clamped);
+      onActiveChange(TECHNIQUES[clamped].id, clamped);
+    }
+  }, [onActiveChange]);
+
+  const onScroll = useCallback(() => {
+    if (rafRef.current !== null) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      computeNearest();
+    });
+  }, [computeNearest]);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const goTo = useCallback(
+    (i: number) => {
+      const el = trackRef.current;
+      if (!el) return;
+      const clamped = Math.max(0, Math.min(TECHNIQUES.length - 1, i));
+      el.scrollTo({ left: el.clientWidth * clamped, behavior: 'smooth' });
+      indexRef.current = clamped;
+      setIndex(clamped);
+      onActiveChange(TECHNIQUES[clamped].id, clamped);
+    },
+    [onActiveChange]
+  );
+
+  const active = TECHNIQUES[index];
+
+  return (
+    <div className="carousel-root">
+      <div className="carousel-track" ref={trackRef} onScroll={onScroll}>
+        {TECHNIQUES.map((t, i) => {
+          const isActive = i === index;
+          return (
+            <section
+              key={t.id}
+              className="carousel-slide"
+              aria-hidden={!isActive}
+            >
+              <div className="slide-head">
+                <h2 className="slide-title">{t.name}</h2>
+                <div className="slide-pattern">{patternFromDurations(t)}</div>
+                <div className="slide-tagline">{t.tagline}</div>
+              </div>
+
+              <div className="slide-art">
+                <BreathingArt technique={t} running={isActive} />
+              </div>
+
+              <div className="slide-flow">{phaseSummary(t)}</div>
+              <div className="slide-tip">{t.tip}</div>
+
+              <button
+                type="button"
+                className="slide-start-btn"
+                style={{ background: t.accent }}
+                onClick={onStart}
+              >
+                Mulai
+              </button>
+            </section>
+          );
+        })}
+      </div>
+
+      <div className="carousel-dots" role="tablist" aria-label="Pilih teknik">
+        {TECHNIQUES.map((t, i) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={i === index}
+            aria-label={`Slide ${i + 1}: ${t.name}`}
+            className={
+              'carousel-dot' + (i === index ? ' carousel-dot-active' : '')
+            }
+            style={i === index ? { background: active.accent } : undefined}
+            onClick={() => goTo(i)}
+          />
+        ))}
+      </div>
+
+      <div className="carousel-warning">Berhenti jika pusing.</div>
+    </div>
+  );
+}

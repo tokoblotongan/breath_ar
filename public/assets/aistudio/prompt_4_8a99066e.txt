@@ -1,0 +1,1522 @@
+
+
+### `src/PhaseIcon.tsx` (baru — salin persis dari lampiran, tidak diubah)
+
+```tsx
+import type { CSSProperties } from 'react';
+
+export type IconPhase = 'INHALE' | 'HOLD_IN' | 'EXHALE' | 'HOLD_OUT';
+export type IconExit = 'mouth' | 'nose' | 'any';
+
+interface Props {
+  phase: IconPhase;
+  exit?: IconExit;     // dipakai pada EXHALE
+  accent?: string;     // warna cincin & aliran udara
+  animate?: boolean;   // false = gambar diam
+  className?: string;
+  style?: CSSProperties;
+}
+
+const HAIR = '#5d7791';
+const SKIN = '#b9c8dc';
+const SKIN_SHADE = '#8fa4c4';
+const SHIRT = '#86a1d0';
+
+const OUT_MOUTH = [
+  'M162 167C190 140 214 172 244 152C266 138 288 146 300 160',
+  'M160 170C192 196 224 160 254 186C272 200 294 194 306 178',
+  'M164 164C196 166 220 176 250 168C268 162 284 164 298 170',
+];
+const OUT_NOSE = [
+  'M172 148C200 120 224 152 254 134C276 122 296 130 308 144',
+  'M171 151C203 176 232 142 262 168C280 182 300 176 312 160',
+  'M170 146C204 150 228 160 258 148C276 140 292 140 306 146',
+];
+const IN_PATHS = OUT_NOSE;
+
+export default function PhaseIcon({
+  phase, exit = 'any', accent = '#7fcbe0', animate = true, className, style,
+}: Props) {
+  const fromNose = exit === 'nose';
+  const uid = `pi-${phase}`;
+  const streams = phase === 'INHALE' ? IN_PATHS : fromNose ? OUT_NOSE : OUT_MOUTH;
+  const showStreams = phase === 'INHALE' || phase === 'EXHALE';
+  const dir = phase === 'INHALE' ? 1 : -1;
+  const ringSec = phase === 'INHALE' ? 3 : phase === 'EXHALE' ? 4 : 5;
+
+  const ringRadii = [30, 54, 78, 102, 126];
+  const rings = ringRadii.map((r, i) => {
+    const base = 0.34 - i * 0.04;
+    if (!animate) {
+      return <circle key={i} cx="155" cy="155" r={r} fill="none" stroke={accent}
+        strokeOpacity={phase === 'HOLD_OUT' ? base * 0.6 : base} strokeWidth="12"
+        strokeDasharray={phase === 'HOLD_OUT' ? '10 9' : undefined} />;
+    }
+    const from = phase === 'INHALE' ? r + 24 : phase === 'EXHALE' ? r - 12 : r - 4;
+    const to = phase === 'INHALE' ? r - 12 : phase === 'EXHALE' ? r + 24 : r + 4;
+    const values = phase === 'HOLD_IN' || phase === 'HOLD_OUT' ? `${from};${to};${from}` : `${from};${to}`;
+    return (
+      <circle key={i} cx="155" cy="155" r={r} fill="none" stroke={accent} strokeOpacity={base} strokeWidth="12"
+        strokeDasharray={phase === 'HOLD_OUT' ? '10 9' : undefined}>
+        <animate attributeName="r" values={values} dur={`${ringSec}s`} repeatCount="indefinite" />
+      </circle>
+    );
+  });
+
+  return (
+    <svg
+      viewBox="0 0 340 300"
+      role="img"
+      aria-label={
+        phase === 'INHALE' ? 'Tarik napas lewat hidung'
+        : phase === 'EXHALE' ? (fromNose ? 'Hembuskan lewat hidung' : 'Hembuskan lewat mulut')
+        : phase === 'HOLD_IN' ? 'Tahan napas' : 'Tahan, paru kosong'
+      }
+      className={className}
+      style={{ width: '100%', height: 'auto', display: 'block', ...style }}
+    >
+      <defs>
+        <linearGradient id={`${uid}-flow`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#8ed1c8" /><stop offset="1" stopColor="#7fbfe6" />
+        </linearGradient>
+      </defs>
+
+      {rings}
+
+      <path d="M104 186L112 244L150 244C148 228 150 214 146 200Z" fill={SKIN_SHADE} />
+      <path
+        d="M150 70C154 90 150 104 156 118C162 128 176 138 172 146C170 151 164 150 160 152C164 158 164 162 160 165C163 169 162 172 157 174C159 186 154 196 146 201C134 208 116 206 104 196C70 190 30 150 28 100C26 60 60 36 100 38C128 40 146 54 150 70Z"
+        fill={SKIN} />
+      <path
+        d="M28 112C16 70 50 34 100 36C124 38 140 50 146 62C130 60 112 68 106 82C100 92 98 112 98 132C80 124 66 128 60 148C50 142 34 132 28 112Z"
+        fill={HAIR} />
+      <ellipse cx="72" cy="140" rx="9" ry="14" fill={SKIN_SHADE} />
+      <path d="M8 288C14 262 40 248 62 242C80 254 108 258 132 242C142 254 148 270 144 288Z" fill={SHIRT} />
+
+      <path d="M127 112Q136 119 146 112" fill="none" stroke={HAIR} strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M125 101Q136 96 148 101" fill="none" stroke={HAIR} strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M150 168Q155 172 159 168" fill="none" stroke={SKIN_SHADE} strokeWidth="2.4" strokeLinecap="round" />
+
+      {showStreams && (
+        <g>
+          {streams.map((d, i) => (
+            <g key={i}>
+              <path d={d} fill="none" stroke={accent} strokeOpacity="0.22" strokeWidth="7" strokeLinecap="round" />
+              <path d={d} fill="none" stroke={`url(#${uid}-flow)`} strokeWidth="5" strokeLinecap="round"
+                strokeDasharray={animate ? '70 40' : undefined} strokeOpacity={animate ? 0.95 : 0.8 - i * 0.15}>
+                {animate && (
+                  <animate attributeName="stroke-dashoffset" values={dir > 0 ? '0;-110' : '0;110'}
+                    dur="2.2s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
+                )}
+              </path>
+            </g>
+          ))}
+          {phase === 'INHALE' && (
+            <path d="M184 140l-12 6 10 8" fill="none" stroke={accent} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          )}
+          {phase === 'EXHALE' && [[286, 150, 3], [298, 164, 2.4], [292, 176, 2], [306, 154, 2]].map(([x, y, r], i) => (
+            <circle key={i} cx={x} cy={y} r={r} fill={accent} opacity="0.7">
+              {animate && <animate attributeName="opacity" values="0.2;0.8;0.2" dur="2.4s" begin={`${i * 0.4}s`} repeatCount="indefinite" />}
+            </circle>
+          ))}
+        </g>
+      )}
+
+      {phase === 'HOLD_OUT' && (
+        <g opacity="0.75" fill={accent}>
+          <rect x="268" y="34" width="10" height="32" rx="4" />
+          <rect x="288" y="34" width="10" height="32" rx="4" />
+        </g>
+      )}
+    </svg>
+  );
+}
+```
+
+---
+
+### `src/techniques.ts` (diubah — `durations`, `accent`, `hue`, `pattern` dihitung)
+
+```ts
+export type Exit = 'mouth' | 'nose' | 'any';
+
+export interface Durations {
+  INHALE: number;
+  HOLD_IN: number;
+  EXHALE: number;
+  HOLD_OUT: number;
+}
+
+export interface Technique {
+  id: string;
+  name: string;
+  pattern: string; // dihitung dari durations (buang nol di ujung)
+  context: string;
+  accent: string;
+  hue: number;
+  rounds: number;
+  exit: Exit;
+  durations: Durations;
+}
+
+export const TECHNIQUES: Technique[] = [
+  {
+    id: 'santai',
+    name: 'Santai',
+    pattern: '4-2-6',
+    context: 'Rileks, cocok malam hari',
+    accent: '#7fb2ff',
+    hue: 0,
+    rounds: 5,
+    exit: 'any',
+    durations: { INHALE: 4, HOLD_IN: 2, EXHALE: 6, HOLD_OUT: 0 },
+  },
+  {
+    id: 'kotak',
+    name: 'Kotak',
+    pattern: '4-4-4-4',
+    context: 'Reset saat tegang',
+    accent: '#8fc9a0',
+    hue: 90,
+    rounds: 5,
+    exit: 'any',
+    durations: { INHALE: 4, HOLD_IN: 4, EXHALE: 4, HOLD_OUT: 4 },
+  },
+  {
+    id: '478',
+    name: '4-7-8',
+    pattern: '4-7-8',
+    context: 'Santai malam hari, pemula bertahap',
+    accent: '#b39bff',
+    hue: 50,
+    rounds: 4,
+    exit: 'mouth',
+    durations: { INHALE: 4, HOLD_IN: 7, EXHALE: 8, HOLD_OUT: 0 },
+  },
+  {
+    id: 'bibir-mengerucut',
+    name: 'Bibir Mengerucut',
+    pattern: '2-4',
+    context: 'Hembus panjang & ringan',
+    accent: '#ff8f7a',
+    hue: 150,
+    rounds: 5,
+    exit: 'mouth',
+    durations: { INHALE: 2, HOLD_IN: 0, EXHALE: 4, HOLD_OUT: 0 },
+  },
+  {
+    id: 'seimbang',
+    name: 'Seimbang',
+    pattern: '5-5',
+    context: 'Tenang & teratur',
+    accent: '#5fc8b8',
+    hue: 120,
+    rounds: 5,
+    exit: 'any',
+    durations: { INHALE: 5, HOLD_IN: 0, EXHALE: 5, HOLD_OUT: 0 },
+  },
+];
+
+export function exitLabel(exit: Exit): string {
+  if (exit === 'mouth') return 'mulut';
+  if (exit === 'nose') return 'hidung';
+  return 'mulut atau hidung';
+}
+
+export function techniqueById(id: string): Technique {
+  return TECHNIQUES.find((t) => t.id === id) ?? TECHNIQUES[0];
+}
+
+export function techniqueMinutes(t: Technique): number {
+  const d = t.durations;
+  const perRound = d.INHALE + d.HOLD_IN + d.EXHALE + d.HOLD_OUT;
+  const totalSec = perRound * t.rounds;
+  return Math.max(1, Math.ceil(totalSec / 60));
+}
+
+/** Pola dari durations: buang fase nol di ujung. */
+export function patternFromDurations(t: Technique): string {
+  const arr = [t.durations.INHALE, t.durations.HOLD_IN, t.durations.EXHALE, t.durations.HOLD_OUT];
+  while (arr.length > 1 && arr[arr.length - 1] === 0) arr.pop();
+  return arr.join('-');
+}
+```
+
+---
+
+### `src/BreathingArt.tsx` (baru)
+
+```tsx
+import { useEffect, useState } from 'react';
+import type { Technique } from './techniques';
+
+interface Props {
+  technique: Technique;
+  running?: boolean;
+}
+
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduced(mq.matches);
+    update();
+    mq.addEventListener?.('change', update);
+    return () => mq.removeEventListener?.('change', update);
+  }, []);
+  return reduced;
+}
+
+function buildKeyframes(technique: Technique): { css: string; total: number } {
+  const d = technique.durations;
+  const phases: { name: string; dur: number; scaleEnd: number }[] = [];
+  if (d.INHALE > 0) phases.push({ name: 'INHALE', dur: d.INHALE, scaleEnd: 1.12 });
+  if (d.HOLD_IN > 0) phases.push({ name: 'HOLD_IN', dur: d.HOLD_IN, scaleEnd: 1.12 });
+  if (d.EXHALE > 0) phases.push({ name: 'EXHALE', dur: d.EXHALE, scaleEnd: 1 });
+  if (d.HOLD_OUT > 0) phases.push({ name: 'HOLD_OUT', dur: d.HOLD_OUT, scaleEnd: 1 });
+
+  const total = phases.reduce((a, p) => a + p.dur, 0) || 1;
+  const lines: string[] = [];
+  let acc = 0;
+  lines.push('0% { transform: scale(1); opacity: 0.95; }');
+  for (const p of phases) {
+    acc += p.dur;
+    const pct = (acc / total) * 100;
+    lines.push(`${pct.toFixed(2)}% { transform: scale(${p.scaleEnd}); opacity: 1; }`);
+  }
+  // pastikan 100%
+  lines.push('100% { transform: scale(1); opacity: 0.95; }');
+
+  const name = `breath-${technique.id}`;
+  const css = `@keyframes ${name} {\n${lines.join('\n')}\n}`;
+  return { css, total };
+}
+
+export default function BreathingArt({ technique, running = true }: Props) {
+  const reduced = useReducedMotion();
+  const { css, total } = buildKeyframes(technique);
+  const animName = `breath-${technique.id}`;
+
+  return (
+    <div
+      className="breathing-art"
+      style={{
+        filter: `hue-rotate(${technique.hue}deg)`,
+      }}
+    >
+      <style>{css}</style>
+      <img
+        src="/illustrations/napas.webp"
+        alt=""
+        draggable={false}
+        style={{
+          width: '100%',
+          height: 'auto',
+          display: 'block',
+          willChange: 'transform',
+          animationName: reduced ? 'none' : animName,
+          animationDuration: `${total}s`,
+          animationTimingFunction: 'ease-in-out',
+          animationIterationCount: 'infinite',
+          animationPlayState: running ? 'running' : 'paused',
+        }}
+      />
+    </div>
+  );
+}
+```
+
+---
+
+### `src/App.tsx` (diubah — BreathingArt di pratinjau, PhaseIcon di layar latihan, pola dari durasi)
+
+```tsx
+import { useRef, useState, useCallback, useEffect } from 'react';
+import { useFaceTracking, type FrameInfo } from './useFaceTracking';
+import { useTechniqueTimer, type BreathPhase } from './useTechniqueTimer';
+import { BreathSmoke } from './breathSmoke';
+import { StarBurst } from './stars';
+import { Chime } from './chime';
+import {
+  saveSession,
+  getStats,
+  exportJSON,
+  clearSessions,
+  dayOf,
+  type SessionRecord,
+  type ProgressStats,
+} from './progress';
+import WeekRow from './WeekRow';
+import {
+  TECHNIQUES,
+  techniqueById,
+  exitLabel,
+  techniqueMinutes,
+  patternFromDurations,
+  type Technique,
+} from './techniques';
+import BreathingArt from './BreathingArt';
+import PhaseIcon from './PhaseIcon';
+
+const MIN_DURATION_SEC = 20;
+
+type Screen = 'beranda' | 'sesi';
+type SessionStage = 'preparing' | 'waitingFace' | 'countdown' | 'breathing' | 'complete';
+
+function NoseIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3c-1.2 3.5-2.5 6-2.5 9 0 2 1 3.5 2.5 4.5 1.5-1 2.5-2.5 2.5-4.5 0-3-1.3-5.5-2.5-9z"
+        fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function MouthIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 12c3-3 13-3 16 0-3 3-13 3-16 0z"
+        fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function phaseChips(tech: Technique): { key: string; text: string; icon: 'nose' | 'mouth' | 'none' }[] {
+  const chips: { key: string; text: string; icon: 'nose' | 'mouth' | 'none' }[] = [];
+  const d = tech.durations;
+  if (d.INHALE > 0) chips.push({ key: 'inhale', text: `Tarik ${d.INHALE} dtk · lewat hidung`, icon: 'nose' });
+  if (d.HOLD_IN > 0) chips.push({ key: 'holdIn', text: `Tahan ${d.HOLD_IN} dtk`, icon: 'none' });
+  if (d.EXHALE > 0) chips.push({ key: 'exhale', text: `Hembus ${d.EXHALE} dtk · lewat ${exitLabel(tech.exit)}`, icon: tech.exit === 'nose' ? 'nose' : 'mouth' });
+  if (d.HOLD_OUT > 0) chips.push({ key: 'holdOut', text: `Tahan ${d.HOLD_OUT} dtk`, icon: 'none' });
+  return chips;
+}
+
+function phaseSteps(tech: Technique): { phase: BreathPhase; dur: number }[] {
+  const steps: { phase: BreathPhase; dur: number }[] = [];
+  const d = tech.durations;
+  if (d.INHALE > 0) steps.push({ phase: 'INHALE', dur: d.INHALE });
+  if (d.HOLD_IN > 0) steps.push({ phase: 'HOLD_IN', dur: d.HOLD_IN });
+  if (d.EXHALE > 0) steps.push({ phase: 'EXHALE', dur: d.EXHALE });
+  if (d.HOLD_OUT > 0) steps.push({ phase: 'HOLD_OUT', dur: d.HOLD_OUT });
+  return steps;
+}
+
+function phaseName(p: BreathPhase): string {
+  if (p === 'INHALE') return 'Tarik';
+  if (p === 'HOLD_IN') return 'Tahan';
+  if (p === 'EXHALE') return 'Hembus';
+  if (p === 'HOLD_OUT') return 'Tahan';
+  return '';
+}
+
+function nextPhaseLabel(tech: Technique, phase: BreathPhase, round: number, totalRounds: number): string {
+  const steps = phaseSteps(tech);
+  const idx = steps.findIndex((s) => s.phase === phase);
+  if (idx < 0) return '';
+  if (idx + 1 < steps.length) {
+    const nx = steps[idx + 1];
+    return `Berikutnya: ${phaseName(nx.phase)} ${nx.dur} dtk${nx.phase === 'EXHALE' ? ` (${exitLabel(tech.exit)})` : ''}`;
+  }
+  if (round >= totalRounds) return 'Berikutnya: Selesai';
+  const first = steps[0];
+  return `Berikutnya: ${phaseName(first.phase)} ${first.dur} dtk`;
+}
+
+export default function App() {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const smokeRef = useRef<BreathSmoke | null>(null);
+  if (!smokeRef.current) smokeRef.current = new BreathSmoke();
+  const starsRef = useRef<StarBurst | null>(null);
+  if (!starsRef.current) starsRef.current = new StarBurst();
+  const chimeRef = useRef<Chime | null>(null);
+  if (!chimeRef.current) chimeRef.current = new Chime();
+
+  const [screen, setScreen] = useState<Screen>('beranda');
+  const [selectedId, setSelectedId] = useState<string>(TECHNIQUES[0].id);
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  const [cameraOn, setCameraOn] = useState(false);
+  const [showPoints, setShowPoints] = useState(false);
+  const [chimeOn, setChimeOn] = useState(chimeRef.current.isEnabled());
+  const [progressOpen, setProgressOpen] = useState(false);
+  const [stats, setStats] = useState<ProgressStats | null>(null);
+
+  const [stage, setStage] = useState<SessionStage>('preparing');
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [faceWaitMsg, setFaceWaitMsg] = useState(false);
+
+  const mouthOpenRef = useRef(false);
+  const breathPhaseRef = useRef<BreathPhase>('IDLE');
+  const breathPhaseSecRef = useRef(0);
+  const lastFaceRef = useRef<FrameInfo['face']>(null);
+  const lastPhaseRef = useRef<BreathPhase>('IDLE');
+  const sessionDoneHandledRef = useRef(false);
+  const faceSeenRef = useRef(false);
+  const faceWaitStartRef = useRef<number | null>(null);
+  const countdownTimerRef = useRef<number | null>(null);
+  const sessionStartRef = useRef<number | null>(null);
+
+  const selectedTech = techniqueById(selectedId);
+
+  const { state: breath, start: startBreathTimer, stop: stopBreathTimer } = useTechniqueTimer();
+
+  useEffect(() => {
+    breathPhaseRef.current = breath.phase;
+    breathPhaseSecRef.current = breath.phaseSec;
+  }, [breath.phase, breath.phaseSec]);
+
+  useEffect(() => {
+    const prev = lastPhaseRef.current;
+    const cur = breath.phase;
+    if (prev !== cur) {
+      if (cur === 'INHALE') chimeRef.current?.inhale();
+      else if (cur === 'HOLD_IN' || cur === 'HOLD_OUT') chimeRef.current?.hold();
+      else if (cur === 'EXHALE') chimeRef.current?.exhale();
+      lastPhaseRef.current = cur;
+    }
+  }, [breath.phase]);
+
+  const loadStats = useCallback(() => setStats(getStats(Date.now())), []);
+
+  const clearCountdown = useCallback(() => {
+    if (countdownTimerRef.current !== null) {
+      window.clearInterval(countdownTimerRef.current);
+      countdownTimerRef.current = null;
+    }
+    setCountdown(null);
+  }, []);
+
+  const finalizeSession = useCallback(
+    (completed: boolean) => {
+      const startTs = sessionStartRef.current;
+      if (startTs === null) return;
+      sessionStartRef.current = null;
+      const now = Date.now();
+      const durationSec = Math.max(0, Math.round((now - startTs) / 1000));
+      if (durationSec < MIN_DURATION_SEC) return;
+      const roundsPlanned = selectedTech.rounds;
+      const roundsDone = completed ? roundsPlanned : Math.max(0, Math.min(roundsPlanned, breath.round - 1));
+      const rec: SessionRecord = {
+        id: `${startTs}-${Math.random().toString(36).slice(2, 8)}`,
+        startedAt: startTs,
+        day: dayOf(startTs),
+        techniqueId: selectedTech.id,
+        roundsPlanned,
+        roundsDone,
+        durationSec,
+        completed,
+      };
+      saveSession(rec);
+    },
+    [selectedTech, breath.round]
+  );
+
+  useEffect(() => {
+    const finished = !breath.running && breath.round >= breath.totalRounds && breath.round > 0;
+    if (finished && !sessionDoneHandledRef.current) {
+      sessionDoneHandledRef.current = true;
+      setStage('complete');
+      chimeRef.current?.done();
+      smokeRef.current?.clear();
+      const face = lastFaceRef.current;
+      if (face) starsRef.current?.start(face);
+      finalizeSession(true);
+      loadStats();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [breath.running, breath.round, breath.totalRounds]);
+
+  const beginCountdown = useCallback(() => {
+    clearCountdown();
+    setCountdown(3);
+    let n = 3;
+    countdownTimerRef.current = window.setInterval(() => {
+      n -= 1;
+      if (n <= 0) {
+        clearCountdown();
+        setStage('breathing');
+        sessionStartRef.current = Date.now();
+        sessionDoneHandledRef.current = false;
+        lastPhaseRef.current = 'IDLE';
+        startBreathTimer(selectedTech);
+      } else {
+        setCountdown(n);
+      }
+    }, 1000);
+  }, [clearCountdown, startBreathTimer, selectedTech]);
+
+  const onFrame = useCallback(
+    (info: FrameInfo) => {
+      if (info.buka !== null) {
+        if (info.buka > 0.12) mouthOpenRef.current = true;
+        else if (info.buka < 0.08) mouthOpenRef.current = false;
+      }
+      lastFaceRef.current = info.face;
+      if (info.face) faceSeenRef.current = true;
+
+      const canvas = canvasRef.current;
+      const smoke = smokeRef.current;
+      if (!canvas || !smoke) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      smoke.update(info.dt, {
+        phase: breathPhaseRef.current,
+        phaseSec: breathPhaseSecRef.current,
+        face: info.face,
+        mouthOpen: mouthOpenRef.current,
+        exit: selectedTech.exit,
+      });
+      smoke.draw(ctx);
+
+      starsRef.current?.update(info.dt);
+      starsRef.current?.draw(ctx);
+
+      if (stage === 'waitingFace' && faceSeenRef.current) beginCountdown();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [stage, selectedTech.exit]
+  );
+
+  const { debug, startCamera, stopCamera } = useFaceTracking(videoRef, canvasRef, showPoints, onFrame);
+
+  useEffect(() => {
+    if (stage !== 'waitingFace') return;
+    faceWaitStartRef.current = performance.now();
+    setFaceWaitMsg(false);
+    const t = window.setInterval(() => {
+      if (faceSeenRef.current) { window.clearInterval(t); return; }
+      if (faceWaitStartRef.current !== null && performance.now() - faceWaitStartRef.current > 8000) {
+        setFaceWaitMsg(true);
+        window.clearInterval(t);
+      }
+    }, 250);
+    return () => window.clearInterval(t);
+  }, [stage]);
+
+  const handleOpenSession = useCallback(async () => {
+    chimeRef.current?.unlock();
+    setScreen('sesi');
+    setStage('preparing');
+    setCameraError(null);
+    setFaceWaitMsg(false);
+    faceSeenRef.current = false;
+    setCameraOn(true);
+    try {
+      await startCamera();
+      setStage('waitingFace');
+    } catch {
+      setStage('preparing');
+      setCameraError('Kamera gagal dimulai. Periksa izin kamera lalu coba lagi.');
+    }
+  }, [startCamera]);
+
+  const handleBackToHome = useCallback(() => {
+    clearCountdown();
+    if (sessionStartRef.current !== null) finalizeSession(false);
+    stopBreathTimer();
+    smokeRef.current?.clear();
+    starsRef.current?.clear();
+    lastPhaseRef.current = 'IDLE';
+    sessionDoneHandledRef.current = false;
+    setCameraOn(false);
+    stopCamera();
+    setStage('preparing');
+    setFaceWaitMsg(false);
+    setCameraError(null);
+    setScreen('beranda');
+    loadStats();
+  }, [clearCountdown, finalizeSession, stopBreathTimer, stopCamera, loadStats]);
+
+  const handleManualStart = useCallback(() => {
+    setFaceWaitMsg(false);
+    beginCountdown();
+  }, [beginCountdown]);
+
+  const handleToggleChime = useCallback(() => {
+    const next = !chimeOn;
+    chimeRef.current?.setEnabled(next);
+    setChimeOn(next);
+  }, [chimeOn]);
+
+  const handleToggleProgress = useCallback(() => {
+    setProgressOpen((open) => {
+      const next = !open;
+      if (next) loadStats();
+      return next;
+    });
+  }, [loadStats]);
+
+  const handleExport = useCallback(() => {
+    const json = exportJSON();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Riwayat Napas Jernih.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, []);
+
+  const handleClearHistory = useCallback(() => {
+    if (window.confirm('Hapus semua riwayat sesi? Tindakan ini tidak bisa dibatalkan.')) {
+      clearSessions();
+      loadStats();
+    }
+  }, [loadStats]);
+
+  // ====== BERANDA ======
+  if (screen === 'beranda') {
+    const chips = phaseChips(selectedTech);
+    return (
+      <div className="app">
+        <h1>Napas Jernih AR</h1>
+        <p className="home-sub">Pilih teknik napas, lalu buka kamera untuk mengikuti panduan.</p>
+
+        <div className="tech-cards">
+          {TECHNIQUES.map((t) => {
+            const selected = t.id === selectedId;
+            return (
+              <button
+                key={t.id}
+                className={'tech-card' + (selected ? ' tech-card-selected' : '')}
+                style={{
+                  borderColor: selected ? t.accent : 'transparent',
+                  background: selected ? `${t.accent}22` : undefined,
+                }}
+                onClick={() => {
+                  setSelectedId(t.id);
+                  setPreviewOpen(true);
+                }}
+              >
+                <span className="tech-accent" style={{ background: t.accent }} />
+                <span className="tech-info">
+                  <span className="tech-name">{t.name}</span>
+                  <span className="tech-pattern">{patternFromDurations(t)}</span>
+                  <span className="tech-context">{t.context}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {previewOpen && (
+          <>
+            <div className="breathing-art-wrap">
+              <BreathingArt technique={selectedTech} running={true} />
+            </div>
+            <div className="preview-panel">
+              <div className="preview-title">{selectedTech.name} — pratinjau fase</div>
+              <div className="preview-chips">
+                {chips.map((c, i) => {
+                  const phase: 'INHALE' | 'HOLD_IN' | 'EXHALE' | 'HOLD_OUT' =
+                    c.key === 'inhale' ? 'INHALE'
+                    : c.key === 'holdIn' ? 'HOLD_IN'
+                    : c.key === 'exhale' ? 'EXHALE'
+                    : 'HOLD_OUT';
+                  return (
+                    <span key={c.key} className="preview-chip">
+                      <span className="preview-chip-icon">
+                        <PhaseIcon
+                          phase={phase}
+                          exit={selectedTech.exit}
+                          accent={selectedTech.accent}
+                          animate={false}
+                        />
+                      </span>
+                      <span>{c.text}</span>
+                      {i < chips.length - 1 && <span className="preview-arrow">→</span>}
+                    </span>
+                  );
+                })}
+              </div>
+              <div className="preview-tips">
+                Saran: {selectedTech.rounds} putaran (sekitar {techniqueMinutes(selectedTech)} menit). Berhenti jika pusing.
+              </div>
+            </div>
+          </>
+        )}
+
+        <button className="big-start-btn" onClick={handleOpenSession}>
+          Buka Kamera &amp; Mulai
+        </button>
+      </div>
+    );
+  }
+
+  // ====== LAYAR SESI ======
+  let bigText = '';
+  if (stage === 'countdown' && countdown !== null) bigText = String(countdown);
+  else if (stage === 'breathing') {
+    switch (breath.phase) {
+      case 'INHALE': bigText = 'Tarik napas...'; break;
+      case 'HOLD_IN':
+      case 'HOLD_OUT': bigText = 'Tahan...'; break;
+      case 'EXHALE': bigText = 'Hembuskan...'; break;
+      default: bigText = '';
+    }
+  } else if (stage === 'complete') bigText = 'Sesi selesai!';
+
+  const nextLabel = stage === 'breathing'
+    ? nextPhaseLabel(selectedTech, breath.phase, breath.round, breath.totalRounds)
+    : '';
+
+  const todayIndex = (new Date().getDay() + 6) % 7;
+
+  const activePhase: 'INHALE' | 'HOLD_IN' | 'EXHALE' | 'HOLD_OUT' | null =
+    stage === 'breathing' && (breath.phase === 'INHALE' || breath.phase === 'HOLD_IN' || breath.phase === 'EXHALE' || breath.phase === 'HOLD_OUT')
+      ? breath.phase
+      : null;
+
+  return (
+    <div className="app">
+      <div className="session-header">
+        <button className="back-btn" onClick={handleBackToHome} aria-label="Kembali">← Kembali</button>
+        <span className="session-tech-name">{selectedTech.name}</span>
+        <button className="chime-btn" onClick={handleToggleChime}
+          aria-label={chimeOn ? 'Matikan lonceng' : 'Nyalakan lonceng'}>
+          {chimeOn ? '🔔' : '🔕'}
+        </button>
+      </div>
+
+      <div className="breath-panel">
+        {stage === 'preparing' && cameraError && (
+          <>
+            <div className="breath-big">Kamera gagal</div>
+            <div className="error">{cameraError}</div>
+            <div className="breath-buttons">
+              <button onClick={handleOpenSession}>Coba lagi</button>
+              <button onClick={handleBackToHome}>Kembali</button>
+            </div>
+          </>
+        )}
+
+        {stage === 'waitingFace' && (
+          <>
+            <div className="breath-big">Menyiapkan kamera...</div>
+            {faceWaitMsg && (
+              <>
+                <div className="face-wait-msg">Wajah belum terlihat, geser ke tengah layar</div>
+                <div className="breath-buttons">
+                  <button onClick={handleManualStart}>Mulai Napas</button>
+                </div>
+              </>
+            )}
+          </>
+        )}
+
+        {stage === 'complete' && (
+          <>
+            <div className="breath-big">
+              Sesi selesai! {selectedTech.rounds} putaran {selectedTech.name} tercapai.
+            </div>
+            <div className="breath-buttons">
+              <button onClick={handleBackToHome}>Selesai</button>
+              <button
+                onClick={() => {
+                  sessionDoneHandledRef.current = false;
+                  setStage('breathing');
+                  sessionStartRef.current = Date.now();
+                  lastPhaseRef.current = 'IDLE';
+                  startBreathTimer(selectedTech);
+                }}
+              >
+                Ulangi
+              </button>
+            </div>
+          </>
+        )}
+
+        {(stage === 'countdown' || stage === 'breathing') && (
+          <>
+            <div className="active-phase-row">
+              {activePhase && (
+                <span className="active-phase-icon">
+                  <PhaseIcon
+                    phase={activePhase}
+                    exit={selectedTech.exit}
+                    accent={selectedTech.accent}
+                    animate={true}
+                  />
+                </span>
+              )}
+              <div className="breath-big">{bigText || 'Siap'}</div>
+            </div>
+            {stage === 'breathing' && (
+              <>
+                <div className="breath-count">{Math.ceil(breath.remaining)}s</div>
+                <div className="breath-round">Putaran {breath.round}/{breath.totalRounds}</div>
+              </>
+            )}
+          </>
+        )}
+
+        {stage === 'breathing' && <div className="next-row">{nextLabel}</div>}
+
+        <div className="breath-warning">Berhenti jika pusing.</div>
+      </div>
+
+      <div className="stage">
+        <div className="mirror-wrap">
+          <video ref={videoRef} autoPlay playsInline muted className="video" />
+          <canvas ref={canvasRef} className="canvas" />
+        </div>
+      </div>
+
+      <div className="controls">
+        <label className="toggle">
+          <input type="checkbox" checked={showPoints} onChange={(e) => setShowPoints(e.target.checked)} />
+          Tampilkan titik hidung &amp; mulut
+        </label>
+      </div>
+
+      <div className="progress-chip-row">
+        <button className="progress-chip" onClick={handleToggleProgress}>
+          Progres {progressOpen ? '▴' : '▾'}
+        </button>
+      </div>
+
+      {progressOpen && stats && (
+        <div className="progress-panel">
+          <WeekRow week={stats.week} todayIndex={todayIndex} />
+          <div className="progress-numbers">
+            <div className="progress-num">
+              <div className="progress-num-val">{stats.sessionsToday}</div>
+              <div className="progress-num-label">Sesi Hari Ini</div>
+            </div>
+            <div className="progress-num">
+              <div className="progress-num-val">{stats.streak}</div>
+              <div className="progress-num-label">Beruntun</div>
+            </div>
+            <div className="progress-num">
+              <div className="progress-num-val">{stats.totalMinutes}</div>
+              <div className="progress-num-label">Total Menit</div>
+            </div>
+          </div>
+          <div className="progress-list-title">10 Sesi Terakhir</div>
+          {stats.sessions.length === 0 ? (
+            <div className="progress-empty">Belum ada sesi.</div>
+          ) : (
+            <ul className="progress-list">
+              {stats.sessions.slice(0, 10).map((s) => {
+                const d = new Date(s.startedAt);
+                const dateStr = `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+                const min = Math.floor(s.durationSec / 60);
+                const sec = s.durationSec % 60;
+                const durStr = `${min}:${String(sec).padStart(2, '0')}`;
+                return (
+                  <li key={s.id} className="progress-item">
+                    <span className="progress-item-date">{dateStr}</span>
+                    <span className="progress-item-tech">{techniqueById(s.techniqueId).name}</span>
+                    <span className="progress-item-rounds">{s.roundsDone}/{s.roundsPlanned}</span>
+                    <span className="progress-item-dur">{durStr}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <div className="progress-actions">
+            <button onClick={handleExport}>Ekspor riwayat</button>
+            <button className="danger" onClick={handleClearHistory}>Hapus riwayat</button>
+          </div>
+        </div>
+      )}
+
+      <div className="debug">
+        <div>FPS layar: {debug.fps}</div>
+        <div>Deteksi per detik: {debug.detectionsPerSec}</div>
+        <div>Waktu deteksi: {debug.detectMs} ms</div>
+        <div>Wajah terdeteksi: {debug.found ? 'Ya' : 'Tidak'}</div>
+        <div>buka: {debug.buka !== null ? debug.buka.toFixed(3) : '-'}</div>
+        <div>
+          MULUT:{' '}
+          <span className={debug.mouth === 'TERBUKA' ? 'mouth-open' : debug.mouth === 'TERTUTUP' ? 'mouth-closed' : 'mouth-neutral'}>
+            {debug.mouth}
+          </span>
+        </div>
+        {debug.error && <div className="error">{debug.error}</div>}
+      </div>
+    </div>
+  );
+}
+```
+
+---
+
+### `src/style.css` (diubah — tambah gaya BreathingArt, ikon fase, dll.)
+
+```css
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0b0f14;
+  color: #e8eef5;
+}
+
+.app {
+  min-height: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+h1 {
+  font-size: 1.2rem;
+  margin: 0;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+.home-sub {
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #9fb3c8;
+}
+
+/* === BreathingArt === */
+.breathing-art-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.breathing-art {
+  width: 70%;
+  max-width: 320px;
+  margin: 0 auto;
+  transform-origin: center center;
+}
+
+/* === Kartu teknik (beranda) === */
+.tech-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tech-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: #141b24;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: #e8eef5;
+  cursor: pointer;
+}
+
+.tech-card:hover {
+  background: #1b2430;
+}
+
+.tech-card-selected {
+  background: #1b2430;
+}
+
+.tech-accent {
+  width: 8px;
+  align-self: stretch;
+  border-radius: 4px;
+}
+
+.tech-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tech-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.tech-pattern {
+  font-size: 0.85rem;
+  color: #cfe2f5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tech-context {
+  font-size: 0.78rem;
+  color: #9fb3c8;
+}
+
+/* === Pratinjau fase === */
+.preview-panel {
+  background: #141b24;
+  border: 1px solid #263140;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preview-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #cfe2f5;
+}
+
+.preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.preview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #1b2430;
+  border: 1px solid #2f3d50;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  color: #e8eef5;
+}
+
+.preview-chip-icon {
+  width: 26px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.preview-chip-icon svg {
+  width: 100%;
+  height: auto;
+}
+
+.preview-arrow {
+  margin-left: 2px;
+  color: #7f93a8;
+}
+
+.preview-tips {
+  font-size: 0.8rem;
+  color: #fbbf24;
+}
+
+.big-start-btn {
+  background: #2a6df4;
+  color: #fff;
+  border: none;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+}
+
+.big-start-btn:hover {
+  background: #1e56c9;
+}
+
+/* === Header sesi === */
+.session-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.back-btn {
+  background: #263140;
+  color: #cfe2f5;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.back-btn:hover {
+  background: #2f3d50;
+}
+
+.session-tech-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.chime-btn {
+  background: #263140;
+  padding: 8px 12px;
+  font-size: 1.1rem;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #ccc;
+}
+
+.stage {
+  display: flex;
+  justify-content: center;
+}
+
+.mirror-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+  transform: scaleX(-1);
+}
+
+.video,
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video {
+  display: block;
+}
+
+.canvas {
+  pointer-events: none;
+}
+
+.breath-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: #141b24;
+  border: 1px solid #263140;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.active-phase-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.active-phase-icon {
+  width: 96px;
+  flex-shrink: 0;
+}
+
+.active-phase-icon svg {
+  width: 100%;
+  height: auto;
+}
+
+.breath-big {
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+}
+
+.breath-count {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #8fd3ff;
+}
+
+.breath-round {
+  font-size: 0.9rem;
+  color: #9fb3c8;
+}
+
+.next-row {
+  font-size: 0.82rem;
+  color: #cfe2f5;
+  text-align: center;
+}
+
+.face-wait-msg {
+  font-size: 0.9rem;
+  color: #fbbf24;
+  text-align: center;
+}
+
+.breath-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.breath-buttons button {
+  background: #2a6df4;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.breath-buttons button:hover {
+  background: #1e56c9;
+}
+
+.breath-warning {
+  font-size: 0.8rem;
+  color: #fbbf24;
+  text-align: center;
+}
+
+/* === Progres === */
+.progress-chip-row {
+  display: flex;
+  justify-content: center;
+}
+
+.progress-chip {
+  background: #263140;
+  color: #cfe2f5;
+  border: 1px solid #33445a;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.progress-chip:hover {
+  background: #2f3d50;
+}
+
+.progress-panel {
+  background: #141b24;
+  border: 1px solid #263140;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.week-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.week-cell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 0;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: #1b2430;
+  color: #7f93a8;
+  font-size: 0.75rem;
+}
+
+.week-cell-done {
+  background: #24384d;
+  color: #ffe9a8;
+}
+
+.week-cell-today {
+  border-color: #8fd3ff;
+}
+
+.week-star {
+  font-size: 0.85rem;
+  line-height: 1;
+  min-height: 0.85rem;
+}
+
+.week-label {
+  font-weight: 600;
+}
+
+.progress-numbers {
+  display: flex;
+  gap: 8px;
+}
+
+.progress-num {
+  flex: 1;
+  background: #1b2430;
+  border-radius: 10px;
+  padding: 8px 4px;
+  text-align: center;
+}
+
+.progress-num-val {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.progress-num-label {
+  font-size: 0.7rem;
+  color: #9fb3c8;
+}
+
+.progress-list-title {
+  font-size: 0.8rem;
+  color: #9fb3c8;
+  font-weight: 600;
+}
+
+.progress-empty {
+  font-size: 0.85rem;
+  color: #7f93a8;
+}
+
+.progress-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress-item {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto auto;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.78rem;
+  background: #1b2430;
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.progress-item-date {
+  color: #cfe2f5;
+}
+
+.progress-item-tech {
+  color: #9fb3c8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress-item-rounds {
+  color: #ffe9a8;
+  font-weight: 600;
+}
+
+.progress-item-dur {
+  color: #8fd3ff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.progress-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.progress-actions button {
+  flex: 1;
+  background: #2a6df4;
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.progress-actions button:hover {
+  background: #1e56c9;
+}
+
+.progress-actions button.danger {
+  background: #7a2a2a;
+}
+
+.progress-actions button.danger:hover {
+  background: #963636;
+}
+
+.debug {
+  background: #141b24;
+  border: 1px solid #263140;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.mouth-open {
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.mouth-closed {
+  color: #f87171;
+  font-weight: 700;
+}
+
+.mouth-neutral {
+  color: #fbbf24;
+}
+
+.error {
+  margin-top: 8px;
+  color: #fca5a5;
+  background: #3a1111;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+/* Hormati prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .breathing-art img {
+    animation: none !important;
+  }
+  .active-phase-icon svg animate {
+    /* SVG SMIL tidak bisa dimatikan via CSS; biarkan apa adanya,
+       atau set animate=false di komponen jika perlu. */
+  }
+}
+```
