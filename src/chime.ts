@@ -102,10 +102,10 @@ export class Chime {
     osc.stop(now + duration + 0.05);
   }
 
-  inhale(): void {
+  inhale(sec: number): void {
     if (!this.enabled || !audioCtx) return;
     // nada hangat naik pelan
-    this.glide(330, 523.25, 3.6, 0.06);
+    this.glide(330, 523.25, Math.min(3.6, sec * 0.9), 0.06);
   }
 
   hold(): void {
@@ -115,10 +115,10 @@ export class Chime {
     this.tone(990, 0.01, 0.9, 0.02, 'sine');
   }
 
-  exhale(): void {
+  exhale(sec: number): void {
     if (!this.enabled || !audioCtx) return;
     // nada lembut turun
-    this.glide(523.25, 330, 3.6, 0.06);
+    this.glide(523.25, 330, Math.min(3.6, sec * 0.9), 0.06);
   }
 
   done(): void {

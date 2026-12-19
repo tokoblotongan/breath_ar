@@ -112,9 +112,11 @@ export default function App() {
     const prev = lastPhaseRef.current;
     const cur = breath.phase;
     if (prev !== cur) {
-      if (cur === 'INHALE') chimeRef.current?.inhale();
+      if (cur === 'INHALE')
+        chimeRef.current?.inhale(techniqueRef.current.durations.INHALE);
       else if (cur === 'HOLD_IN' || cur === 'HOLD_OUT') chimeRef.current?.hold();
-      else if (cur === 'EXHALE') chimeRef.current?.exhale();
+      else if (cur === 'EXHALE')
+        chimeRef.current?.exhale(techniqueRef.current.durations.EXHALE);
       lastPhaseRef.current = cur;
     }
   }, [breath.phase]);
