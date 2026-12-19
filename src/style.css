@@ -66,6 +66,16 @@ h1 {
   background: #b91c1c;
 }
 
+.controls button.chime-btn {
+  background: #263140;
+  padding: 8px 12px;
+  font-size: 1.05rem;
+}
+
+.controls button.chime-btn:hover:not(:disabled) {
+  background: #334155;
+}
+
 .options-card {
   background: #141b24;
   border: 1px solid #263140;
@@ -198,6 +208,47 @@ h1 {
 .breath-round {
   font-size: 0.9rem;
   color: #94a3b8;
+}
+
+.breath-complete {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fde68a;
+  line-height: 1.35;
+}
+
+.breath-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.breath-buttons button {
+  background: #2a6df4;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.breath-buttons button:hover:not(:disabled) {
+  background: #1e56c9;
+}
+
+.breath-buttons button.btn-secondary {
+  background: #334155;
+}
+
+.breath-buttons button.btn-secondary:hover:not(:disabled) {
+  background: #475569;
+}
+
+.breath-buttons button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .breath-warning {

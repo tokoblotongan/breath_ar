@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, useCallback, type RefObject } from 'react';
 import { BreathSmoke, type BreathInput } from './breathSmoke';
 import { CloudCrown, MOODS, type Mood } from './cloudCrown';
+import { StarBurst } from './stars';
 import type { BreathTimerRefData } from './useBreathTimer';
 import type { WorkerRequest, WorkerResponse } from './vision.worker';
 
 export type VisualStyle = 'asap' | 'awan';
+export type FaceData = NonNullable<BreathInput['face']>;
 
 export interface LandmarkPoint {
   x: number;
@@ -46,6 +48,8 @@ export function useFaceTracking(
 
   const smokeRef = useRef<BreathSmoke | null>(null);
   const cloudRef = useRef<CloudCrown | null>(null);
+  const starsRef = useRef<StarBurst | null>(null);
+  const lastFaceRef = useRef<FaceData | null>(null);
 
   const styleRef = useRef<VisualStyle>(style);
   styleRef.current = style;
@@ -118,8 +122,25 @@ export function useFaceTracking(
     }
   }, [style, themeColors, mood]);
 
+  const getStars = useCallback(() => {
+    if (!starsRef.current) {
+      starsRef.current = new StarBurst();
+    }
+    return starsRef.current;
+  }, []);
+
   const clearSmoke = useCallback(() => {
     smokeRef.current?.clear();
+  }, []);
+
+  const triggerStars = useCallback(() => {
+    const face = lastFaceRef.current;
+    if (!face) return;
+    getStars().start(face);
+  }, [getStars]);
+
+  const clearStars = useCallback(() => {
+    starsRef.current?.clear();
   }, []);
 
   const stopCamera = useCallback(() => {
@@ -143,6 +164,8 @@ export function useFaceTracking(
 
     onStopTimerRef.current?.();
     smokeRef.current?.clear();
+    starsRef.current?.clear();
+    lastFaceRef.current = null;
     cloudRef.current?.update(0, {
       phase: 'IDLE',
       phaseSec: 0,
@@ -250,6 +273,8 @@ export function useFaceTracking(
         }
       }
 
+      lastFaceRef.current = face;
+
       const { phase, phaseSec, exit } = breathRef.current;
       const input: BreathInput = {
         phase,
@@ -271,6 +296,12 @@ export function useFaceTracking(
         smoke.hidePool = false;
         smoke.update(dtDetik, input);
         smoke.draw(ctx);
+      }
+
+      // Bintang digambar di loop yang sama, SETELAH smoke.draw
+      if (starsRef.current) {
+        starsRef.current.update(dtDetik);
+        starsRef.current.draw(ctx);
       }
 
       if (showPointsRef.current && s) {
@@ -487,5 +518,12 @@ export function useFaceTracking(
     };
   }, [stopCamera]);
 
-  return { debug, startCamera, stopCamera, clearSmoke };
+  return {
+    debug,
+    startCamera,
+    stopCamera,
+    clearSmoke,
+    triggerStars,
+    clearStars,
+  };
 }

@@ -1,4 +1,5 @@
-import { useRef, useState, useCallback } from 'react';
+import { useRef, useState, useCallback, useEffect } from 'react';
+import { Chime } from './chime';
 import { MOODS, type Mood } from './cloudCrown';
 import {
   SMOKE_THEMES,
@@ -38,23 +39,61 @@ function formatPattern(t: Technique): string {
 export default function App() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const chimeRef = useRef<Chime | null>(null);
+  if (!chimeRef.current) {
+    chimeRef.current = new Chime();
+  }
+
   const [cameraOn, setCameraOn] = useState(false);
   const [cameraStarting, setCameraStarting] = useState(false);
   const [showPoints, setShowPoints] = useState(false);
+  const [chimeOn, setChimeOn] = useState(() => chimeRef.current!.isEnabled());
+  const [completedInfo, setCompletedInfo] = useState<{
+    name: string;
+    pattern: string;
+    rounds: number;
+  } | null>(null);
 
   const [technique, setTechnique] = useState<Technique>(TECHNIQUES[0]);
   const [style, setStyle] = useState<VisualStyle>('asap');
   const [theme, setTheme] = useState<SmokeTheme>(SMOKE_THEMES[0]);
   const [mood, setMood] = useState<Mood>('cerah');
 
+  const techniqueRef = useRef(technique);
+  techniqueRef.current = technique;
+  const lastPhaseRef = useRef<string>('IDLE');
+  const clearSmokeRef = useRef<() => void>(() => {});
+  const triggerStarsRef = useRef<() => void>(() => {});
+  const clearStarsRef = useRef<() => void>(() => {});
+
+  const handleSessionFinish = useCallback(() => {
+    const t = techniqueRef.current;
+    lastPhaseRef.current = 'IDLE';
+    setCompletedInfo({
+      name: t.name,
+      pattern: formatPattern(t),
+      rounds: t.rounds,
+    });
+    chimeRef.current?.done();
+    clearSmokeRef.current();
+    triggerStarsRef.current();
+  }, []);
+
   const {
     state: breath,
     timerRef,
     start: startBreath,
     stop: stopBreath,
-  } = useBreathTimer(technique);
+  } = useBreathTimer(technique, handleSessionFinish);
 
-  const { debug, startCamera, stopCamera, clearSmoke } = useFaceTracking(
+  const {
+    debug,
+    startCamera,
+    stopCamera,
+    clearSmoke,
+    triggerStars,
+    clearStars,
+  } = useFaceTracking(
     videoRef,
     canvasRef,
     timerRef,
@@ -65,6 +104,21 @@ export default function App() {
     stopBreath
   );
 
+  clearSmokeRef.current = clearSmoke;
+  triggerStarsRef.current = triggerStars;
+  clearStarsRef.current = clearStars;
+
+  useEffect(() => {
+    const prev = lastPhaseRef.current;
+    const cur = breath.phase;
+    if (prev !== cur) {
+      if (cur === 'INHALE') chimeRef.current?.inhale();
+      else if (cur === 'HOLD_IN' || cur === 'HOLD_OUT') chimeRef.current?.hold();
+      else if (cur === 'EXHALE') chimeRef.current?.exhale();
+      lastPhaseRef.current = cur;
+    }
+  }, [breath.phase]);
+
   const handleStartCamera = useCallback(async () => {
     setCameraStarting(true);
     const ok = await startCamera();
@@ -74,18 +128,36 @@ export default function App() {
 
   const handleStopCamera = useCallback(() => {
     setCameraOn(false);
+    setCompletedInfo(null);
+    lastPhaseRef.current = 'IDLE';
     stopCamera();
-  }, [stopCamera]);
+    clearStars();
+  }, [stopCamera, clearStars]);
 
   const handleStartBreath = useCallback(() => {
     if (!cameraOn) return;
+    chimeRef.current?.unlock();
+    setCompletedInfo(null);
+    clearStars();
+    lastPhaseRef.current = 'IDLE';
     startBreath();
-  }, [cameraOn, startBreath]);
+  }, [cameraOn, clearStars, startBreath]);
 
   const handleStopBreath = useCallback(() => {
     stopBreath();
     clearSmoke();
-  }, [stopBreath, clearSmoke]);
+    clearStars();
+    lastPhaseRef.current = 'IDLE';
+    setCompletedInfo(null);
+  }, [stopBreath, clearSmoke, clearStars]);
+
+  const handleToggleChime = useCallback(() => {
+    setChimeOn((prev) => {
+      const next = !prev;
+      chimeRef.current?.setEnabled(next);
+      return next;
+    });
+  }, []);
 
   const handleTechniqueChange = useCallback(
     (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -108,6 +180,16 @@ export default function App() {
         ) : (
           <button onClick={handleStopCamera}>Hentikan Kamera</button>
         )}
+        <button
+          type="button"
+          className="chime-btn"
+          onClick={handleToggleChime}
+          aria-label={chimeOn ? 'Matikan lonceng' : 'Nyalakan lonceng'}
+          title={chimeOn ? 'Lonceng aktif' : 'Lonceng mati'}
+          aria-pressed={chimeOn}
+        >
+          {chimeOn ? '🔔' : '🔕'}
+        </button>
 
         {!breath.running ? (
           <button onClick={handleStartBreath} disabled={!cameraOn}>
@@ -219,15 +301,43 @@ export default function App() {
       </div>
 
       <div className="breath-hud">
-        <div className="breath-phase">{phaseLabel(breath.phase)}</div>
-        <div className="breath-meta">
-          <span className="breath-countdown">
-            {breath.running ? breath.sisa : '-'}
-          </span>
-          <span className="breath-round">
-            Putaran {breath.running ? breath.putaran : 0}/{breath.totalPutaran}
-          </span>
-        </div>
+        {completedInfo ? (
+          <>
+            <div className="breath-complete">
+              Sesi selesai! {completedInfo.rounds} putaran {completedInfo.name}{' '}
+              ({completedInfo.pattern}) tercapai.
+            </div>
+            <div className="breath-buttons">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={handleStopBreath}
+              >
+                Selesai
+              </button>
+              <button
+                type="button"
+                onClick={handleStartBreath}
+                disabled={!cameraOn}
+              >
+                Ulangi
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="breath-phase">{phaseLabel(breath.phase)}</div>
+            <div className="breath-meta">
+              <span className="breath-countdown">
+                {breath.running ? breath.sisa : '-'}
+              </span>
+              <span className="breath-round">
+                Putaran {breath.running ? breath.putaran : 0}/
+                {breath.totalPutaran}
+              </span>
+            </div>
+          </>
+        )}
         <div className="breath-warning">Berhenti jika pusing.</div>
       </div>
 

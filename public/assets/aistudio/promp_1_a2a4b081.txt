@@ -1,0 +1,741 @@
+### `src/stars.ts`
+
+```ts
+import type { FaceData } from './useFaceTracking';
+
+interface StarParticle {
+  baseX: number;
+  baseY: number;
+  angle: number;
+  orbit: number;
+  size: number;
+  delay: number;
+  age: number;
+  life: number;
+  rot: number;
+  spin: number;
+}
+
+let starSprite: HTMLCanvasElement | null = null;
+
+function getStarSprite(): HTMLCanvasElement {
+  if (starSprite) return starSprite;
+  const size = 64;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d')!;
+  const cx = size / 2;
+  const cy = size / 2;
+  const outer = size * 0.42;
+  const inner = outer * 0.45;
+
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? outer : inner;
+    const a = (i * Math.PI) / 5 - Math.PI / 2;
+    const x = cx + Math.cos(a) * r;
+    const y = cy + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+
+  const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, outer);
+  grad.addColorStop(0, 'rgba(255,255,240,1)');
+  grad.addColorStop(0.5, 'rgba(255,238,170,0.95)');
+  grad.addColorStop(1, 'rgba(255,215,100,0.6)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  starSprite = c;
+  return c;
+}
+
+export class StarBurst {
+  private particles: StarParticle[] = [];
+  private elapsed = 0;
+  private active = false;
+  private duration = 3.5;
+
+  start(face: FaceData): void {
+    this.particles = [];
+    this.elapsed = 0;
+    this.active = true;
+
+    const count = 18 + Math.floor(Math.random() * 6); // 18-23
+    const w = Math.max(40, face.width);
+
+    for (let i = 0; i < count; i++) {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      const orbitX = face.crown.x + side * w * (0.15 + Math.random() * 0.75);
+      const orbitY = face.crown.y + (Math.random() - 0.35) * w * 0.65;
+      this.particles.push({
+        baseX: orbitX,
+        baseY: Math.max(10, orbitY),
+        angle: Math.random() * Math.PI * 2,
+        orbit: w * (0.04 + Math.random() * 0.08),
+        size: w * (0.08 + Math.random() * 0.1),
+        delay: Math.random() * 1.1,
+        age: 0,
+        life: 2.6 + Math.random() * 0.9,
+        rot: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 1.4,
+      });
+    }
+  }
+
+  update(dt: number): void {
+    if (!this.active) return;
+    this.elapsed += dt;
+    if (this.elapsed >= this.duration) {
+      this.active = false;
+      this.particles = [];
+      return;
+    }
+    for (const p of this.particles) {
+      if (this.elapsed >= p.delay) {
+        p.age += dt;
+        p.rot += p.spin * dt;
+        p.angle += dt * 0.7;
+      }
+    }
+  }
+
+  draw(ctx: CanvasRenderingContext2D): void {
+    if (!this.active || this.particles.length === 0) return;
+    const sprite = getStarSprite();
+    ctx.save();
+    for (const p of this.particles) {
+      if (this.elapsed < p.delay) continue;
+      if (p.age >= p.life) continue;
+      const t = p.age / p.life;
+      // fade in cepat, fade out halus
+      const fadeIn = Math.min(1, p.age / 0.25);
+      const fadeOut = t > 0.65 ? 1 - (t - 0.65) / 0.35 : 1;
+      const alpha = Math.max(0, Math.min(1, fadeIn * fadeOut));
+      if (alpha <= 0.01) continue;
+
+      const x = p.baseX + Math.cos(p.angle) * p.orbit;
+      const y = p.baseY + Math.sin(p.angle) * p.orbit * 0.6;
+      const s = p.size * (0.7 + 0.3 * fadeIn);
+
+      ctx.globalAlpha = alpha;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(p.rot);
+      ctx.drawImage(sprite, -s / 2, -s / 2, s, s);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  clear(): void {
+    this.active = false;
+    this.particles = [];
+    this.elapsed = 0;
+  }
+}
+```
+
+---
+
+### `src/chime.ts`
+
+```ts
+const STORAGE_KEY = 'nj.settings';
+
+let audioCtx: AudioContext | null = null;
+
+function loadEnabled(): boolean {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { chime?: boolean };
+    return !!parsed.chime;
+  } catch {
+    return false;
+  }
+}
+
+function saveEnabled(enabled: boolean): void {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+    parsed.chime = enabled;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+  } catch {
+    // abaikan
+  }
+}
+
+export class Chime {
+  private enabled = loadEnabled();
+
+  isEnabled(): boolean {
+    return this.enabled;
+  }
+
+  setEnabled(enabled: boolean): void {
+    this.enabled = enabled;
+    saveEnabled(enabled);
+  }
+
+  /** Panggil dari klik pengguna (tombol Mulai Napas). */
+  unlock(): void {
+    if (typeof window === 'undefined') return;
+    if (!audioCtx) {
+      const AC =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  private tone(
+    freq: number,
+    startOffset: number,
+    duration: number,
+    peak: number,
+    type: OscillatorType = 'sine'
+  ): void {
+    if (!audioCtx) return;
+    const ctx = audioCtx;
+    const now = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(peak, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.05);
+  }
+
+  private glide(
+    freqStart: number,
+    freqEnd: number,
+    duration: number,
+    peak: number
+  ): void {
+    if (!audioCtx) return;
+    const ctx = audioCtx;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freqStart, now);
+    osc.frequency.linearRampToValueAtTime(freqEnd, now + duration);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(peak, now + 0.15);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.05);
+  }
+
+  inhale(): void {
+    if (!this.enabled || !audioCtx) return;
+    // nada hangat naik pelan
+    this.glide(330, 523.25, 3.6, 0.06);
+  }
+
+  hold(): void {
+    if (!this.enabled || !audioCtx) return;
+    // satu dentingan halus
+    this.tone(660, 0, 1.2, 0.05, 'sine');
+    this.tone(990, 0.01, 0.9, 0.02, 'sine');
+  }
+
+  exhale(): void {
+    if (!this.enabled || !audioCtx) return;
+    // nada lembut turun
+    this.glide(523.25, 330, 3.6, 0.06);
+  }
+
+  done(): void {
+    if (!this.enabled || !audioCtx) return;
+    // dentingan panjang
+    this.tone(523.25, 0, 3.2, 0.06, 'sine');
+    this.tone(783.99, 0.02, 3.0, 0.03, 'sine');
+    this.tone(1046.5, 0.04, 2.6, 0.015, 'sine');
+  }
+}
+```
+
+---
+
+### `src/App.tsx`
+
+```tsx
+import { useRef, useState, useCallback, useEffect } from 'react';
+import { useFaceTracking, type FrameInfo } from './useFaceTracking';
+import { useBreathTimer, type BreathPhase } from './useBreathTimer';
+import { BreathSmoke } from './breathSmoke';
+import { StarBurst } from './stars';
+import { Chime } from './chime';
+
+export default function App() {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const smokeRef = useRef<BreathSmoke | null>(null);
+  if (!smokeRef.current) {
+    smokeRef.current = new BreathSmoke();
+  }
+
+  const starsRef = useRef<StarBurst | null>(null);
+  if (!starsRef.current) {
+    starsRef.current = new StarBurst();
+  }
+
+  const chimeRef = useRef<Chime | null>(null);
+  if (!chimeRef.current) {
+    chimeRef.current = new Chime();
+  }
+
+  const [cameraOn, setCameraOn] = useState(false);
+  const [showPoints, setShowPoints] = useState(false);
+  const [chimeOn, setChimeOn] = useState(chimeRef.current.isEnabled());
+  const [sessionComplete, setSessionComplete] = useState(false);
+
+  const mouthOpenRef = useRef(false);
+  const breathPhaseRef = useRef<BreathPhase>('IDLE');
+  const breathPhaseSecRef = useRef(0);
+  const lastFaceRef = useRef<FrameInfo['face']>(null);
+  const lastPhaseRef = useRef<BreathPhase>('IDLE');
+  const sessionDoneHandledRef = useRef(false);
+
+  const { state: breath, start: startBreath, stop: stopBreath } = useBreathTimer();
+
+  useEffect(() => {
+    breathPhaseRef.current = breath.phase;
+    breathPhaseSecRef.current = breath.phaseSec;
+  }, [breath.phase, breath.phaseSec]);
+
+  // Chime saat fase berganti (hanya jika aktif)
+  useEffect(() => {
+    const prev = lastPhaseRef.current;
+    const cur = breath.phase;
+    if (prev !== cur) {
+      if (cur === 'INHALE') chimeRef.current?.inhale();
+      else if (cur === 'HOLD_IN' || cur === 'HOLD_OUT') chimeRef.current?.hold();
+      else if (cur === 'EXHALE') chimeRef.current?.exhale();
+      lastPhaseRef.current = cur;
+    }
+  }, [breath.phase]);
+
+  // Sesi selesai: StarBurst 3.5 detik, chime selesai, tampilkan teks & tombol
+  useEffect(() => {
+    const finished = !breath.running && breath.round >= breath.totalRounds && breath.round > 0;
+    if (finished && !sessionDoneHandledRef.current) {
+      sessionDoneHandledRef.current = true;
+      setSessionComplete(true);
+      chimeRef.current?.done();
+      smokeRef.current?.clear();
+      const face = lastFaceRef.current;
+      if (face) {
+        starsRef.current?.start(face);
+      }
+    }
+  }, [breath.running, breath.round, breath.totalRounds]);
+
+  const onFrame = useCallback((info: FrameInfo) => {
+    if (info.buka !== null) {
+      if (info.buka > 0.12) mouthOpenRef.current = true;
+      else if (info.buka < 0.08) mouthOpenRef.current = false;
+    }
+    lastFaceRef.current = info.face;
+
+    const canvas = canvasRef.current;
+    const smoke = smokeRef.current;
+    if (!canvas || !smoke) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const phase = breathPhaseRef.current;
+    const phaseSec = breathPhaseSecRef.current;
+
+    smoke.update(info.dt, {
+      phase,
+      phaseSec,
+      face: info.face,
+      mouthOpen: mouthOpenRef.current,
+      exit: 'any',
+    });
+    smoke.draw(ctx);
+
+    // Bintang digambar di loop yang sama, SETELAH smoke.draw
+    starsRef.current?.update(info.dt);
+    starsRef.current?.draw(ctx);
+  }, []);
+
+  const { debug, startCamera, stopCamera } = useFaceTracking(
+    videoRef,
+    canvasRef,
+    showPoints,
+    onFrame
+  );
+
+  const handleStart = useCallback(async () => {
+    setCameraOn(true);
+    await startCamera();
+  }, [startCamera]);
+
+  const handleStop = useCallback(() => {
+    setCameraOn(false);
+    stopCamera();
+    starsRef.current?.clear();
+  }, [stopCamera]);
+
+  const handleStartBreath = useCallback(() => {
+    chimeRef.current?.unlock();
+    sessionDoneHandledRef.current = false;
+    setSessionComplete(false);
+    starsRef.current?.clear();
+    lastPhaseRef.current = 'IDLE';
+    startBreath();
+  }, [startBreath]);
+
+  const handleStopBreath = useCallback(() => {
+    stopBreath();
+    smokeRef.current?.clear();
+    starsRef.current?.clear();
+    lastPhaseRef.current = 'IDLE';
+    sessionDoneHandledRef.current = false;
+    setSessionComplete(false);
+  }, [stopBreath]);
+
+  const handleToggleChime = useCallback(() => {
+    const next = !chimeOn;
+    chimeRef.current?.setEnabled(next);
+    setChimeOn(next);
+  }, [chimeOn]);
+
+  let bigText = '';
+  switch (breath.phase) {
+    case 'INHALE':
+      bigText = 'Tarik napas...';
+      break;
+    case 'HOLD_IN':
+      bigText = 'Tahan...';
+      break;
+    case 'EXHALE':
+      bigText = 'Hembuskan...';
+      break;
+    case 'HOLD_OUT':
+      bigText = 'Tahan...';
+      break;
+    default:
+      bigText = '';
+  }
+
+  return (
+    <div className="app">
+      <h1>Napas Jernih AR — Uji Kamera</h1>
+
+      <div className="controls">
+        {!cameraOn ? (
+          <button onClick={handleStart}>Mulai Kamera</button>
+        ) : (
+          <button onClick={handleStop}>Hentikan Kamera</button>
+        )}
+        <button
+          className="chime-btn"
+          onClick={handleToggleChime}
+          aria-label={chimeOn ? 'Matikan lonceng' : 'Nyalakan lonceng'}
+          title={chimeOn ? 'Lonceng aktif' : 'Lonceng mati'}
+        >
+          {chimeOn ? '🔔' : '🔕'}
+        </button>
+      </div>
+
+      <div className="breath-panel">
+        {sessionComplete ? (
+          <>
+            <div className="breath-big">
+              Sesi selesai! {breath.totalRounds} putaran Napas 4-4-4-4 tercapai.
+            </div>
+            <div className="breath-buttons">
+              <button onClick={handleStopBreath}>Selesai</button>
+              <button onClick={handleStartBreath}>Ulangi</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="breath-big">{bigText || 'Siap'}</div>
+            {breath.running && (
+              <>
+                <div className="breath-count">{Math.ceil(breath.remaining)}s</div>
+                <div className="breath-round">
+                  Putaran {breath.round}/{breath.totalRounds}
+                </div>
+              </>
+            )}
+            <div className="breath-buttons">
+              {!breath.running ? (
+                <button onClick={handleStartBreath}>Mulai Napas</button>
+              ) : (
+                <button onClick={handleStopBreath}>Berhenti</button>
+              )}
+            </div>
+          </>
+        )}
+        <div className="breath-warning">Berhenti jika pusing.</div>
+      </div>
+
+      <div className="stage">
+        <div className="mirror-wrap">
+          <video ref={videoRef} autoPlay playsInline muted className="video" />
+          <canvas ref={canvasRef} className="canvas" />
+        </div>
+      </div>
+
+      <div className="controls">
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={showPoints}
+            onChange={(e) => setShowPoints(e.target.checked)}
+          />
+          Tampilkan titik hidung &amp; mulut
+        </label>
+      </div>
+
+      <div className="debug">
+        <div>FPS layar: {debug.fps}</div>
+        <div>Deteksi per detik: {debug.detectionsPerSec}</div>
+        <div>Waktu deteksi: {debug.detectMs} ms</div>
+        <div>Wajah terdeteksi: {debug.found ? 'Ya' : 'Tidak'}</div>
+        <div>buka: {debug.buka !== null ? debug.buka.toFixed(3) : '-'}</div>
+        <div>
+          MULUT:{' '}
+          <span
+            className={
+              debug.mouth === 'TERBUKA'
+                ? 'mouth-open'
+                : debug.mouth === 'TERTUTUP'
+                ? 'mouth-closed'
+                : 'mouth-neutral'
+            }
+          >
+            {debug.mouth}
+          </span>
+        </div>
+        {debug.error && <div className="error">{debug.error}</div>}
+      </div>
+    </div>
+  );
+}
+```
+
+---
+
+### `src/style.css`
+
+```css
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0b0f14;
+  color: #e8eef5;
+}
+
+.app {
+  min-height: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+h1 {
+  font-size: 1.1rem;
+  margin: 0;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.controls button {
+  background: #2a6df4;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.controls button:hover {
+  background: #1e56c9;
+}
+
+.chime-btn {
+  background: #263140;
+  padding: 8px 12px;
+  font-size: 1.1rem;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #ccc;
+}
+
+.stage {
+  display: flex;
+  justify-content: center;
+}
+
+.mirror-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+  transform: scaleX(-1);
+}
+
+.video,
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video {
+  display: block;
+}
+
+.canvas {
+  pointer-events: none;
+}
+
+.breath-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: #141b24;
+  border: 1px solid #263140;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.breath-big {
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+}
+
+.breath-count {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #8fd3ff;
+}
+
+.breath-round {
+  font-size: 0.9rem;
+  color: #9fb3c8;
+}
+
+.breath-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.breath-buttons button {
+  background: #2a6df4;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.breath-buttons button:hover {
+  background: #1e56c9;
+}
+
+.breath-warning {
+  font-size: 0.8rem;
+  color: #fbbf24;
+  text-align: center;
+}
+
+.debug {
+  background: #141b24;
+  border: 1px solid #263140;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.mouth-open {
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.mouth-closed {
+  color: #f87171;
+  font-weight: 700;
+}
+
+.mouth-neutral {
+  color: #fbbf24;
+}
+
+.error {
+  margin-top: 8px;
+  color: #fca5a5;
+  background: #3a1111;
+  padding: 8px;
+  border-radius: 6px;
+}
+```
+
+---
+
