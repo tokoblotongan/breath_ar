@@ -484,111 +484,123 @@ export default function App() {
         </button>
       </div>
 
-      <div className="session-card phase-card">
-        {stage === 'preparing' && !cameraError && (
-          <div className="phase-big">Menyiapkan kamera…</div>
-        )}
-
-        {stage === 'preparing' && cameraError && (
-          <>
-            <div className="phase-big">Kamera gagal</div>
-            <div className="error-box">{debug.error || cameraError}</div>
-            <div className="row-buttons">
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={handleStartSession}
-              >
-                Coba lagi
-              </button>
-              <button
-                type="button"
-                className="btn-ghost"
-                onClick={handleBackToHome}
-              >
-                Kembali
-              </button>
-            </div>
-          </>
-        )}
-
-        {stage === 'waitingFace' && (
-          <>
-            <div className="phase-big">Menyiapkan kamera…</div>
-            {faceWaitMsg && (
-              <>
-                <div className="face-wait-msg">
-                  Wajah belum terlihat, geser ke tengah layar
-                </div>
-                <div className="row-buttons">
-                  <button
-                    type="button"
-                    className="btn-primary"
-                    onClick={handleManualStart}
-                  >
-                    Mulai Napas
-                  </button>
-                </div>
-              </>
-            )}
-          </>
-        )}
-
-        {stage === 'complete' && (
-          <>
-            <div className="phase-big">
-              Sesi selesai! {selectedTech.rounds} putaran {selectedTech.name}{' '}
-              tercapai.
-            </div>
-            <div className="row-buttons">
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={handleBackToHome}
-              >
-                Selesai
-              </button>
-              <button
-                type="button"
-                className="btn-ghost"
-                onClick={handleRepeatSession}
-              >
-                Ulangi
-              </button>
-            </div>
-          </>
-        )}
-
-        {(stage === 'countdown' || stage === 'breathing') && (
-          <>
-            {stage === 'breathing' && (
-              <>
-                <div className="phase-big">{bigPhaseText || 'Siap'}</div>
-                {subExitText && <div className="phase-sub">{subExitText}</div>}
-              </>
-            )}
-            {countdownNumber !== null && (
-              <div className="countdown-number">{countdownNumber}</div>
-            )}
-            {stage === 'breathing' && (
-              <div className="round-label">
-                Putaran {breath.round}/{breath.totalRounds}
-              </div>
-            )}
-          </>
-        )}
-
-        {stage === 'breathing' && <div className="next-row">{nextLabel}</div>}
-
-        <div className="warning-line">Berhenti jika pusing.</div>
-      </div>
-
-      <div className="camera-frame">
-        <div className="mirror-wrap">
+      {/* STAGE: kamera + HUD di atasnya */}
+      <div className="stage">
+        <div className="mirror">
           <video ref={videoRef} autoPlay playsInline muted className="video" />
           <canvas ref={canvasRef} className="canvas" />
         </div>
+
+        <div className="hud">
+          <div className="hud-top">
+            <div className="hud-top-gradient" />
+            {stage === 'preparing' && !cameraError && (
+              <div className="hud-facewait">Menyiapkan kamera…</div>
+            )}
+            {stage === 'waitingFace' && !faceWaitMsg && (
+              <div className="hud-facewait">Menyiapkan kamera…</div>
+            )}
+            {stage === 'waitingFace' && faceWaitMsg && (
+              <div className="hud-facewait-msg">
+                Wajah belum terlihat, geser ke tengah layar
+              </div>
+            )}
+            {stage === 'preparing' && cameraError && (
+              <div className="hud-facewait-msg">Kamera gagal dimulai</div>
+            )}
+            {(stage === 'countdown' || stage === 'breathing') && (
+              <div className="hud-top-inner" aria-live="polite">
+                <div className="hud-phase">{bigPhaseText || 'Siap'}</div>
+                {stage === 'breathing' && subExitText && (
+                  <div className="hud-sub">{subExitText}</div>
+                )}
+                {countdownNumber !== null && (
+                  <div className="hud-count">{countdownNumber}</div>
+                )}
+              </div>
+            )}
+            {stage === 'complete' && (
+              <div className="hud-top-inner">
+                <div className="hud-phase">Sesi selesai!</div>
+              </div>
+            )}
+          </div>
+
+          <div className="hud-bottom">
+            {stage === 'breathing' && (
+              <div className="hud-round-next">
+                Putaran {breath.round}/{breath.totalRounds} · {nextLabel}
+              </div>
+            )}
+            <div className="hud-warning">Berhenti jika pusing.</div>
+          </div>
+        </div>
       </div>
+
+      {/* Aksi di bawah stage untuk kondisi non-berjalan */}
+      {stage === 'preparing' && cameraError && (
+        <div className="session-card">
+          <div className="error-box">{debug.error || cameraError}</div>
+          <div className="row-buttons">
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={handleStartSession}
+            >
+              Coba lagi
+            </button>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={handleBackToHome}
+            >
+              Kembali
+            </button>
+          </div>
+        </div>
+      )}
+
+      {stage === 'waitingFace' && faceWaitMsg && (
+        <div className="session-card">
+          <div className="face-wait-msg">
+            Wajah belum terlihat, geser ke tengah layar
+          </div>
+          <div className="row-buttons">
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={handleManualStart}
+            >
+              Mulai Napas
+            </button>
+          </div>
+        </div>
+      )}
+
+      {stage === 'complete' && (
+        <div className="session-card">
+          <div className="phase-big">
+            Sesi selesai! {selectedTech.rounds} putaran {selectedTech.name}{' '}
+            tercapai.
+          </div>
+          <div className="row-buttons">
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={handleBackToHome}
+            >
+              Selesai
+            </button>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={handleRepeatSession}
+            >
+              Ulangi
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Panel Gaya & Warna */}
       <div className="session-card style-card">
