@@ -1,4 +1,5 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
+import type { CSSProperties } from 'react';
 import { Chime } from './chime';
 import { MOODS, type Mood } from './cloudCrown';
 import {
@@ -10,7 +11,6 @@ import {
   type ProgressStats,
   type SessionRecord,
 } from './progress';
-import PhaseIcon from './PhaseIcon';
 import TechniqueCarousel from './TechniqueCarousel';
 import {
   exitLabel,
@@ -39,19 +39,6 @@ const CLOUD_MOODS: { id: Mood; label: string }[] = [
   { id: 'ungu', label: 'Ungu' },
   { id: 'biru', label: 'Biru' },
 ];
-
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReduced(mq.matches);
-    update();
-    mq.addEventListener?.('change', update);
-    return () => mq.removeEventListener?.('change', update);
-  }, []);
-  return reduced;
-}
 
 function phaseSteps(tech: Technique): { phase: BreathPhase; dur: number }[] {
   const steps: { phase: BreathPhase; dur: number }[] = [];
@@ -93,13 +80,19 @@ function nextPhaseLabel(
   return `Berikutnya: ${phaseName(first.phase)} ${first.dur} dtk`;
 }
 
+function phaseBigText(p: BreathPhase): string {
+  if (p === 'INHALE') return 'Tarik napas…';
+  if (p === 'HOLD_IN' || p === 'HOLD_OUT') return 'Tahan…';
+  if (p === 'EXHALE') return 'Hembuskan…';
+  return '';
+}
+
 export default function App() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const chimeRef = useRef<Chime | null>(null);
   if (!chimeRef.current) chimeRef.current = new Chime();
 
-  const reducedMotion = useReducedMotion();
   const [screen, setScreen] = useState<Screen>('beranda');
   const [selectedId, setSelectedId] = useState<string>(TECHNIQUES[0].id);
 
@@ -225,6 +218,14 @@ export default function App() {
     }
   }, [breath.running, breath.round]);
 
+  // Latar halaman mengikuti teknik aktif baik di beranda maupun sesi
+  useEffect(() => {
+    document.body.style.backgroundColor = selectedTech.bg;
+    return () => {
+      document.body.style.backgroundColor = '';
+    };
+  }, [screen, selectedTech.bg]);
+
   useEffect(() => {
     const prev = lastPhaseRef.current;
     const cur = breath.phase;
@@ -291,18 +292,6 @@ export default function App() {
     return () => window.clearInterval(t);
   }, [stage]);
 
-  // latar halaman mengikuti slide aktif saat di beranda
-  useEffect(() => {
-    if (screen === 'beranda') {
-      document.body.style.backgroundColor = selectedTech.bg;
-    } else {
-      document.body.style.backgroundColor = '#0b0f14';
-    }
-    return () => {
-      document.body.style.backgroundColor = '';
-    };
-  }, [screen, selectedTech.bg]);
-
   const handleActiveTechniqueChange = useCallback((id: string) => {
     setSelectedId(id);
   }, []);
@@ -314,10 +303,8 @@ export default function App() {
     };
   }, [clearCountdown]);
 
-  const handleOpenSession = useCallback(async () => {
-    // 1. unlock audio SEBELUM await apa pun
+  const handleStartSession = useCallback(async () => {
     chimeRef.current?.unlock();
-    // 2. reset state & pindah layar
     clearCountdown();
     countdownStartedRef.current = false;
     sessionDoneHandledRef.current = false;
@@ -422,88 +409,7 @@ export default function App() {
     loadStats();
   }, [loadStats]);
 
-  const renderVisualOptions = () => (
-    <div className="options-card">
-      <div className="option-row">
-        <span className="option-label">Gaya</span>
-        <div className="style-buttons" role="group" aria-label="Gaya visual">
-          <button
-            type="button"
-            className={`theme-btn ${style === 'asap' ? 'active' : ''}`}
-            aria-pressed={style === 'asap'}
-            onClick={() => setStyle('asap')}
-          >
-            Asap
-          </button>
-          <button
-            type="button"
-            className={`theme-btn ${style === 'awan' ? 'active' : ''}`}
-            aria-pressed={style === 'awan'}
-            onClick={() => setStyle('awan')}
-          >
-            Awan
-          </button>
-        </div>
-      </div>
-
-      {style === 'asap' ? (
-        <div className="option-row">
-          <span className="option-label">Warna</span>
-          <div className="theme-buttons" role="group" aria-label="Warna asap">
-            {SMOKE_THEMES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`theme-btn ${theme.id === item.id ? 'active' : ''}`}
-                aria-pressed={theme.id === item.id}
-                onClick={() => setTheme(item)}
-              >
-                <span
-                  className="theme-swatch"
-                  style={{
-                    background:
-                      item.colors.length > 1
-                        ? `linear-gradient(135deg, ${item.colors.join(', ')})`
-                        : item.colors[0],
-                  }}
-                />
-                {item.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="option-row">
-          <span className="option-label">Suasana</span>
-          <div className="mood-buttons" role="group" aria-label="Suasana awan">
-            {CLOUD_MOODS.map((item) => {
-              const aura = MOODS[item.id].aura;
-              const shade = MOODS[item.id].shade;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`theme-btn ${mood === item.id ? 'active' : ''}`}
-                  aria-pressed={mood === item.id}
-                  onClick={() => setMood(item.id)}
-                >
-                  <span
-                    className="theme-swatch"
-                    style={{
-                      background: `linear-gradient(135deg, rgb(${aura.join(',')}), rgb(${shade.join(',')}))`,
-                    }}
-                  />
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-
-  // ====== LAYAR BERANDA (carousel) ======
+  // ====== BERANDA (carousel) ======
   if (screen === 'beranda') {
     return (
       <div className="app app-carousel">
@@ -511,34 +417,30 @@ export default function App() {
         <TechniqueCarousel
           activeId={selectedId}
           onActiveChange={handleActiveTechniqueChange}
-          onStart={handleOpenSession}
+          onStart={handleStartSession}
         />
       </div>
     );
   }
 
-  // ====== LAYAR SESI ======
-  let bigText = '';
-  if (stage === 'countdown' && countdown !== null) {
-    bigText = String(countdown);
-  } else if (stage === 'breathing') {
-    switch (breath.phase) {
-      case 'INHALE':
-        bigText = 'Tarik napas...';
-        break;
-      case 'HOLD_IN':
-      case 'HOLD_OUT':
-        bigText = 'Tahan...';
-        break;
-      case 'EXHALE':
-        bigText = 'Hembuskan...';
-        break;
-      default:
-        bigText = '';
-    }
-  } else if (stage === 'complete') {
-    bigText = 'Sesi selesai!';
-  }
+  // ====== LAYAR SESI (tema mengikuti teknik) ======
+  const themeVars = {
+    '--bg': selectedTech.bg,
+    '--accent': selectedTech.accent,
+    '--card': '#FFFFFF',
+    '--text': '#1F3A5F',
+    '--text2': '#5B6B85',
+  } as CSSProperties;
+
+  const bigPhaseText =
+    stage === 'breathing' ? phaseBigText(breath.phase) : '';
+
+  const subExitText =
+    stage === 'breathing' &&
+    breath.phase === 'EXHALE' &&
+    selectedTech.exit !== 'any'
+      ? `lewat ${exitLabel(selectedTech.exit)}`
+      : '';
 
   const nextLabel =
     stage === 'breathing'
@@ -552,17 +454,15 @@ export default function App() {
 
   const todayIndex = (new Date().getDay() + 6) % 7;
 
-  const activePhase: 'INHALE' | 'HOLD_IN' | 'EXHALE' | 'HOLD_OUT' | null =
-    stage === 'breathing' &&
-    (breath.phase === 'INHALE' ||
-      breath.phase === 'HOLD_IN' ||
-      breath.phase === 'EXHALE' ||
-      breath.phase === 'HOLD_OUT')
-      ? breath.phase
+  const countdownNumber =
+    stage === 'countdown' && countdown !== null
+      ? countdown
+      : stage === 'breathing'
+      ? Math.max(1, Math.ceil(breath.remaining))
       : null;
 
   return (
-    <div className="app">
+    <div className="session-screen" style={themeVars}>
       <div className="session-header">
         <button
           type="button"
@@ -584,22 +484,26 @@ export default function App() {
         </button>
       </div>
 
-      <div className="breath-panel">
+      <div className="session-card phase-card">
         {stage === 'preparing' && !cameraError && (
-          <div className="breath-big">Menyiapkan kamera...</div>
+          <div className="phase-big">Menyiapkan kamera…</div>
         )}
 
         {stage === 'preparing' && cameraError && (
           <>
-            <div className="breath-big">Kamera gagal</div>
-            <div className="error">{debug.error || cameraError}</div>
-            <div className="breath-buttons">
-              <button type="button" onClick={handleOpenSession}>
+            <div className="phase-big">Kamera gagal</div>
+            <div className="error-box">{debug.error || cameraError}</div>
+            <div className="row-buttons">
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={handleStartSession}
+              >
                 Coba lagi
               </button>
               <button
                 type="button"
-                className="btn-secondary"
+                className="btn-ghost"
                 onClick={handleBackToHome}
               >
                 Kembali
@@ -610,14 +514,18 @@ export default function App() {
 
         {stage === 'waitingFace' && (
           <>
-            <div className="breath-big">Mencari wajah...</div>
+            <div className="phase-big">Menyiapkan kamera…</div>
             {faceWaitMsg && (
               <>
                 <div className="face-wait-msg">
                   Wajah belum terlihat, geser ke tengah layar
                 </div>
-                <div className="breath-buttons">
-                  <button type="button" onClick={handleManualStart}>
+                <div className="row-buttons">
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={handleManualStart}
+                  >
                     Mulai Napas
                   </button>
                 </div>
@@ -628,19 +536,23 @@ export default function App() {
 
         {stage === 'complete' && (
           <>
-            <div className="breath-big">
+            <div className="phase-big">
               Sesi selesai! {selectedTech.rounds} putaran {selectedTech.name}{' '}
               tercapai.
             </div>
-            <div className="breath-buttons">
+            <div className="row-buttons">
               <button
                 type="button"
-                className="btn-secondary"
+                className="btn-primary"
                 onClick={handleBackToHome}
               >
                 Selesai
               </button>
-              <button type="button" onClick={handleRepeatSession}>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={handleRepeatSession}
+              >
                 Ulangi
               </button>
             </div>
@@ -649,48 +561,113 @@ export default function App() {
 
         {(stage === 'countdown' || stage === 'breathing') && (
           <>
-            <div className="active-phase-row">
-              {activePhase && (
-                <span className="active-phase-icon">
-                  <PhaseIcon
-                    phase={activePhase}
-                    exit={selectedTech.exit}
-                    accent={selectedTech.accent}
-                    animate={!reducedMotion}
-                  />
-                </span>
-              )}
-              <div className="breath-big">{bigText || 'Siap'}</div>
-            </div>
             {stage === 'breathing' && (
               <>
-                <div className="breath-count">
-                  {Math.max(1, Math.ceil(breath.remaining))}s
-                </div>
-                <div className="breath-round">
-                  Putaran {breath.round}/{breath.totalRounds}
-                </div>
+                <div className="phase-big">{bigPhaseText || 'Siap'}</div>
+                {subExitText && <div className="phase-sub">{subExitText}</div>}
               </>
+            )}
+            {countdownNumber !== null && (
+              <div className="countdown-number">{countdownNumber}</div>
+            )}
+            {stage === 'breathing' && (
+              <div className="round-label">
+                Putaran {breath.round}/{breath.totalRounds}
+              </div>
             )}
           </>
         )}
 
         {stage === 'breathing' && <div className="next-row">{nextLabel}</div>}
 
-        <div className="breath-warning">Berhenti jika pusing.</div>
+        <div className="warning-line">Berhenti jika pusing.</div>
       </div>
 
-      <div className="stage">
+      <div className="camera-frame">
         <div className="mirror-wrap">
           <video ref={videoRef} autoPlay playsInline muted className="video" />
           <canvas ref={canvasRef} className="canvas" />
         </div>
       </div>
 
-      {renderVisualOptions()}
+      {/* Panel Gaya & Warna */}
+      <div className="session-card style-card">
+        <div className="card-title">
+          {style === 'asap' ? 'Gaya & Warna' : 'Gaya & Suasana'}
+        </div>
+        <div className="style-row" role="group" aria-label="Gaya visual">
+          <button
+            type="button"
+            className={'chip-btn' + (style === 'asap' ? ' chip-active' : '')}
+            aria-pressed={style === 'asap'}
+            onClick={() => setStyle('asap')}
+          >
+            Asap
+          </button>
+          <button
+            type="button"
+            className={'chip-btn' + (style === 'awan' ? ' chip-active' : '')}
+            aria-pressed={style === 'awan'}
+            onClick={() => setStyle('awan')}
+          >
+            Awan
+          </button>
+        </div>
 
-      <div className="controls">
-        <label className="toggle">
+        {style === 'asap' ? (
+          <div className="style-row" role="group" aria-label="Warna asap">
+            {SMOKE_THEMES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={
+                  'chip-btn' + (theme.id === item.id ? ' chip-active' : '')
+                }
+                aria-pressed={theme.id === item.id}
+                onClick={() => setTheme(item)}
+              >
+                <span
+                  className="chip-swatch"
+                  style={{
+                    background:
+                      item.colors.length > 1
+                        ? `linear-gradient(135deg, ${item.colors.join(', ')})`
+                        : item.colors[0],
+                  }}
+                />
+                {item.name}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="style-row" role="group" aria-label="Suasana awan">
+            {CLOUD_MOODS.map((item) => {
+              const aura = MOODS[item.id].aura;
+              const shade = MOODS[item.id].shade;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={
+                    'chip-btn' + (mood === item.id ? ' chip-active' : '')
+                  }
+                  aria-pressed={mood === item.id}
+                  onClick={() => setMood(item.id)}
+                >
+                  <span
+                    className="chip-swatch"
+                    style={{
+                      background: `linear-gradient(135deg, rgb(${aura.join(',')}), rgb(${shade.join(',')}))`,
+                    }}
+                  />
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <label className="toggle-line">
           <input
             type="checkbox"
             checked={showPoints}
@@ -703,7 +680,7 @@ export default function App() {
       <div className="progress-chip-row">
         <button
           type="button"
-          className="progress-chip"
+          className={'progress-chip' + (progressOpen ? ' chip-active' : '')}
           onClick={handleToggleProgress}
           aria-expanded={progressOpen}
         >
@@ -712,7 +689,7 @@ export default function App() {
       </div>
 
       {progressOpen && stats && (
-        <div className="progress-panel">
+        <div className="session-card progress-panel">
           <WeekRow week={stats.week} todayIndex={todayIndex} />
           <div className="progress-numbers">
             <div className="progress-num">
@@ -758,19 +735,19 @@ export default function App() {
           {confirmClear ? (
             <div className="progress-confirm">
               <span className="progress-confirm-text">
-                Hapus semua riwayat sesi?
+                Hapus semua riwayat sesi? Tindakan ini tidak bisa dibatalkan.
               </span>
               <div className="progress-actions">
                 <button
                   type="button"
-                  className="secondary"
+                  className="btn-ghost"
                   onClick={() => setConfirmClear(false)}
                 >
                   Batal
                 </button>
                 <button
                   type="button"
-                  className="danger"
+                  className="btn-danger"
                   onClick={handleConfirmClear}
                 >
                   Ya, hapus
@@ -779,12 +756,16 @@ export default function App() {
             </div>
           ) : (
             <div className="progress-actions">
-              <button type="button" onClick={handleExport}>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={handleExport}
+              >
                 Ekspor riwayat
               </button>
               <button
                 type="button"
-                className="danger"
+                className="btn-danger"
                 onClick={() => setConfirmClear(true)}
               >
                 Hapus riwayat
@@ -794,7 +775,7 @@ export default function App() {
         </div>
       )}
 
-      <div className="debug">
+      <div className="session-card debug-card">
         <div>FPS layar: {debug.fps}</div>
         <div>Deteksi per detik: {debug.detectionsPerSec}</div>
         <div>Waktu deteksi: {debug.detectMs} ms</div>
@@ -814,7 +795,7 @@ export default function App() {
             {debug.mouth}
           </span>
         </div>
-        {debug.error && <div className="error">{debug.error}</div>}
+        {debug.error && <div className="error-box">{debug.error}</div>}
       </div>
     </div>
   );
