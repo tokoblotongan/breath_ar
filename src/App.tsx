@@ -1,7 +1,9 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import type { CSSProperties } from 'react';
+import BenefitSheet from './BenefitSheet';
 import { Chime } from './chime';
 import { type Mood } from './cloudCrown';
+import id from './locales/id.json';
 import { canUse, setPro, usePro } from './pro';
 import {
   clearSessions,
@@ -131,6 +133,35 @@ function phaseBigText(p: BreathPhase): string {
   return '';
 }
 
+function SpeakerIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 9v6h4l5 4V5L8 9H4z" />
+      {muted ? (
+        <>
+          <path d="M16 9l5 6" />
+          <path d="M21 9l-5 6" />
+        </>
+      ) : (
+        <>
+          <path d="M16 8.5a5 5 0 0 1 0 7" />
+          <path d="M19 6a9 9 0 0 1 0 12" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export default function App() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -145,6 +176,7 @@ export default function App() {
     return canUse(saved) ? saved : TECHNIQUES[0].id;
   });
   const [unlockOpen, setUnlockOpen] = useState(false);
+  const [benefitId, setBenefitId] = useState<string | null>(null);
 
   const [style, setStyle] = useState<VisualStyle>('asap');
   const [theme, setTheme] = useState<SmokeTheme>(SMOKE_THEMES[0]);
@@ -398,6 +430,10 @@ export default function App() {
     [handleStartSession]
   );
 
+  const handleOpenBenefit = useCallback((techniqueId: string) => {
+    setBenefitId(techniqueId);
+  }, []);
+
   const handleBackToHome = useCallback(() => {
     clearCountdown();
     countdownStartedRef.current = false;
@@ -496,8 +532,14 @@ export default function App() {
           onActiveChange={handleActiveTechniqueChange}
           onStart={(id) => void handleStartSession(id)}
           onLockedStart={handleLockedStart}
+          onBenefit={handleOpenBenefit}
         />
         <UnlockSheet open={unlockOpen} onClose={() => setUnlockOpen(false)} />
+        <BenefitSheet
+          open={benefitId !== null}
+          techniqueName={benefitId ? techniqueById(benefitId).name : ''}
+          onClose={() => setBenefitId(null)}
+        />
       </div>
     );
   }
@@ -552,15 +594,6 @@ export default function App() {
           ← Kembali
         </button>
         <span className="session-tech-name">{selectedTech.name}</span>
-        <button
-          type="button"
-          className="chime-btn"
-          onClick={handleToggleChime}
-          aria-label={chimeOn ? 'Matikan lonceng' : 'Nyalakan lonceng'}
-          aria-pressed={chimeOn}
-        >
-          {chimeOn ? '🔔' : '🔕'}
-        </button>
       </div>
 
       {/* STAGE: kamera + HUD di atasnya */}
@@ -573,6 +606,15 @@ export default function App() {
         <div className="hud">
           <div className="hud-top">
             <div className="hud-top-gradient" />
+            <button
+              type="button"
+              className="hud-mute-btn"
+              aria-pressed={!chimeOn}
+              aria-label={chimeOn ? id.chime.on : id.chime.off}
+              onClick={handleToggleChime}
+            >
+              <SpeakerIcon muted={!chimeOn} />
+            </button>
             {stage === 'preparing' && !cameraError && (
               <div className="hud-facewait">Menyiapkan kamera…</div>
             )}

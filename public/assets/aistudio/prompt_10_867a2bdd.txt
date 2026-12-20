@@ -1,0 +1,1392 @@
+
+
+### `src/chime.ts` (diubah — `hold()` jadi satu ketukan pendek; API publik tetap)
+
+```ts
+const STORAGE_KEY = 'nj.settings';
+
+let audioCtx: AudioContext | null = null;
+
+interface SettingsShape {
+  chime?: boolean;
+  [k: string]: unknown;
+}
+
+function readSettings(): SettingsShape {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (parsed && typeof parsed === 'object') return parsed as SettingsShape;
+    return {};
+  } catch {
+    return {};
+  }
+}
+
+function writeSettings(next: SettingsShape): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // abaikan
+  }
+}
+
+function loadEnabled(): boolean {
+  const s = readSettings();
+  return !!s.chime;
+}
+
+function saveEnabled(enabled: boolean): void {
+  const s = readSettings();
+  s.chime = enabled;
+  writeSettings(s);
+}
+
+export class Chime {
+  private enabled = loadEnabled();
+
+  isEnabled(): boolean {
+    return this.enabled;
+  }
+
+  setEnabled(enabled: boolean): void {
+    this.enabled = enabled;
+    saveEnabled(enabled);
+  }
+
+  /** Panggil dari klik pengguna (tombol Mulai Napas). */
+  unlock(): void {
+    if (typeof window === 'undefined') return;
+    if (!audioCtx) {
+      const AC =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  private tone(
+    freq: number,
+    startOffset: number,
+    duration: number,
+    peak: number,
+    type: OscillatorType = 'sine'
+  ): void {
+    if (!audioCtx) return;
+    const ctx = audioCtx;
+    const now = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(peak, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.05);
+  }
+
+  private glide(
+    freqStart: number,
+    freqEnd: number,
+    duration: number,
+    peak: number
+  ): void {
+    if (!audioCtx) return;
+    const ctx = audioCtx;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freqStart, now);
+    osc.frequency.linearRampToValueAtTime(freqEnd, now + duration);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(peak, now + 0.15);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.05);
+  }
+
+  inhale(): void {
+    if (!this.enabled || !audioCtx) return;
+    // nada lembut naik pelan
+    this.glide(330, 523.25, 3.6, 0.06);
+  }
+
+  hold(): void {
+    if (!this.enabled || !audioCtx) return;
+    // SATU ketukan netral pendek yang halus (sama untuk HOLD_IN dan HOLD_OUT)
+    this.tone(440, 0, 0.35, 0.05, 'sine');
+  }
+
+  exhale(): void {
+    if (!this.enabled || !audioCtx) return;
+    // nada lembut turun pelan
+    this.glide(523.25, 330, 3.6, 0.06);
+  }
+
+  done(): void {
+    if (!this.enabled || !audioCtx) return;
+    // dentingan hangat: tiga nada naik
+    this.tone(523.25, 0, 3.2, 0.06, 'sine');
+    this.tone(783.99, 0.02, 3.0, 0.03, 'sine');
+    this.tone(1046.5, 0.04, 2.6, 0.015, 'sine');
+  }
+}
+```
+
+---
+
+### `src/locales/id.json` (diubah — tambah `chime.*` dan `benefit.*`)
+
+```json
+{
+  "style": {
+    "label": "Gaya",
+    "smoke": "Asap",
+    "cloud": "Awan",
+    "color": "Warna",
+    "white": "Putih",
+    "blue": "Biru",
+    "gold": "Emas",
+    "aurora": "Aurora",
+    "mood": {
+      "cerah": "Cerah",
+      "ungu": "Ungu",
+      "biru": "Biru"
+    }
+  },
+  "pro": {
+    "unlockButton": "Buka Semua Teknik",
+    "title": "Buka semua teknik",
+    "priceNote": "Sekali bayar, tanpa langganan bulanan.",
+    "buy": "Buka Sekarang",
+    "later": "Nanti saja",
+    "notAvailable": "Pembayaran segera hadir.",
+    "items": [
+      "4 teknik tambahan: Kotak, 4-7-8, Bibir Mengerucut, Seimbang",
+      "Semua teknik baru yang ditambahkan nanti"
+    ]
+  },
+  "chime": {
+    "on": "Matikan suara isyarat",
+    "off": "Nyalakan suara isyarat"
+  },
+  "benefit": {
+    "button": "Manfaat",
+    "title": "Manfaat teknik ini",
+    "close": "Tutup",
+    "items": [
+      "Panduan fase napas dengan hitungan mundur",
+      "Ilustrasi napas dan isyarat suara (opsional)",
+      "Efek asap/awan di kamera",
+      "Progres dan riwayat sesi tersimpan di perangkat"
+    ]
+  }
+}
+```
+
+---
+
+### `src/BenefitSheet.tsx` (baru — selalu terbuka untuk semua teknik, tidak cek `canUse`)
+
+```tsx
+import { useEffect, useRef } from 'react';
+import id from './locales/id.json';
+
+interface Props {
+  open: boolean;
+  techniqueName: string;
+  onClose: () => void;
+}
+
+const t = id.benefit;
+
+export default function BenefitSheet({ open, techniqueName, onClose }: Props) {
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const prevFocused = document.activeElement as HTMLElement | null;
+    const t0 = window.setTimeout(() => closeBtnRef.current?.focus(), 0);
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+      if (e.key === 'Tab') {
+        const root = sheetRef.current;
+        if (!root) return;
+        const focusables = root.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(t0);
+      document.removeEventListener('keydown', onKey);
+      prevFocused?.focus?.();
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="sheet-backdrop"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        className="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="benefit-sheet-title"
+        ref={sheetRef}
+      >
+        <h2 id="benefit-sheet-title" className="sheet-title">
+          {t.title}
+        </h2>
+        <div className="sheet-sub">{techniqueName}</div>
+        <ul className="sheet-list">
+          {t.items.map((it, i) => (
+            <li key={i}>{it}</li>
+          ))}
+        </ul>
+        <div className="sheet-actions">
+          <button ref={closeBtnRef} className="btn-primary sheet-buy" onClick={onClose}>
+            {t.close}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+---
+
+### `src/TechniqueCarousel.tsx` (diubah — tombol Manfaat di pojok kanan atas, semua slide)
+
+```tsx
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { TECHNIQUES, patternFromDurations, exitLabel } from './techniques';
+import BreathingArt from './BreathingArt';
+import { canUse, usePro } from './pro';
+import id from './locales/id.json';
+
+interface Props {
+  activeId: string;
+  onActiveChange: (id: string, index: number) => void;
+  onStart: (techniqueId: string) => void;
+  onLockedStart: (techniqueId: string) => void;
+  onBenefit: (techniqueId: string) => void;
+}
+
+function phaseSummary(tech: (typeof TECHNIQUES)[number]): string {
+  const d = tech.durations;
+  const parts: string[] = [];
+  if (d.INHALE > 0) parts.push(`Tarik ${d.INHALE} dtk`);
+  if (d.HOLD_IN > 0) parts.push(`Tahan ${d.HOLD_IN} dtk`);
+  if (d.EXHALE > 0) parts.push(`Hembus ${d.EXHALE} dtk`);
+  if (d.HOLD_OUT > 0) parts.push(`Tahan ${d.HOLD_OUT} dtk`);
+  return parts.join(' → ') + ` (${exitLabel(tech.exit)})`;
+}
+
+function LockIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
+      fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+}
+
+export default function TechniqueCarousel({
+  activeId,
+  onActiveChange,
+  onStart,
+  onLockedStart,
+  onBenefit,
+}: Props) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [index, setIndex] = useState<number>(() => {
+    const i = TECHNIQUES.findIndex((t) => t.id === activeId);
+    return i >= 0 ? i : 0;
+  });
+  const rafRef = useRef<number | null>(null);
+  const pro = usePro();
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const w = el.clientWidth;
+    el.scrollTo({ left: w * index, behavior: 'auto' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const computeNearest = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const w = el.clientWidth || 1;
+    const i = Math.round(el.scrollLeft / w);
+    const clamped = Math.max(0, Math.min(TECHNIQUES.length - 1, i));
+    setIndex((prev) => {
+      if (prev !== clamped) {
+        onActiveChange(TECHNIQUES[clamped].id, clamped);
+      }
+      return clamped;
+    });
+  }, [onActiveChange]);
+
+  const onScroll = useCallback(() => {
+    if (rafRef.current !== null) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      computeNearest();
+    });
+  }, [computeNearest]);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const goTo = useCallback(
+    (i: number) => {
+      const el = trackRef.current;
+      if (!el) return;
+      const clamped = Math.max(0, Math.min(TECHNIQUES.length - 1, i));
+      el.scrollTo({ left: el.clientWidth * clamped, behavior: 'smooth' });
+      setIndex(clamped);
+      onActiveChange(TECHNIQUES[clamped].id, clamped);
+    },
+    [onActiveChange]
+  );
+
+  const active = TECHNIQUES[index];
+
+  return (
+    <div className="carousel-root">
+      <div className="carousel-track" ref={trackRef} onScroll={onScroll}>
+        {TECHNIQUES.map((t, i) => {
+          const isActive = i === index;
+          const locked = !pro && !canUse(t.id);
+          return (
+            <section key={t.id} className="carousel-slide" aria-hidden={!isActive}>
+              <div className="slide-topbar">
+                <button
+                  type="button"
+                  className="benefit-btn"
+                  onClick={() => onBenefit(t.id)}
+                >
+                  {id.benefit.button}
+                </button>
+              </div>
+
+              <div className="slide-head">
+                <h2 className="slide-title">{t.name}</h2>
+                <div className="slide-pattern">{patternFromDurations(t)}</div>
+                <div className="slide-tagline">{t.tagline}</div>
+              </div>
+
+              <div className="slide-art">
+                <BreathingArt technique={t} running={isActive} />
+              </div>
+
+              <div className="slide-flow">{phaseSummary(t)}</div>
+              <div className="slide-tip">{t.tip}</div>
+
+              {locked ? (
+                <button
+                  className="slide-start-btn slide-lock-btn"
+                  style={{ background: t.accent }}
+                  onClick={() => onLockedStart(t.id)}
+                >
+                  <LockIcon />
+                  <span>{id.pro.unlockButton}</span>
+                </button>
+              ) : (
+                <button
+                  className="slide-start-btn"
+                  style={{ background: t.accent }}
+                  onClick={() => onStart(t.id)}
+                >
+                  Mulai
+                </button>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      <div className="carousel-dots" role="tablist" aria-label="Pilih teknik">
+        {TECHNIQUES.map((t, i) => (
+          <button
+            key={t.id}
+            role="tab"
+            aria-selected={i === index}
+            aria-label={`Slide ${i + 1}: ${t.name}`}
+            className={'carousel-dot' + (i === index ? ' carousel-dot-active' : '')}
+            style={i === index ? { background: active.accent } : undefined}
+            onClick={() => goTo(i)}
+          />
+        ))}
+      </div>
+
+      <div className="carousel-warning">Berhenti jika pusing.</div>
+    </div>
+  );
+}
+```
+
+---
+
+### `src/App.tsx` (diubah — tombol Mute di HUD, BenefitSheet, `t('chime.on/off')`)
+
+```tsx
+import { useRef, useState, useCallback, useEffect } from 'react';
+import type { CSSProperties } from 'react';
+import { useFaceTracking, type FrameInfo } from './useFaceTracking';
+import { useTechniqueTimer, type BreathPhase } from './useTechniqueTimer';
+import { BreathSmoke } from './breathSmoke';
+import { StarBurst } from './stars';
+import { Chime } from './chime';
+import {
+  saveSession,
+  getStats,
+  exportJSON,
+  clearSessions,
+  dayOf,
+  type SessionRecord,
+  type ProgressStats,
+} from './progress';
+import WeekRow from './WeekRow';
+import {
+  TECHNIQUES,
+  techniqueById,
+  exitLabel,
+  type Technique,
+} from './techniques';
+import TechniqueCarousel from './TechniqueCarousel';
+import StyleColorPanel, { type SmokeStyle } from './StyleColorPanel';
+import UnlockSheet from './UnlockSheet';
+import BenefitSheet from './BenefitSheet';
+import { canUse, isPro, setPro, usePro } from './pro';
+import id from './locales/id.json';
+
+const MIN_DURATION_SEC = 20;
+const PRO_STORAGE_LAST = 'napas_last_technique';
+
+type Screen = 'beranda' | 'sesi';
+type SessionStage = 'preparing' | 'waitingFace' | 'countdown' | 'breathing' | 'complete';
+
+function phaseSteps(tech: Technique): { phase: BreathPhase; dur: number }[] {
+  const steps: { phase: BreathPhase; dur: number }[] = [];
+  const d = tech.durations;
+  if (d.INHALE > 0) steps.push({ phase: 'INHALE', dur: d.INHALE });
+  if (d.HOLD_IN > 0) steps.push({ phase: 'HOLD_IN', dur: d.HOLD_IN });
+  if (d.EXHALE > 0) steps.push({ phase: 'EXHALE', dur: d.EXHALE });
+  if (d.HOLD_OUT > 0) steps.push({ phase: 'HOLD_OUT', dur: d.HOLD_OUT });
+  return steps;
+}
+
+function phaseName(p: BreathPhase): string {
+  if (p === 'INHALE') return 'Tarik';
+  if (p === 'HOLD_IN') return 'Tahan';
+  if (p === 'EXHALE') return 'Hembus';
+  if (p === 'HOLD_OUT') return 'Tahan';
+  return '';
+}
+
+function nextPhaseLabel(tech: Technique, phase: BreathPhase, round: number, totalRounds: number): string {
+  const steps = phaseSteps(tech);
+  const idx = steps.findIndex((s) => s.phase === phase);
+  if (idx < 0) return '';
+  if (idx + 1 < steps.length) {
+    const nx = steps[idx + 1];
+    return `Berikutnya: ${phaseName(nx.phase)} ${nx.dur} dtk${nx.phase === 'EXHALE' ? ` (${exitLabel(tech.exit)})` : ''}`;
+  }
+  if (round >= totalRounds) return 'Berikutnya: Selesai';
+  const first = steps[0];
+  return `Berikutnya: ${phaseName(first.phase)} ${first.dur} dtk`;
+}
+
+function phaseBigText(p: BreathPhase): string {
+  if (p === 'INHALE') return 'Tarik napas…';
+  if (p === 'HOLD_IN' || p === 'HOLD_OUT') return 'Tahan…';
+  if (p === 'EXHALE') return 'Hembuskan…';
+  return '';
+}
+
+function isDebugQuery(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const p = new URLSearchParams(window.location.search);
+    return p.get('debug') === '1';
+  } catch {
+    return false;
+  }
+}
+
+function loadLastTechniqueId(): string {
+  try {
+    const raw = localStorage.getItem(PRO_STORAGE_LAST);
+    if (raw && TECHNIQUES.some((t) => t.id === raw)) return raw;
+  } catch {
+    // abaikan
+  }
+  return TECHNIQUES[0].id;
+}
+
+function saveLastTechniqueId(techniqueId: string): void {
+  try {
+    localStorage.setItem(PRO_STORAGE_LAST, techniqueId);
+  } catch {
+    // abaikan
+  }
+}
+
+function applyProQueryParam(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const p = new URLSearchParams(window.location.search);
+    const proParam = p.get('pro');
+    if (proParam === null) return;
+    const debug = p.get('debug') === '1';
+    const dev = !!import.meta.env.DEV;
+    if (!debug && !dev) return;
+    if (proParam === '1') setPro(true);
+    else if (proParam === '0') setPro(false);
+  } catch {
+    // abaikan
+  }
+}
+
+function SpeakerIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"
+      fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 9v6h4l5 4V5L8 9H4z" />
+      {muted ? (
+        <>
+          <path d="M16 9l5 6" />
+          <path d="M21 9l-5 6" />
+        </>
+      ) : (
+        <>
+          <path d="M16 8.5a5 5 0 0 1 0 7" />
+          <path d="M19 6a9 9 0 0 1 0 12" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+export default function App() {
+  applyProQueryParam();
+
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const smokeRef = useRef<BreathSmoke | null>(null);
+  if (!smokeRef.current) smokeRef.current = new BreathSmoke();
+  const starsRef = useRef<StarBurst | null>(null);
+  if (!starsRef.current) starsRef.current = new StarBurst();
+  const chimeRef = useRef<Chime | null>(null);
+  if (!chimeRef.current) chimeRef.current = new Chime();
+
+  const pro = usePro();
+
+  const initialId = (() => {
+    const saved = loadLastTechniqueId();
+    return canUse(saved) ? saved : TECHNIQUES[0].id;
+  })();
+
+  const [screen, setScreen] = useState<Screen>('beranda');
+  const [selectedId, setSelectedId] = useState<string>(initialId);
+  const [unlockOpen, setUnlockOpen] = useState(false);
+  const [benefitId, setBenefitId] = useState<string | null>(null);
+
+  const [cameraOn, setCameraOn] = useState(false);
+  const [showPoints, setShowPoints] = useState(false);
+  const [chimeOn, setChimeOn] = useState(chimeRef.current.isEnabled());
+  const [progressOpen, setProgressOpen] = useState(false);
+  const [stats, setStats] = useState<ProgressStats | null>(null);
+
+  const [smokeStyle, setSmokeStyle] = useState<SmokeStyle>('smoke');
+  const [smokeTheme, setSmokeTheme] = useState<string>('white');
+  const [mood, setMood] = useState<string>('cerah');
+
+  const [stage, setStage] = useState<SessionStage>('preparing');
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [faceWaitMsg, setFaceWaitMsg] = useState(false);
+
+  const mouthOpenRef = useRef(false);
+  const breathPhaseRef = useRef<BreathPhase>('IDLE');
+  const breathPhaseSecRef = useRef(0);
+  const lastFaceRef = useRef<FrameInfo['face']>(null);
+  const lastPhaseRef = useRef<BreathPhase>('IDLE');
+  const sessionDoneHandledRef = useRef(false);
+  const faceSeenRef = useRef(false);
+  const faceWaitStartRef = useRef<number | null>(null);
+  const countdownTimerRef = useRef<number | null>(null);
+  const sessionStartRef = useRef<number | null>(null);
+  const debugMode = useRef(isDebugQuery());
+
+  const selectedTech = techniqueById(selectedId);
+
+  const { state: breath, start: startBreathTimer, stop: stopBreathTimer } = useTechniqueTimer();
+
+  useEffect(() => {
+    breathPhaseRef.current = breath.phase;
+    breathPhaseSecRef.current = breath.phaseSec;
+  }, [breath.phase, breath.phaseSec]);
+
+  useEffect(() => {
+    if (!pro && !canUse(selectedId)) {
+      setSelectedId(TECHNIQUES[0].id);
+    }
+  }, [pro, selectedId]);
+
+  useEffect(() => {
+    document.body.style.backgroundColor = selectedTech.bg;
+    return () => {
+      document.body.style.backgroundColor = '';
+    };
+  }, [selectedTech.bg]);
+
+  useEffect(() => {
+    const prev = lastPhaseRef.current;
+    const cur = breath.phase;
+    if (prev !== cur) {
+      if (cur === 'INHALE') chimeRef.current?.inhale();
+      else if (cur === 'HOLD_IN' || cur === 'HOLD_OUT') chimeRef.current?.hold();
+      else if (cur === 'EXHALE') chimeRef.current?.exhale();
+      lastPhaseRef.current = cur;
+    }
+  }, [breath.phase]);
+
+  const loadStats = useCallback(() => setStats(getStats(Date.now())), []);
+
+  const clearCountdown = useCallback(() => {
+    if (countdownTimerRef.current !== null) {
+      window.clearInterval(countdownTimerRef.current);
+      countdownTimerRef.current = null;
+    }
+    setCountdown(null);
+  }, []);
+
+  const finalizeSession = useCallback(
+    (completed: boolean) => {
+      const startTs = sessionStartRef.current;
+      if (startTs === null) return;
+      sessionStartRef.current = null;
+      const now = Date.now();
+      const durationSec = Math.max(0, Math.round((now - startTs) / 1000));
+      if (durationSec < MIN_DURATION_SEC) return;
+      const roundsPlanned = selectedTech.rounds;
+      const roundsDone = completed ? roundsPlanned : Math.max(0, Math.min(roundsPlanned, breath.round - 1));
+      const rec: SessionRecord = {
+        id: `${startTs}-${Math.random().toString(36).slice(2, 8)}`,
+        startedAt: startTs,
+        day: dayOf(startTs),
+        techniqueId: selectedTech.id,
+        roundsPlanned,
+        roundsDone,
+        durationSec,
+        completed,
+      };
+      saveSession(rec);
+    },
+    [selectedTech, breath.round]
+  );
+
+  useEffect(() => {
+    const finished = !breath.running && breath.round >= breath.totalRounds && breath.round > 0;
+    if (finished && !sessionDoneHandledRef.current) {
+      sessionDoneHandledRef.current = true;
+      setStage('complete');
+      chimeRef.current?.done();
+      smokeRef.current?.clear();
+      const face = lastFaceRef.current;
+      if (face) starsRef.current?.start(face);
+      finalizeSession(true);
+      loadStats();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [breath.running, breath.round, breath.totalRounds]);
+
+  const beginCountdown = useCallback(() => {
+    clearCountdown();
+    setCountdown(3);
+    let n = 3;
+    countdownTimerRef.current = window.setInterval(() => {
+      n -= 1;
+      if (n <= 0) {
+        clearCountdown();
+        setStage('breathing');
+        sessionStartRef.current = Date.now();
+        sessionDoneHandledRef.current = false;
+        lastPhaseRef.current = 'IDLE';
+        startBreathTimer(selectedTech);
+      } else {
+        setCountdown(n);
+      }
+    }, 1000);
+  }, [clearCountdown, startBreathTimer, selectedTech]);
+
+  const onFrame = useCallback(
+    (info: FrameInfo) => {
+      if (info.buka !== null) {
+        if (info.buka > 0.12) mouthOpenRef.current = true;
+        else if (info.buka < 0.08) mouthOpenRef.current = false;
+      }
+      lastFaceRef.current = info.face;
+      if (info.face) faceSeenRef.current = true;
+
+      const canvas = canvasRef.current;
+      const smoke = smokeRef.current;
+      if (!canvas || !smoke) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      smoke.update(info.dt, {
+        phase: breathPhaseRef.current,
+        phaseSec: breathPhaseSecRef.current,
+        face: info.face,
+        mouthOpen: mouthOpenRef.current,
+        exit: selectedTech.exit,
+      });
+      smoke.draw(ctx);
+
+      starsRef.current?.update(info.dt);
+      starsRef.current?.draw(ctx);
+
+      if (stage === 'waitingFace' && faceSeenRef.current) beginCountdown();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [stage, selectedTech.exit]
+  );
+
+  const { debug, startCamera, stopCamera } = useFaceTracking(videoRef, canvasRef, showPoints, onFrame);
+
+  useEffect(() => {
+    if (stage !== 'waitingFace') return;
+    faceWaitStartRef.current = performance.now();
+    setFaceWaitMsg(false);
+    const t = window.setInterval(() => {
+      if (faceSeenRef.current) { window.clearInterval(t); return; }
+      if (faceWaitStartRef.current !== null && performance.now() - faceWaitStartRef.current > 8000) {
+        setFaceWaitMsg(true);
+        window.clearInterval(t);
+      }
+    }, 250);
+    return () => window.clearInterval(t);
+  }, [stage]);
+
+  const handleStartSession = useCallback(async (techniqueId?: string) => {
+    const idToUse = techniqueId ?? selectedId;
+    if (!canUse(idToUse)) {
+      setUnlockOpen(true);
+      return;
+    }
+    saveLastTechniqueId(idToUse);
+    chimeRef.current?.unlock();
+    setScreen('sesi');
+    setStage('preparing');
+    setCameraError(null);
+    setFaceWaitMsg(false);
+    faceSeenRef.current = false;
+    setCameraOn(true);
+    try {
+      await startCamera();
+      setStage('waitingFace');
+    } catch {
+      setStage('preparing');
+      setCameraError('Kamera gagal dimulai. Periksa izin kamera lalu coba lagi.');
+    }
+  }, [selectedId, startCamera]);
+
+  const handleLockedStart = useCallback((techniqueId: string) => {
+    setSelectedId(techniqueId);
+    if (!canUse(techniqueId)) {
+      setUnlockOpen(true);
+      return;
+    }
+    handleStartSession(techniqueId);
+  }, [handleStartSession]);
+
+  const handleOpenBenefit = useCallback((techniqueId: string) => {
+    setBenefitId(techniqueId);
+  }, []);
+
+  const handleBackToHome = useCallback(() => {
+    clearCountdown();
+    if (sessionStartRef.current !== null) finalizeSession(false);
+    stopBreathTimer();
+    smokeRef.current?.clear();
+    starsRef.current?.clear();
+    lastPhaseRef.current = 'IDLE';
+    sessionDoneHandledRef.current = false;
+    setCameraOn(false);
+    stopCamera();
+    setStage('preparing');
+    setFaceWaitMsg(false);
+    setCameraError(null);
+    setScreen('beranda');
+    loadStats();
+  }, [clearCountdown, finalizeSession, stopBreathTimer, stopCamera, loadStats]);
+
+  const handleManualStart = useCallback(() => {
+    setFaceWaitMsg(false);
+    beginCountdown();
+  }, [beginCountdown]);
+
+  const handleToggleChime = useCallback(() => {
+    const next = !chimeOn;
+    chimeRef.current?.setEnabled(next);
+    setChimeOn(next);
+  }, [chimeOn]);
+
+  const handleToggleProgress = useCallback(() => {
+    setProgressOpen((open) => {
+      const next = !open;
+      if (next) loadStats();
+      return next;
+    });
+  }, [loadStats]);
+
+  const handleExport = useCallback(() => {
+    const json = exportJSON();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Riwayat Napas Jernih.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, []);
+
+  const handleClearHistory = useCallback(() => {
+    if (window.confirm('Hapus semua riwayat sesi? Tindakan ini tidak bisa dibatalkan.')) {
+      clearSessions();
+      loadStats();
+    }
+  }, [loadStats]);
+
+  if (screen === 'beranda') {
+    return (
+      <div className="app app-carousel">
+        <h1 className="carousel-title">Napas Jernih AR</h1>
+        <TechniqueCarousel
+          activeId={selectedId}
+          onActiveChange={(id) => setSelectedId(id)}
+          onStart={(id) => handleStartSession(id)}
+          onLockedStart={handleLockedStart}
+          onBenefit={handleOpenBenefit}
+        />
+        <UnlockSheet open={unlockOpen} onClose={() => setUnlockOpen(false)} />
+        <BenefitSheet
+          open={benefitId !== null}
+          techniqueName={benefitId ? techniqueById(benefitId).name : ''}
+          onClose={() => setBenefitId(null)}
+        />
+      </div>
+    );
+  }
+
+  const themeVars = {
+    '--bg': selectedTech.bg,
+    '--accent': selectedTech.accent,
+    '--card': '#FFFFFF',
+    '--text': '#1F3A5F',
+    '--text2': '#5B6B85',
+  } as CSSProperties;
+
+  const bigPhaseText = stage === 'breathing' ? phaseBigText(breath.phase) : '';
+
+  const subExitText =
+    stage === 'breathing' &&
+    breath.phase === 'EXHALE' &&
+    selectedTech.exit !== 'any'
+      ? `lewat ${exitLabel(selectedTech.exit)}`
+      : '';
+
+  const nextLabel = stage === 'breathing'
+    ? nextPhaseLabel(selectedTech, breath.phase, breath.round, breath.totalRounds)
+    : '';
+
+  const todayIndex = (new Date().getDay() + 6) % 7;
+
+  const countdownNumber =
+    stage === 'countdown' && countdown !== null
+      ? countdown
+      : stage === 'breathing'
+      ? Math.ceil(breath.remaining)
+      : null;
+
+  const hudTopText = stage === 'breathing' ? bigPhaseText : '';
+  const hudAria = subExitText ? `${hudTopText} ${subExitText}` : hudTopText;
+
+  return (
+    <div className="session-screen" style={themeVars}>
+      <div className="session-header">
+        <button className="back-btn" onClick={handleBackToHome} aria-label="Kembali">← Kembali</button>
+        <span className="session-tech-name">{selectedTech.name}</span>
+      </div>
+
+      <div className="stage">
+        <div className="mirror">
+          <video ref={videoRef} autoPlay playsInline muted className="video" />
+          <canvas ref={canvasRef} className="canvas" />
+        </div>
+
+        <div className="hud">
+          <div className="hud-top">
+            <div className="hud-top-gradient" />
+
+            <button
+              type="button"
+              className="hud-mute-btn"
+              aria-pressed={!chimeOn}
+              aria-label={chimeOn ? id.chime.on : id.chime.off}
+              onClick={handleToggleChime}
+            >
+              <SpeakerIcon muted={!chimeOn} />
+            </button>
+
+            {stage === 'waitingFace' && (
+              <div className="hud-facewait">Menyiapkan kamera…</div>
+            )}
+            {stage === 'waitingFace' && faceWaitMsg && (
+              <div className="hud-facewait-msg">Wajah belum terlihat, geser ke tengah layar</div>
+            )}
+            {stage === 'preparing' && cameraError && (
+              <div className="hud-facewait-msg">Kamera gagal dimulai</div>
+            )}
+            {(stage === 'countdown' || stage === 'breathing') && (
+              <div className="hud-top-inner" aria-live="polite">
+                <div className="hud-phase">{hudAria || 'Siap'}</div>
+                {stage === 'breathing' && subExitText && (
+                  <div className="hud-sub">{subExitText}</div>
+                )}
+                {countdownNumber !== null && (
+                  <div className="hud-count">{countdownNumber}</div>
+                )}
+              </div>
+            )}
+            {stage === 'complete' && (
+              <div className="hud-top-inner">
+                <div className="hud-phase">Sesi selesai!</div>
+              </div>
+            )}
+          </div>
+
+          <div className="hud-bottom">
+            {stage === 'breathing' && (
+              <div className="hud-round-next">
+                Putaran {breath.round}/{breath.totalRounds} · {nextLabel}
+              </div>
+            )}
+            <div className="hud-warning">Berhenti jika pusing.</div>
+          </div>
+        </div>
+      </div>
+
+      {stage === 'preparing' && cameraError && (
+        <div className="session-card">
+          <div className="error-box">{cameraError}</div>
+          <div className="row-buttons">
+            <button className="btn-primary" onClick={() => handleStartSession(selectedId)}>Coba lagi</button>
+            <button className="btn-ghost" onClick={handleBackToHome}>Kembali</button>
+          </div>
+        </div>
+      )}
+
+      {stage === 'waitingFace' && faceWaitMsg && (
+        <div className="session-card">
+          <div className="face-wait-msg">Wajah belum terlihat, geser ke tengah layar</div>
+          <div className="row-buttons">
+            <button className="btn-primary" onClick={handleManualStart}>Mulai Napas</button>
+          </div>
+        </div>
+      )}
+
+      {stage === 'complete' && (
+        <div className="session-card">
+          <div className="phase-big">
+            Sesi selesai! {selectedTech.rounds} putaran {selectedTech.name} tercapai.
+          </div>
+          <div className="row-buttons">
+            <button className="btn-primary" onClick={handleBackToHome}>Selesai</button>
+            <button
+              className="btn-ghost"
+              onClick={() => {
+                if (!canUse(selectedTech.id)) {
+                  setUnlockOpen(true);
+                  return;
+                }
+                sessionDoneHandledRef.current = false;
+                setStage('breathing');
+                sessionStartRef.current = Date.now();
+                lastPhaseRef.current = 'IDLE';
+                startBreathTimer(selectedTech);
+              }}
+            >
+              Ulangi
+            </button>
+          </div>
+        </div>
+      )}
+
+      <StyleColorPanel
+        smokeStyle={smokeStyle}
+        onSmokeStyleChange={setSmokeStyle}
+        smokeTheme={smokeTheme}
+        onSmokeThemeChange={setSmokeTheme}
+        mood={mood}
+        onMoodChange={setMood}
+      />
+
+      {debugMode.current && (
+        <div className="session-card">
+          <label className="toggle-line">
+            <input type="checkbox" checked={showPoints} onChange={(e) => setShowPoints(e.target.checked)} />
+            Tampilkan titik hidung &amp; mulut
+          </label>
+        </div>
+      )}
+
+      <div className="progress-chip-row">
+        <button
+          className={'progress-chip' + (progressOpen ? ' chip-active' : '')}
+          onClick={handleToggleProgress}
+        >
+          Progres {progressOpen ? '▴' : '▾'}
+        </button>
+      </div>
+
+      {progressOpen && stats && (
+        <div className="session-card progress-panel">
+          <WeekRow week={stats.week} todayIndex={todayIndex} />
+          <div className="progress-numbers">
+            <div className="progress-num">
+              <div className="progress-num-val">{stats.sessionsToday}</div>
+              <div className="progress-num-label">Sesi Hari Ini</div>
+            </div>
+            <div className="progress-num">
+              <div className="progress-num-val">{stats.streak}</div>
+              <div className="progress-num-label">Beruntun</div>
+            </div>
+            <div className="progress-num">
+              <div className="progress-num-val">{stats.totalMinutes}</div>
+              <div className="progress-num-label">Total Menit</div>
+            </div>
+          </div>
+          <div className="progress-list-title">10 Sesi Terakhir</div>
+          {stats.sessions.length === 0 ? (
+            <div className="progress-empty">Belum ada sesi.</div>
+          ) : (
+            <ul className="progress-list">
+              {stats.sessions.slice(0, 10).map((s) => {
+                const d = new Date(s.startedAt);
+                const dateStr = `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+                const min = Math.floor(s.durationSec / 60);
+                const sec = s.durationSec % 60;
+                const durStr = `${min}:${String(sec).padStart(2, '0')}`;
+                return (
+                  <li key={s.id} className="progress-item">
+                    <span className="progress-item-date">{dateStr}</span>
+                    <span className="progress-item-tech">{techniqueById(s.techniqueId).name}</span>
+                    <span className="progress-item-rounds">{s.roundsDone}/{s.roundsPlanned}</span>
+                    <span className="progress-item-dur">{durStr}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <div className="progress-actions">
+            <button className="btn-primary" onClick={handleExport}>Ekspor riwayat</button>
+            <button className="btn-danger" onClick={handleClearHistory}>Hapus riwayat</button>
+          </div>
+        </div>
+      )}
+
+      {debugMode.current && (
+        <div className="session-card debug-card">
+          <label className="toggle-line">
+            <input
+              type="checkbox"
+              checked={pro || isPro()}
+              onChange={(e) => setPro(e.target.checked)}
+            />
+            Pro: {pro || isPro() ? 'ON' : 'OFF'}
+          </label>
+          <div>FPS layar: {debug.fps}</div>
+          <div>Deteksi per detik: {debug.detectionsPerSec}</div>
+          <div>Waktu deteksi: {debug.detectMs} ms</div>
+          <div>Wajah terdeteksi: {debug.found ? 'Ya' : 'Tidak'}</div>
+          <div>buka: {debug.buka !== null ? debug.buka.toFixed(3) : '-'}</div>
+          <div>
+            MULUT:{' '}
+            <span className={debug.mouth === 'TERBUKA' ? 'mouth-open' : debug.mouth === 'TERTUTUP' ? 'mouth-closed' : 'mouth-neutral'}>
+              {debug.mouth}
+            </span>
+          </div>
+          {debug.error && <div className="error-box">{debug.error}</div>}
+        </div>
+      )}
+
+      <UnlockSheet open={unlockOpen} onClose={() => setUnlockOpen(false)} />
+    </div>
+  );
+}
+```
+
+---
+
+### `src/style.css` (diubah — tambah `.hud-mute-btn`, `.slide-topbar`, `.benefit-btn`, `.sheet-sub`; sisanya tetap)
+
+```css
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0b0f14;
+  color: #e8eef5;
+  transition: background-color 200ms ease;
+  font-size: 14px;
+}
+.app { min-height: 100%; max-width: 480px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.app-carousel { color: #1a2430; }
+.carousel-title { font-size: 1.2rem; margin: 0; text-align: center; color: #1a2430; }
+
+/* === Carousel === */
+.carousel-root { display: flex; flex-direction: column; gap: 10px; }
+.carousel-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; border-radius: 16px; }
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-slide { position: relative; flex: 0 0 100%; width: 100%; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 8px; background: #ffffff; border-radius: 16px; color: #1a2430; }
+.slide-topbar { position: absolute; top: 8px; right: 8px; display: flex; justify-content: flex-end; z-index: 2; }
+.benefit-btn {
+  background: #F2F6FC;
+  color: #1F3A5F;
+  border: 1px solid #D5E0EE;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 36px;
+}
+.benefit-btn:hover { background: #E8F0FB; }
+.slide-head { text-align: center; display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+.slide-title { margin: 0; font-size: 1.5rem; font-weight: 800; }
+.slide-pattern { font-size: 0.85rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #4a5a6a; }
+.slide-tagline { font-size: 0.9rem; color: #4a5a6a; }
+.slide-art { width: 100%; max-width: 300px; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; }
+.slide-art .breathing-art { width: 100%; max-width: 300px; aspect-ratio: 1 / 1; }
+.slide-art .breathing-art img { width: 100%; height: 100%; object-fit: contain; }
+.slide-flow { font-size: 0.82rem; text-align: center; color: #2a3644; background: #f2f5f8; border-radius: 999px; padding: 6px 12px; }
+.slide-tip { font-size: 0.82rem; text-align: center; color: #5a6a7a; }
+.slide-start-btn { width: 100%; color: #fff; border: none; padding: 14px 18px; border-radius: 12px; font-size: 1.05rem; font-weight: 700; cursor: pointer; min-height: 48px; }
+.slide-lock-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.carousel-dots { display: flex; justify-content: center; gap: 8px; }
+.carousel-dot { width: 10px; height: 10px; border-radius: 50%; border: none; background: #c4d0dc; cursor: pointer; padding: 0; }
+.carousel-dot-active { width: 24px; border-radius: 5px; }
+.carousel-warning { font-size: 0.78rem; text-align: center; color: #5a6a7a; }
+
+.breathing-art-wrap { display: flex; justify-content: center; }
+.breathing-art { width: 70%; max-width: 320px; margin: 0 auto; transform-origin: center center; }
+
+/* === LAYAR LATIHAN === */
+.session-screen { min-height: 100%; max-width: 480px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; background: var(--bg, #EAF3FF); color: var(--text, #1F3A5F); transition: background-color 200ms ease; }
+.session-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.back-btn { background: rgba(255, 255, 255, 0.85); color: var(--text, #1F3A5F); border: 1px solid color-mix(in srgb, var(--accent, #4A90E2) 25%, transparent); padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; cursor: pointer; min-height: 44px; }
+.back-btn:hover { background: #ffffff; }
+.session-tech-name { font-size: 1rem; font-weight: 700; color: var(--text, #1F3A5F); }
+.session-card { background: rgba(255, 255, 255, 0.85); border: 1px solid color-mix(in srgb, var(--accent, #4A90E2) 25%, transparent); border-radius: 14px; padding: 14px; color: var(--text, #1F3A5F); display: flex; flex-direction: column; gap: 8px; }
+.phase-big { font-size: 1.4rem; font-weight: 800; color: var(--text, #1F3A5F); line-height: 1.2; }
+.face-wait-msg { font-size: 0.95rem; color: #B26A00; text-align: center; }
+.row-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn-primary { background: var(--accent, #4A90E2); color: #fff; border: none; padding: 12px 18px; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; min-height: 44px; }
+.btn-primary:hover { filter: brightness(0.95); }
+.btn-ghost { background: #ffffff; color: var(--text, #1F3A5F); border: 1px solid color-mix(in srgb, var(--accent, #4A90E2) 40%, transparent); padding: 12px 18px; border-radius: 12px; font-size: 1rem; cursor: pointer; min-height: 44px; }
+.btn-ghost:hover { background: #f4f8ff; }
+.btn-danger { background: #fde8e8; color: #8a2a2a; border: 1px solid #f3b5b5; padding: 12px 18px; border-radius: 12px; font-size: 0.95rem; cursor: pointer; min-height: 44px; }
+.btn-danger:hover { background: #fbd5d5; }
+
+/* STAGE + HUD */
+.stage { position: relative; width: 100%; max-height: 62vh; aspect-ratio: 3 / 4; border: 3px solid var(--accent, #4A90E2); border-radius: 16px; overflow: hidden; background: #000; }
+.mirror { position: absolute; inset: 0; transform: scaleX(-1); overflow: hidden; }
+.video, .canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.video { display: block; }
+.canvas { pointer-events: none; }
+.hud { position: absolute; inset: 0; pointer-events: none; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; }
+.hud-top { position: relative; min-height: 30%; max-height: 30%; padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px 0 12px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
+.hud-top-gradient { position: absolute; left: 0; right: 0; top: 0; height: 35%; min-height: 96px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0)); pointer-events: none; z-index: 0; }
+.hud-top-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; text-align: center; }
+.hud-facewait, .hud-facewait-msg { position: relative; z-index: 1; color: #ffffff; font-size: 0.95rem; font-weight: 600; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 12px rgba(0, 0, 0, 0.35); text-align: center; padding-top: 4px; }
+.hud-phase { color: #ffffff; font-size: 28px; font-weight: 800; line-height: 1.1; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 12px rgba(0, 0, 0, 0.35); min-height: 32px; }
+.hud-sub { color: #ffffff; font-size: 15px; line-height: 1.2; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 12px rgba(0, 0, 0, 0.35); min-height: 18px; }
+.hud-count { color: #ffffff; font-size: 60px; font-weight: 800; line-height: 1; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 12px rgba(0, 0, 0, 0.35); min-height: 62px; margin-top: 2px; }
+.hud-bottom { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 12px calc(env(safe-area-inset-bottom, 0px) + 10px) 12px; }
+.hud-round-next { color: #ffffff; font-size: 14px; line-height: 1.3; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 12px rgba(0, 0, 0, 0.35); text-align: center; }
+.hud-warning { color: #FFD98A; font-size: 13px; line-height: 1.3; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 12px rgba(0, 0, 0, 0.35); text-align: center; }
+
+/* Tombol Mute di HUD */
+.hud-mute-btn {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 3;
+}
+.hud-mute-btn:hover { background: rgba(0, 0, 0, 0.5); }
+.hud-mute-btn:focus-visible { outline: 2px solid var(--accent, #4A90E2); outline-offset: 2px; }
+
+/* === PANEL GAYA & WARNA — 2 baris === */
+.stylePanel { background: var(--card, #FFFFFF); border: 1px solid color-mix(in srgb, var(--accent, #4A90E2) 25%, transparent); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; max-height: 110px; overflow: hidden; }
+.styleRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+.styleLabel { font-size: 14px; font-weight: 600; color: var(--text2, #5B6B85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.segmented { display: inline-flex; border-radius: 999px; overflow: hidden; background: #EEF3F9; flex-shrink: 0; }
+.seg-btn { border: none; background: transparent; color: var(--text2, #5B6B85); font-size: 14px; padding: 0 14px; min-height: 40px; cursor: pointer; transition: transform 120ms ease, opacity 120ms ease; }
+.seg-btn + .seg-btn { border-left: 1px solid rgba(0, 0, 0, 0.08); }
+.seg-btn.seg-active { background: var(--accent, #4A90E2); color: #ffffff; font-weight: 700; }
+.swatches { display: flex; align-items: center; gap: 2px; flex-wrap: nowrap; flex-shrink: 0; }
+.swatch-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: none; padding: 0; cursor: pointer; border-radius: 50%; transition: transform 120ms ease, opacity 120ms ease; }
+.swatch-dot { width: 28px; height: 28px; border-radius: 50%; display: inline-block; transition: transform 120ms ease, opacity 120ms ease; }
+.swatch-white { border: 1px solid #B8C4D6; }
+.swatch-active .swatch-dot { box-shadow: 0 0 0 2px var(--card, #FFFFFF), 0 0 0 4px var(--accent, #4A90E2); }
+.card-title { font-size: 0.95rem; font-weight: 700; color: var(--text, #1F3A5F); }
+.style-card { gap: 10px; }
+.style-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip-btn { background: #ffffff; color: var(--text, #1F3A5F); border: 1px solid color-mix(in srgb, var(--accent, #4A90E2) 30%, transparent); padding: 10px 14px; border-radius: 999px; font-size: 0.9rem; cursor: pointer; min-height: 44px; }
+.chip-btn:hover { background: #f4f8ff; }
+.chip-active { background: var(--accent, #4A90E2); color: #fff; border-color: var(--accent, #4A90E2); }
+.toggle-line { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--text2, #5B6B85); }
+
+/* PROGRES */
+.progress-chip-row { display: flex; justify-content: center; }
+.progress-chip { background: rgba(255, 255, 255, 0.85); color: var(--text, #1F3A5F); border: 1px solid color-mix(in srgb, var(--accent, #4A90E2) 35%, transparent); border-radius: 999px; padding: 10px 16px; font-size: 0.9rem; cursor: pointer; min-height: 44px; }
+.progress-chip:hover { background: #ffffff; }
+.progress-panel { gap: 12px; }
+.week-row { display: flex; justify-content: space-between; gap: 4px; }
+.week-cell { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 0; border-radius: 10px; border: 1px solid transparent; background: #f2f5f8; color: var(--text2, #5B6B85); font-size: 0.75rem; }
+.week-cell-done { background: color-mix(in srgb, var(--accent, #4A90E2) 18%, #ffffff); color: var(--text, #1F3A5F); }
+.week-cell-today { border-color: var(--accent, #4A90E2); }
+.week-star { font-size: 0.85rem; line-height: 1; min-height: 0.85rem; color: var(--accent, #4A90E2); }
+.week-label { font-weight: 600; }
+.progress-numbers { display: flex; gap: 8px; }
+.progress-num { flex: 1; background: #f2f5f8; border-radius: 10px; padding: 8px 4px; text-align: center; }
+.progress-num-val { font-size: 1.4rem; font-weight: 700; color: var(--accent, #4A90E2); }
+.progress-num-label { font-size: 0.75rem; color: var(--text2, #5B6B85); }
+.progress-list-title { font-size: 0.85rem; color: var(--text2, #5B6B85); font-weight: 600; }
+.progress-empty { font-size: 0.9rem; color: var(--text2, #5B6B85); }
+.progress-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.progress-item { display: grid; grid-template-columns: 1fr 1.4fr auto auto; gap: 6px; align-items: center; font-size: 0.82rem; background: #f2f5f8; border-radius: 8px; padding: 6px 8px; color: var(--text, #1F3A5F); }
+.progress-item-date { color: var(--text, #1F3A5F); }
+.progress-item-tech { color: var(--text2, #5B6B85); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.progress-item-rounds { color: var(--accent, #4A90E2); font-weight: 700; }
+.progress-item-dur { color: var(--text2, #5B6B85); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.progress-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.progress-actions .btn-primary { flex: 1; }
+.progress-actions .btn-danger { flex: 1; }
+.debug-card { font-size: 0.8rem; line-height: 1.7; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text2, #5B6B85); }
+.mouth-open { color: #1f7a3a; font-weight: 700; }
+.mouth-closed { color: #a33a3a; font-weight: 700; }
+.mouth-neutral { color: #a97a12; }
+.error-box { color: #8a2a2a; background: #fde8e8; border: 1px solid #f3b5b5; padding: 8px; border-radius: 8px; font-size: 0.9rem; }
+
+/* === BOTTOM SHEETS === */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+  padding: 0;
+}
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  background: #FFFFFF;
+  color: #1F3A5F;
+  border-radius: 18px 18px 0 0;
+  padding: 18px 16px calc(env(safe-area-inset-bottom, 0px) + 16px) 16px;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: sheet-up 180ms ease-out;
+}
+@keyframes sheet-up {
+  from { transform: translateY(24px); opacity: 0.6; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.sheet-title { margin: 0; font-size: 1.15rem; font-weight: 800; color: #1F3A5F; }
+.sheet-sub { font-size: 0.9rem; color: #5B6B85; }
+.sheet-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 0.95rem; color: #1F3A5F; }
+.sheet-price { display: flex; flex-direction: column; gap: 2px; background: #F2F6FC; border-radius: 12px; padding: 10px 12px; }
+.sheet-price-value { font-size: 1.35rem; font-weight: 800; color: #1F3A5F; }
+.sheet-price-note { font-size: 0.85rem; color: #5B6B85; }
+.sheet-msg { font-size: 0.9rem; color: #B26A00; text-align: center; }
+.sheet-actions { display: flex; flex-direction: column; gap: 8px; }
+.sheet-buy { width: 100%; }
+.sheet-actions .btn-ghost { width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  body, .session-screen { transition: none; }
+  .breathing-art img { animation: none !important; }
+  .carousel-track { scroll-behavior: auto; }
+  .seg-btn, .swatch-btn, .swatch-dot { transition: none; }
+  .sheet { animation: none; }
+}
+```
+

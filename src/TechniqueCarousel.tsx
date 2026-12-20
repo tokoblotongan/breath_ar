@@ -9,6 +9,7 @@ interface Props {
   onActiveChange: (id: string, index: number) => void;
   onStart: (techniqueId: string) => void;
   onLockedStart: (techniqueId: string) => void;
+  onBenefit: (techniqueId: string) => void;
 }
 
 function phaseSummary(tech: (typeof TECHNIQUES)[number]): string {
@@ -45,6 +46,7 @@ export default function TechniqueCarousel({
   onActiveChange,
   onStart,
   onLockedStart,
+  onBenefit,
 }: Props) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [index, setIndex] = useState<number>(() => {
@@ -119,6 +121,16 @@ export default function TechniqueCarousel({
               className="carousel-slide"
               aria-hidden={!isActive}
             >
+              <div className="slide-topbar">
+                <button
+                  type="button"
+                  className="benefit-btn"
+                  onClick={() => onBenefit(t.id)}
+                >
+                  {id.benefit.button}
+                </button>
+              </div>
+
               <div className="slide-head">
                 <h2 className="slide-title">{t.name}</h2>
                 <div className="slide-pattern">{patternFromDurations(t)}</div>

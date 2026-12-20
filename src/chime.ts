@@ -110,9 +110,8 @@ export class Chime {
 
   hold(): void {
     if (!this.enabled || !audioCtx) return;
-    // satu dentingan halus
-    this.tone(660, 0, 1.2, 0.05, 'sine');
-    this.tone(990, 0.01, 0.9, 0.02, 'sine');
+    // SATU ketukan netral pendek yang halus (sama untuk HOLD_IN dan HOLD_OUT)
+    this.tone(440, 0, 0.35, 0.05, 'sine');
   }
 
   exhale(sec: number): void {

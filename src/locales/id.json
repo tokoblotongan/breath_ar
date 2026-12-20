@@ -25,5 +25,20 @@
       "4 teknik tambahan: Kotak, 4-7-8, Bibir Mengerucut, Seimbang",
       "Semua teknik baru yang ditambahkan nanti"
     ]
+  },
+  "chime": {
+    "on": "Matikan suara isyarat",
+    "off": "Nyalakan suara isyarat"
+  },
+  "benefit": {
+    "button": "Manfaat",
+    "title": "Manfaat teknik ini",
+    "close": "Tutup",
+    "items": [
+      "Panduan fase napas dengan hitungan mundur",
+      "Ilustrasi napas dan isyarat suara (opsional)",
+      "Efek asap/awan di kamera",
+      "Progres dan riwayat sesi tersimpan di perangkat"
+    ]
   }
 }
