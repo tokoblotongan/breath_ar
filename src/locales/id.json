@@ -30,15 +30,159 @@
     "on": "Matikan suara isyarat",
     "off": "Nyalakan suara isyarat"
   },
-  "benefit": {
-    "button": "Manfaat",
-    "title": "Manfaat teknik ini",
-    "close": "Tutup",
-    "items": [
-      "Panduan fase napas dengan hitungan mundur",
+  "aria": {
+    "info": "Info teknik napas"
+  },
+  "info": {
+    "button": "Info",
+    "title": "Info",
+    "how": "Cara Melakukannya",
+    "benefits": "Manfaat Utama",
+    "safety": "Catatan Keamanan",
+    "features": "Fitur teknik ini",
+    "close": "Mengerti",
+    "featureList": [
       "Ilustrasi napas dan isyarat suara (opsional)",
       "Efek asap/awan di kamera",
       "Progres dan riwayat sesi tersimpan di perangkat"
+    ],
+    "safetyCommon": [
+      "Ini alat bantu relaksasi singkat, bukan pengganti penanganan medis.",
+      "Hentikan latihan jika muncul pusing, melayang, mual, kesemutan, atau sesak yang tidak nyaman.",
+      "Jangan berlatih saat menyetir atau mengoperasikan mesin.",
+      "Konsultasikan ke dokter terlebih dahulu jika sedang hamil atau punya riwayat gangguan jantung, paru atau asma, tekanan darah tinggi yang tidak terkontrol, nyeri dada, atau kecemasan berat yang sering muncul."
     ]
+  },
+  "technique": {
+    "santai": {
+      "info": {
+        "intro": "Pola napas berirama: tarik 4 detik, tahan 2 detik, lalu hembuskan perlahan 6 detik. Hembusan yang lebih panjang dari tarikan membantu Anda merasa lebih tenang.",
+        "steps": [
+          "Duduk tegak santai atau berbaring, lalu kendurkan bahu dan rahang.",
+          "Tarik napas (4 detik): hirup pelan lewat hidung hingga perut ikut mengembang, bukan hanya dada.",
+          "Tahan (2 detik): jeda sebentar tanpa mengunci tenggorokan.",
+          "Hembuskan (6 detik): perlahan lewat mulut, atau lewat hidung jika di tempat umum, hingga perut mengempis.",
+          "Ulangi 5–8 putaran, atau beberapa menit, sampai terasa lebih rileks."
+        ],
+        "benefits": [
+          {
+            "title": "Membantu rileks",
+            "text": "Hembusan yang lebih panjang dari tarikan membantu tubuh terasa lebih tenang dan mengurangi rasa tegang."
+          },
+          {
+            "title": "Ramah pemula",
+            "text": "Jeda tahan hanya 2 detik sehingga terasa lebih ringan dibanding teknik 4-7-8."
+          }
+        ],
+        "safety": []
+      }
+    },
+    "kotak": {
+      "info": {
+        "intro": "Pola napas dengan durasi sama di setiap fase (4-4-4-4), sering disebut Box Breathing. Cocok untuk mengembalikan fokus saat pikiran terasa penuh.",
+        "steps": [
+          "Duduk tegak dengan kaki menapak lantai atau berbaring santai, lalu kendurkan bahu.",
+          "Tarik napas (4 detik): hirup perlahan lewat hidung hingga perut mengembang.",
+          "Tahan (4 detik): tahan dengan tenang tanpa mengunci tenggorokan.",
+          "Hembuskan (4 detik): keluarkan perlahan dan stabil lewat hidung atau mulut hingga udara habis.",
+          "Tahan (4 detik): jeda dengan paru-paru kosong sebelum tarikan berikutnya.",
+          "Ulangi 4–6 putaran, atau beberapa menit, sampai napas terasa lebih teratur."
+        ],
+        "benefits": [
+          {
+            "title": "Membantu menjaga fokus",
+            "text": "Hitungan yang simetris membantu mengalihkan perhatian dari pikiran yang bercabang. Cocok sebelum presentasi, ujian, atau saat menghadapi tekanan."
+          },
+          {
+            "title": "Ritme teratur",
+            "text": "Napas yang lambat dan terkendali membantu Anda merasa lebih stabil dan tenang."
+          }
+        ],
+        "safety": [
+          "Jika 4 detik terasa berat di awal, berhenti dan coba teknik Santai dulu.",
+          "Jangan berlatih di dalam air."
+        ]
+      }
+    },
+    "4-7-8": {
+      "info": {
+        "intro": "Pola napas: tarik 4 detik, tahan 7 detik, hembuskan perlahan 8 detik. Hembusan yang dua kali lebih panjang dari tarikan membantu Anda bersiap rileks sebelum tidur.",
+        "steps": [
+          "Duduk tegak atau berbaring santai, lalu pejamkan mata.",
+          "Hembuskan napas perlahan lewat mulut sampai terasa kosong.",
+          "Tarik napas (4 detik): tutup mulut dan hirup pelan lewat hidung sampai perut mengembang.",
+          "Tahan (7 detik): tenang, tanpa mengunci tenggorokan.",
+          "Hembuskan (8 detik): perlahan dan menyeluruh lewat mulut hingga perut mengempis.",
+          "Ulangi. Pemula cukup 2–4 putaran per sesi."
+        ],
+        "benefits": [
+          {
+            "title": "Membantu bersiap tidur",
+            "text": "Hembusan panjang membantu tubuh terasa lebih rileks dan pikiran lebih mudah tenang menjelang tidur."
+          },
+          {
+            "title": "Mengalihkan pikiran gelisah",
+            "text": "Memusatkan perhatian pada hitungan membantu pikiran yang gelisah dan ketegangan otot terasa mereda."
+          }
+        ],
+        "safety": [
+          "Tahan napas 7 detik cukup panjang. Pemula mulai dengan 2–3 putaran dan maksimal 4 putaran per sesi.",
+          "Hentikan segera jika terasa melayang atau pusing.",
+          "Jangan berlatih di dalam air."
+        ]
+      }
+    },
+    "bibir-mengerucut": {
+      "info": {
+        "intro": "Pola ringan tanpa fase menahan napas: tarik 2 detik, hembuskan perlahan 4 detik. Hembuskan dengan bibir sedikit mengerucut, seperti meniup lilin pelan.",
+        "steps": [
+          "Duduk santai dengan bahu rileks, atau berbaring dengan nyaman.",
+          "Tarik napas (2 detik): hirup lembut lewat hidung, tidak berlebihan, hingga perut mengembang ringan.",
+          "Tanpa menahan: langsung lanjut ke hembusan.",
+          "Hembuskan (4 detik): perlahan dan teratur lewat bibir yang sedikit mengerucut hingga perut mengempis.",
+          "Ulangi 6–10 putaran, sekitar 1–2 menit, sampai napas terasa lebih stabil."
+        ],
+        "benefits": [
+          {
+            "title": "Ringan untuk pemula",
+            "text": "Tanpa fase menahan napas, pola ini biasanya terasa lebih nyaman bagi yang sedang grogi atau napasnya terasa pendek."
+          },
+          {
+            "title": "Hembusan panjang",
+            "text": "Hembusan dua kali lebih panjang dari tarikan membantu napas terasa lebih teratur dan ketegangan mereda."
+          }
+        ],
+        "safety": [
+          "Jaga tarikan tetap lembut dan tidak dipaksakan penuh agar napas tidak terlalu cepat.",
+          "Hentikan jika terasa kesemutan.",
+          "Jika sering sesak atau punya asma, konsultasikan ke dokter lebih dulu."
+        ]
+      }
+    },
+    "seimbang": {
+      "info": {
+        "intro": "Pola seimbang tanpa fase menahan napas: tarik 5 detik, hembuskan 5 detik. Ini sekitar 6 napas per menit, ritme yang banyak dipelajari untuk relaksasi.",
+        "steps": [
+          "Duduk tegak dengan bahu rileks atau berbaring santai. Letakkan satu tangan di perut untuk merasakan gerakan napas.",
+          "Tarik napas (5 detik): hirup halus dan dalam lewat hidung hingga perut mengembang lembut.",
+          "Tanpa menahan: biarkan napas berbalik mulus menuju hembusan.",
+          "Hembuskan (5 detik): perlahan dan merata lewat hidung (atau mulut) hingga perut mengempis.",
+          "Ulangi sekitar 3–5 menit, atau sampai terasa tenang dan fokus."
+        ],
+        "benefits": [
+          {
+            "title": "Ritme teratur",
+            "text": "Sekitar 6 napas per menit membantu Anda bernapas lebih teratur, merasa tenang, dan lebih stabil."
+          },
+          {
+            "title": "Nyaman untuk waktu lama",
+            "text": "Tanpa jeda menahan napas dan durasi masuk-keluar sama, teknik ini tidak melelahkan. Cocok untuk meditasi, bekerja, atau menenangkan pikiran sehari-hari."
+          }
+        ],
+        "safety": [
+          "Jika 5 detik terasa terlalu panjang atau napas jadi terengah, berhenti dan coba Santai atau Bibir Mengerucut dulu."
+        ]
+      }
+    }
   }
 }

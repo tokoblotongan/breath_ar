@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import BreathingArt from './BreathingArt';
-import id from './locales/id.json';
+import { t } from './locales';
 import { canUse, usePro } from './pro';
 import { exitLabel, patternFromDurations, TECHNIQUES } from './techniques';
 
@@ -9,7 +9,7 @@ interface Props {
   onActiveChange: (id: string, index: number) => void;
   onStart: (techniqueId: string) => void;
   onLockedStart: (techniqueId: string) => void;
-  onBenefit: (techniqueId: string) => void;
+  onInfo: (techniqueId: string) => void;
 }
 
 function phaseSummary(tech: (typeof TECHNIQUES)[number]): string {
@@ -41,12 +41,32 @@ function LockIcon() {
   );
 }
 
+function InfoIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 10v6" />
+      <circle cx="12" cy="7.5" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export default function TechniqueCarousel({
   activeId,
   onActiveChange,
   onStart,
   onLockedStart,
-  onBenefit,
+  onInfo,
 }: Props) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [index, setIndex] = useState<number>(() => {
@@ -112,58 +132,66 @@ export default function TechniqueCarousel({
   return (
     <div className="carousel-root">
       <div className="carousel-track" ref={trackRef} onScroll={onScroll}>
-        {TECHNIQUES.map((t, i) => {
+        {TECHNIQUES.map((tItem, i) => {
           const isActive = i === index;
-          const locked = !pro && !canUse(t.id);
+          const locked = !pro && !canUse(tItem.id);
           return (
             <section
-              key={t.id}
+              key={tItem.id}
               className="carousel-slide"
               aria-hidden={!isActive}
             >
-              <div className="slide-topbar">
-                <button
-                  type="button"
-                  className="benefit-btn"
-                  onClick={() => onBenefit(t.id)}
-                >
-                  {id.benefit.button}
-                </button>
-              </div>
-
               <div className="slide-head">
-                <h2 className="slide-title">{t.name}</h2>
-                <div className="slide-pattern">{patternFromDurations(t)}</div>
-                <div className="slide-tagline">{t.tagline}</div>
+                <h2 className="slide-title">{tItem.name}</h2>
+                <div className="slide-pattern">
+                  {patternFromDurations(tItem)}
+                </div>
+                <div className="slide-tagline">{tItem.tagline}</div>
               </div>
 
               <div className="slide-art">
-                <BreathingArt technique={t} running={isActive} />
+                <BreathingArt technique={tItem} running={isActive} />
               </div>
 
-              <div className="slide-flow">{phaseSummary(t)}</div>
-              <div className="slide-tip">{t.tip}</div>
+              <div className="slide-flow">{phaseSummary(tItem)}</div>
+              <div className="slide-tip">{tItem.tip}</div>
 
-              {locked ? (
+              <div className="slide-btn-row">
+                {locked ? (
+                  <button
+                    type="button"
+                    className="slide-start-btn slide-lock-btn"
+                    style={{ background: tItem.accent }}
+                    onClick={() => onLockedStart(tItem.id)}
+                  >
+                    <LockIcon />
+                    <span>{t('pro.unlockButton')}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="slide-start-btn"
+                    style={{ background: tItem.accent }}
+                    onClick={() => onStart(tItem.id)}
+                  >
+                    Mulai
+                  </button>
+                )}
+
                 <button
                   type="button"
-                  className="slide-start-btn slide-lock-btn"
-                  style={{ background: t.accent }}
-                  onClick={() => onLockedStart(t.id)}
+                  className="slide-info-btn"
+                  style={{
+                    borderColor: tItem.accent,
+                    color: tItem.accent,
+                  }}
+                  aria-label={t('aria.info')}
+                  onClick={() => onInfo(tItem.id)}
                 >
-                  <LockIcon />
-                  <span>{id.pro.unlockButton}</span>
+                  <InfoIcon />
+                  <span>{t('info.button')}</span>
                 </button>
-              ) : (
-                <button
-                  type="button"
-                  className="slide-start-btn"
-                  style={{ background: t.accent }}
-                  onClick={() => onStart(t.id)}
-                >
-                  Mulai
-                </button>
-              )}
+              </div>
             </section>
           );
         })}

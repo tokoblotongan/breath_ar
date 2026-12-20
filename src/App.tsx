@@ -1,9 +1,9 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import type { CSSProperties } from 'react';
-import BenefitSheet from './BenefitSheet';
 import { Chime } from './chime';
 import { type Mood } from './cloudCrown';
-import id from './locales/id.json';
+import InfoSheet from './InfoSheet';
+import { t } from './locales';
 import { canUse, setPro, usePro } from './pro';
 import {
   clearSessions,
@@ -176,7 +176,7 @@ export default function App() {
     return canUse(saved) ? saved : TECHNIQUES[0].id;
   });
   const [unlockOpen, setUnlockOpen] = useState(false);
-  const [benefitId, setBenefitId] = useState<string | null>(null);
+  const [infoId, setInfoId] = useState<string | null>(null);
 
   const [style, setStyle] = useState<VisualStyle>('asap');
   const [theme, setTheme] = useState<SmokeTheme>(SMOKE_THEMES[0]);
@@ -430,8 +430,9 @@ export default function App() {
     [handleStartSession]
   );
 
-  const handleOpenBenefit = useCallback((techniqueId: string) => {
-    setBenefitId(techniqueId);
+  // Info TERBUKA untuk semua teknik, tidak memeriksa canUse()
+  const handleOpenInfo = useCallback((techniqueId: string) => {
+    setInfoId(techniqueId);
   }, []);
 
   const handleBackToHome = useCallback(() => {
@@ -532,13 +533,13 @@ export default function App() {
           onActiveChange={handleActiveTechniqueChange}
           onStart={(id) => void handleStartSession(id)}
           onLockedStart={handleLockedStart}
-          onBenefit={handleOpenBenefit}
+          onInfo={handleOpenInfo}
         />
         <UnlockSheet open={unlockOpen} onClose={() => setUnlockOpen(false)} />
-        <BenefitSheet
-          open={benefitId !== null}
-          techniqueName={benefitId ? techniqueById(benefitId).name : ''}
-          onClose={() => setBenefitId(null)}
+        <InfoSheet
+          open={infoId !== null}
+          technique={infoId ? techniqueById(infoId) : null}
+          onClose={() => setInfoId(null)}
         />
       </div>
     );
@@ -610,7 +611,7 @@ export default function App() {
               type="button"
               className="hud-mute-btn"
               aria-pressed={!chimeOn}
-              aria-label={chimeOn ? id.chime.on : id.chime.off}
+              aria-label={chimeOn ? t('chime.on') : t('chime.off')}
               onClick={handleToggleChime}
             >
               <SpeakerIcon muted={!chimeOn} />
