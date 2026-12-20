@@ -1,0 +1,30 @@
+{
+  "style": {
+    "label": "Gaya",
+    "smoke": "Asap",
+    "cloud": "Awan",
+    "color": "Warna",
+    "white": "Putih",
+    "blue": "Biru",
+    "gold": "Emas",
+    "aurora": "Aurora",
+    "mood": {
+      "cerah": "Cerah",
+      "ungu": "Ungu",
+      "biru": "Biru"
+    }
+  },
+  "pro": {
+    "unlockButton": "Buka Semua Teknik",
+    "title": "Buka semua teknik",
+    "priceNote": "Sekali bayar, tanpa langganan bulanan.",
+    "buy": "Buka Sekarang",
+    "later": "Nanti saja",
+    "notAvailable": "Pembayaran segera hadir.",
+    "items": [
+      "5 teknik napas lengkap",
+      "Gaya Awan dan semua warna",
+      "Semua pembaruan teknik ke depan"
+    ]
+  }
+}

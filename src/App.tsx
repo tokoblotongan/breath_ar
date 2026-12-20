@@ -1,7 +1,8 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import type { CSSProperties } from 'react';
 import { Chime } from './chime';
-import { MOODS, type Mood } from './cloudCrown';
+import { type Mood } from './cloudCrown';
+import { canUse, setPro, usePro } from './pro';
 import {
   clearSessions,
   dayOf,
@@ -11,6 +12,7 @@ import {
   type ProgressStats,
   type SessionRecord,
 } from './progress';
+import StyleColorPanel from './StyleColorPanel';
 import TechniqueCarousel from './TechniqueCarousel';
 import {
   exitLabel,
@@ -20,11 +22,13 @@ import {
   type SmokeTheme,
   type Technique,
 } from './techniques';
+import UnlockSheet from './UnlockSheet';
 import { useFaceTracking, type VisualStyle } from './useFaceTracking';
 import { useTechniqueTimer, type BreathPhase } from './useTechniqueTimer';
 import WeekRow from './WeekRow';
 
 const MIN_DURATION_SEC = 20;
+const PRO_STORAGE_LAST = 'napas_last_technique';
 
 type Screen = 'beranda' | 'sesi';
 type SessionStage =
@@ -34,11 +38,51 @@ type SessionStage =
   | 'breathing'
   | 'complete';
 
-const CLOUD_MOODS: { id: Mood; label: string }[] = [
-  { id: 'cerah', label: 'Cerah' },
-  { id: 'ungu', label: 'Ungu' },
-  { id: 'biru', label: 'Biru' },
-];
+function isDebugQuery(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URLSearchParams(window.location.search).get('debug') === '1';
+  } catch {
+    return false;
+  }
+}
+
+function loadLastTechniqueId(): string {
+  try {
+    const raw = localStorage.getItem(PRO_STORAGE_LAST);
+    if (raw && TECHNIQUES.some((t) => t.id === raw)) return raw;
+  } catch {
+    // abaikan
+  }
+  return TECHNIQUES[0].id;
+}
+
+function saveLastTechniqueId(id: string): void {
+  try {
+    localStorage.setItem(PRO_STORAGE_LAST, id);
+  } catch {
+    // abaikan
+  }
+}
+
+/** Helper penguji ?pro=1 / ?pro=0 — hanya jika ?debug=1 atau DEV. */
+function applyProQueryParam(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const p = new URLSearchParams(window.location.search);
+    const proParam = p.get('pro');
+    if (proParam === null) return;
+    const debug = p.get('debug') === '1';
+    const dev = !!import.meta.env.DEV;
+    if (!debug && !dev) return;
+    if (proParam === '1') setPro(true);
+    else if (proParam === '0') setPro(false);
+  } catch {
+    // abaikan
+  }
+}
+
+applyProQueryParam();
 
 function phaseSteps(tech: Technique): { phase: BreathPhase; dur: number }[] {
   const steps: { phase: BreathPhase; dur: number }[] = [];
@@ -93,8 +137,14 @@ export default function App() {
   const chimeRef = useRef<Chime | null>(null);
   if (!chimeRef.current) chimeRef.current = new Chime();
 
+  const pro = usePro();
+
   const [screen, setScreen] = useState<Screen>('beranda');
-  const [selectedId, setSelectedId] = useState<string>(TECHNIQUES[0].id);
+  const [selectedId, setSelectedId] = useState<string>(() => {
+    const saved = loadLastTechniqueId();
+    return canUse(saved) ? saved : TECHNIQUES[0].id;
+  });
+  const [unlockOpen, setUnlockOpen] = useState(false);
 
   const [style, setStyle] = useState<VisualStyle>('asap');
   const [theme, setTheme] = useState<SmokeTheme>(SMOKE_THEMES[0]);
@@ -122,6 +172,7 @@ export default function App() {
   const faceWaitStartRef = useRef<number | null>(null);
   const sessionStartRef = useRef<number | null>(null);
   const currentRoundRef = useRef<number>(0);
+  const debugModeRef = useRef(isDebugQuery());
 
   const clearSmokeRef = useRef<() => void>(() => {});
   const triggerStarsRef = useRef<() => void>(() => {});
@@ -303,27 +354,49 @@ export default function App() {
     };
   }, [clearCountdown]);
 
-  const handleStartSession = useCallback(async () => {
-    chimeRef.current?.unlock();
-    clearCountdown();
-    countdownStartedRef.current = false;
-    sessionDoneHandledRef.current = false;
-    lastPhaseRef.current = 'IDLE';
-    setScreen('sesi');
-    setStage('preparing');
-    setCameraError(null);
-    setFaceWaitMsg(false);
-
-    const ok = await startCamera();
-    if (ok) {
-      setStage('waitingFace');
-    } else {
+  const handleStartSession = useCallback(
+    async (techniqueId?: string) => {
+      const idToUse = techniqueId ?? selectedId;
+      if (!canUse(idToUse)) {
+        setUnlockOpen(true);
+        return;
+      }
+      setSelectedId(idToUse);
+      saveLastTechniqueId(idToUse);
+      chimeRef.current?.unlock();
+      clearCountdown();
+      countdownStartedRef.current = false;
+      sessionDoneHandledRef.current = false;
+      lastPhaseRef.current = 'IDLE';
+      setScreen('sesi');
       setStage('preparing');
-      setCameraError(
-        'Kamera gagal dimulai. Periksa izin kamera lalu coba lagi.'
-      );
-    }
-  }, [clearCountdown, startCamera]);
+      setCameraError(null);
+      setFaceWaitMsg(false);
+
+      const ok = await startCamera();
+      if (ok) {
+        setStage('waitingFace');
+      } else {
+        setStage('preparing');
+        setCameraError(
+          'Kamera gagal dimulai. Periksa izin kamera lalu coba lagi.'
+        );
+      }
+    },
+    [selectedId, clearCountdown, startCamera]
+  );
+
+  const handleLockedStart = useCallback(
+    (techniqueId: string) => {
+      setSelectedId(techniqueId);
+      if (!canUse(techniqueId)) {
+        setUnlockOpen(true);
+        return;
+      }
+      void handleStartSession(techniqueId);
+    },
+    [handleStartSession]
+  );
 
   const handleBackToHome = useCallback(() => {
     clearCountdown();
@@ -361,6 +434,10 @@ export default function App() {
   }, [beginCountdown]);
 
   const handleRepeatSession = useCallback(() => {
+    if (!canUse(selectedTechRef.current.id)) {
+      setUnlockOpen(true);
+      return;
+    }
     chimeRef.current?.unlock();
     clearCountdown();
     clearStars();
@@ -417,8 +494,10 @@ export default function App() {
         <TechniqueCarousel
           activeId={selectedId}
           onActiveChange={handleActiveTechniqueChange}
-          onStart={handleStartSession}
+          onStart={(id) => void handleStartSession(id)}
+          onLockedStart={handleLockedStart}
         />
+        <UnlockSheet open={unlockOpen} onClose={() => setUnlockOpen(false)} />
       </div>
     );
   }
@@ -545,7 +624,7 @@ export default function App() {
             <button
               type="button"
               className="btn-primary"
-              onClick={handleStartSession}
+              onClick={() => void handleStartSession(selectedId)}
             >
               Coba lagi
             </button>
@@ -602,92 +681,32 @@ export default function App() {
         </div>
       )}
 
-      {/* Panel Gaya & Warna */}
-      <div className="session-card style-card">
-        <div className="card-title">
-          {style === 'asap' ? 'Gaya & Warna' : 'Gaya & Suasana'}
-        </div>
-        <div className="style-row" role="group" aria-label="Gaya visual">
-          <button
-            type="button"
-            className={'chip-btn' + (style === 'asap' ? ' chip-active' : '')}
-            aria-pressed={style === 'asap'}
-            onClick={() => setStyle('asap')}
-          >
-            Asap
-          </button>
-          <button
-            type="button"
-            className={'chip-btn' + (style === 'awan' ? ' chip-active' : '')}
-            aria-pressed={style === 'awan'}
-            onClick={() => setStyle('awan')}
-          >
-            Awan
-          </button>
-        </div>
+      {/* Panel Gaya & Warna — 2 baris */}
+      <StyleColorPanel
+        smokeStyle={style}
+        onSmokeStyleChange={setStyle}
+        smokeTheme={theme.id}
+        onSmokeThemeChange={(id) => {
+          const found = SMOKE_THEMES.find((item) => item.id === id);
+          if (found) setTheme(found);
+        }}
+        mood={mood}
+        onMoodChange={setMood}
+      />
 
-        {style === 'asap' ? (
-          <div className="style-row" role="group" aria-label="Warna asap">
-            {SMOKE_THEMES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={
-                  'chip-btn' + (theme.id === item.id ? ' chip-active' : '')
-                }
-                aria-pressed={theme.id === item.id}
-                onClick={() => setTheme(item)}
-              >
-                <span
-                  className="chip-swatch"
-                  style={{
-                    background:
-                      item.colors.length > 1
-                        ? `linear-gradient(135deg, ${item.colors.join(', ')})`
-                        : item.colors[0],
-                  }}
-                />
-                {item.name}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div className="style-row" role="group" aria-label="Suasana awan">
-            {CLOUD_MOODS.map((item) => {
-              const aura = MOODS[item.id].aura;
-              const shade = MOODS[item.id].shade;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={
-                    'chip-btn' + (mood === item.id ? ' chip-active' : '')
-                  }
-                  aria-pressed={mood === item.id}
-                  onClick={() => setMood(item.id)}
-                >
-                  <span
-                    className="chip-swatch"
-                    style={{
-                      background: `linear-gradient(135deg, rgb(${aura.join(',')}), rgb(${shade.join(',')}))`,
-                    }}
-                  />
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        <label className="toggle-line">
-          <input
-            type="checkbox"
-            checked={showPoints}
-            onChange={(e) => setShowPoints(e.target.checked)}
-          />
-          Tampilkan titik hidung &amp; mulut
-        </label>
-      </div>
+      {/* Checkbox titik hanya saat debug */}
+      {debugModeRef.current && (
+        <div className="session-card">
+          <label className="toggle-line">
+            <input
+              type="checkbox"
+              checked={showPoints}
+              onChange={(e) => setShowPoints(e.target.checked)}
+            />
+            Tampilkan titik hidung &amp; mulut
+          </label>
+        </div>
+      )}
 
       <div className="progress-chip-row">
         <button
@@ -787,28 +806,40 @@ export default function App() {
         </div>
       )}
 
-      <div className="session-card debug-card">
-        <div>FPS layar: {debug.fps}</div>
-        <div>Deteksi per detik: {debug.detectionsPerSec}</div>
-        <div>Waktu deteksi: {debug.detectMs} ms</div>
-        <div>Wajah terdeteksi: {debug.found ? 'Ya' : 'Tidak'}</div>
-        <div>buka: {debug.buka !== null ? debug.buka.toFixed(3) : '-'}</div>
-        <div>
-          MULUT:{' '}
-          <span
-            className={
-              debug.mouth === 'TERBUKA'
-                ? 'mouth-open'
-                : debug.mouth === 'TERTUTUP'
-                ? 'mouth-closed'
-                : 'mouth-neutral'
-            }
-          >
-            {debug.mouth}
-          </span>
+      {debugModeRef.current && (
+        <div className="session-card debug-card">
+          <label className="toggle-line">
+            <input
+              type="checkbox"
+              checked={pro}
+              onChange={(e) => setPro(e.target.checked)}
+            />
+            Pro: {pro ? 'ON' : 'OFF'}
+          </label>
+          <div>FPS layar: {debug.fps}</div>
+          <div>Deteksi per detik: {debug.detectionsPerSec}</div>
+          <div>Waktu deteksi: {debug.detectMs} ms</div>
+          <div>Wajah terdeteksi: {debug.found ? 'Ya' : 'Tidak'}</div>
+          <div>buka: {debug.buka !== null ? debug.buka.toFixed(3) : '-'}</div>
+          <div>
+            MULUT:{' '}
+            <span
+              className={
+                debug.mouth === 'TERBUKA'
+                  ? 'mouth-open'
+                  : debug.mouth === 'TERTUTUP'
+                  ? 'mouth-closed'
+                  : 'mouth-neutral'
+              }
+            >
+              {debug.mouth}
+            </span>
+          </div>
+          {debug.error && <div className="error-box">{debug.error}</div>}
         </div>
-        {debug.error && <div className="error-box">{debug.error}</div>}
-      </div>
+      )}
+
+      <UnlockSheet open={unlockOpen} onClose={() => setUnlockOpen(false)} />
     </div>
   );
 }

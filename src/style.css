@@ -148,6 +148,13 @@ body {
   min-height: 48px;
 }
 
+.slide-lock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
 .carousel-dots {
   display: flex;
   justify-content: center;
@@ -465,7 +472,104 @@ body {
   text-align: center;
 }
 
-/* Panel Gaya/Warna */
+/* ============================================================
+   PANEL GAYA & WARNA — 2 baris
+   ============================================================ */
+.stylePanel {
+  background: var(--card, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--accent, #4a90e2) 25%, transparent);
+  border-radius: 14px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.styleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.styleLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text2, #5b6b85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.segmented {
+  display: inline-flex;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #eef3f9;
+  flex-shrink: 0;
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text2, #5b6b85);
+  font-size: 14px;
+  padding: 0 14px;
+  min-height: 40px;
+  cursor: pointer;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+.seg-btn + .seg-btn {
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.seg-btn.seg-active {
+  background: var(--accent, #4a90e2);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.swatch-btn {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+.swatch-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-block;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+.swatch-white {
+  border: 1px solid #b8c4d6;
+}
+
+.swatch-active .swatch-dot {
+  box-shadow: 0 0 0 2px var(--card, #ffffff), 0 0 0 4px var(--accent, #4a90e2);
+}
+
+/* Panel Gaya/Warna lama (jika masih ada kelasnya) — tetap aman */
 .card-title {
   font-size: 0.95rem;
   font-weight: 700;
@@ -741,6 +845,97 @@ body {
   font-size: 0.9rem;
 }
 
+/* === UNLOCK SHEET (bottom sheet) === */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+  padding: 0;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  color: #1f3a5f;
+  border-radius: 18px 18px 0 0;
+  padding: 18px 16px calc(env(safe-area-inset-bottom, 0px) + 16px) 16px;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: sheet-up 180ms ease-out;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #1f3a5f;
+}
+
+.sheet-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.95rem;
+  color: #1f3a5f;
+}
+
+.sheet-price {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #f2f6fc;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.sheet-price-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #1f3a5f;
+}
+
+.sheet-price-note {
+  font-size: 0.85rem;
+  color: #5b6b85;
+}
+
+.sheet-msg {
+  font-size: 0.9rem;
+  color: #b26a00;
+  text-align: center;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sheet-buy,
+.sheet-actions .btn-ghost {
+  width: 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   body,
   .session-screen {
@@ -751,5 +946,13 @@ body {
   }
   .carousel-track {
     scroll-behavior: auto;
+  }
+  .seg-btn,
+  .swatch-btn,
+  .swatch-dot {
+    transition: none;
+  }
+  .sheet {
+    animation: none;
   }
 }
