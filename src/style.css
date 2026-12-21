@@ -152,7 +152,7 @@ body {
 }
 
 .slide-art .breathing-art img,
-.breathing-art-layer {
+.breathing-art-figure-static {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -161,55 +161,170 @@ body {
   display: block;
   background: transparent;
   pointer-events: none;
-}
-
-.breathing-art-figure {
   z-index: 2;
-  clip-path: inset(0 45% 0 0);
 }
 
-.breathing-art-airflow {
+.breath-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.breath-svg-back {
   z-index: 1;
-  clip-path: inset(0 0 0 55%);
-  will-change: transform, opacity;
-  animation: airflow-drift 4s ease-in-out infinite;
 }
 
-@keyframes airflow-drift {
-  0% {
-    transform: translateX(-4px);
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  65% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(8px);
-    opacity: 0;
-  }
+.breath-svg-front {
+  z-index: 3;
 }
 
-.breathing-art[data-img-stage='primary'][data-technique='santai'] {
+/* Soft drop-shadow mengikuti siluet figur */
+.breathing-art[data-img-stage='primary'][data-technique='santai'] .breathing-art-figure-static {
   filter: drop-shadow(0 0 12px rgba(74, 144, 226, 0.55));
 }
 
-.breathing-art[data-img-stage='primary'][data-technique='kotak'] {
+.breathing-art[data-img-stage='primary'][data-technique='kotak'] .breathing-art-figure-static {
   filter: drop-shadow(0 0 12px rgba(91, 154, 139, 0.55));
 }
 
-.breathing-art[data-img-stage='primary'][data-technique='4-7-8'] {
+.breathing-art[data-img-stage='primary'][data-technique='4-7-8'] .breathing-art-figure-static {
   filter: drop-shadow(0 0 12px rgba(123, 97, 255, 0.55));
 }
 
-.breathing-art[data-img-stage='primary'][data-technique='bibir-mengerucut'] {
+.breathing-art[data-img-stage='primary'][data-technique='bibir-mengerucut'] .breathing-art-figure-static {
   filter: drop-shadow(0 0 12px rgba(242, 140, 94, 0.55));
 }
 
-.breathing-art[data-img-stage='primary'][data-technique='seimbang'] {
+.breathing-art[data-img-stage='primary'][data-technique='seimbang'] .breathing-art-figure-static {
   filter: drop-shadow(0 0 12px rgba(56, 178, 172, 0.55));
+}
+
+/* Animasi SVG aliran udara — global, aktif di HP maupun PC */
+.svg-flow-line {
+  stroke-dasharray: 56 64;
+  will-change: stroke-dashoffset, opacity;
+}
+
+.svg-flow-santai {
+  animation: svg-flow-drift 4.2s ease-in-out infinite;
+}
+
+.svg-flow-kotak {
+  animation: svg-flow-drift 4s ease-in-out infinite;
+}
+
+.svg-flow-478 {
+  animation: svg-flow-drift 4.8s ease-in-out infinite;
+}
+
+.svg-flow-bibir {
+  animation: svg-flow-drift 3.4s ease-in-out infinite;
+}
+
+.svg-flow-seimbang {
+  animation: svg-flow-drift 4s ease-in-out infinite;
+}
+
+@keyframes svg-flow-drift {
+  0% {
+    stroke-dashoffset: 62;
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.95;
+  }
+  68% {
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: -62;
+    opacity: 0;
+  }
+}
+
+.svg-dot-drift {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: svg-dot-float 3.8s ease-in-out infinite;
+}
+
+@keyframes svg-dot-float {
+  0% {
+    transform: translateX(-3px) scale(0.7);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateX(7px) scale(1.05);
+    opacity: 0;
+  }
+}
+
+.svg-ring-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: svg-ring-breathe 4.2s ease-in-out infinite;
+}
+
+@keyframes svg-ring-breathe {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.14;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.42;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0.14;
+  }
+}
+
+.svg-box-trace {
+  will-change: stroke-dashoffset;
+  animation: svg-box-run 16s linear infinite;
+}
+
+@keyframes svg-box-run {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.svg-moon-float {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: svg-moon-glow 5s ease-in-out infinite;
+}
+
+@keyframes svg-moon-glow {
+  0% {
+    transform: translateY(0px);
+    opacity: 0.82;
+  }
+  50% {
+    transform: translateY(-2px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0px);
+    opacity: 0.82;
+  }
 }
 
 .slide-flow {

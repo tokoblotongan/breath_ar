@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BreathBackOverlay, BreathFrontOverlay } from './BreathOverlay';
 import PhaseIcon from './PhaseIcon';
 import type { Technique } from './techniques';
 
@@ -22,14 +23,6 @@ function useReducedMotion(): boolean {
   return reduced;
 }
 
-const AIRFLOW_DURATION: Record<string, string> = {
-  santai: '4.2s',
-  kotak: '4s',
-  '4-7-8': '4.5s',
-  'bibir-mengerucut': '3.5s',
-  seimbang: '4s',
-};
-
 export default function BreathingArt({ technique, running = true }: Props) {
   const reduced = useReducedMotion();
   const [imgStage, setImgStage] = useState<ImgStage>(() =>
@@ -45,7 +38,6 @@ export default function BreathingArt({ technique, running = true }: Props) {
   const useHue = imgStage === 'fallback';
   const src =
     imgStage === 'primary' && technique.image ? technique.image : fallback;
-  const airflowDuration = AIRFLOW_DURATION[technique.id] ?? '4s';
 
   if (imgStage === 'missing') {
     return (
@@ -73,7 +65,7 @@ export default function BreathingArt({ technique, running = true }: Props) {
           alt=""
           aria-hidden="true"
           draggable={false}
-          className="breathing-art-layer"
+          className="breathing-art-figure-static"
           onError={() => {
             setImgStage('missing');
           }}
@@ -88,30 +80,18 @@ export default function BreathingArt({ technique, running = true }: Props) {
       data-technique={technique.id}
       data-img-stage={imgStage}
     >
+      <BreathBackOverlay id={technique.id} running={running} />
       <img
         src={src}
         alt=""
         aria-hidden="true"
         draggable={false}
-        className="breathing-art-layer breathing-art-airflow"
-        style={{
-          animationDuration: airflowDuration,
-          animationPlayState: running ? 'running' : 'paused',
-        }}
+        className="breathing-art-figure-static"
         onError={() => {
           setImgStage('fallback');
         }}
       />
-      <img
-        src={src}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        className="breathing-art-layer breathing-art-figure"
-        onError={() => {
-          setImgStage('fallback');
-        }}
-      />
+      <BreathFrontOverlay id={technique.id} running={running} />
     </div>
   );
 }
