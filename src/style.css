@@ -1211,13 +1211,6 @@ body {
   .session-screen {
     transition: none;
   }
-  .breathing-art img {
-    animation: none !important;
-  }
-  .breathing-art-airflow {
-    transform: none;
-    opacity: 1;
-  }
   .carousel-track {
     scroll-behavior: auto;
     transition: none;

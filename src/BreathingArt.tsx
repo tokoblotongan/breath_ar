@@ -96,7 +96,7 @@ export default function BreathingArt({ technique, running = true }: Props) {
         className="breathing-art-layer breathing-art-airflow"
         style={{
           animationDuration: airflowDuration,
-          animationPlayState: !reduced && running ? 'running' : 'paused',
+          animationPlayState: running ? 'running' : 'paused',
         }}
         onError={() => {
           setImgStage('fallback');
