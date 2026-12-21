@@ -81,6 +81,8 @@ export default function BreathingArt({ technique, running = true }: Props) {
   return (
     <div
       className="breathing-art"
+      data-technique={technique.id}
+      data-img-stage={imgStage}
       style={{
         filter: useHue ? `hue-rotate(${technique.hue}deg)` : undefined,
       }}
@@ -96,8 +98,10 @@ export default function BreathingArt({ technique, running = true }: Props) {
         }}
         style={{
           width: '100%',
-          height: 'auto',
+          height: '100%',
+          objectFit: 'contain',
           display: 'block',
+          background: 'transparent',
           willChange: 'transform',
           animationName: reduced ? 'none' : animName,
           animationDuration: `${total}s`,
