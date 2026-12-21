@@ -80,7 +80,7 @@ export default function BreathingArt({ technique, running = true }: Props) {
       data-technique={technique.id}
       data-img-stage={imgStage}
     >
-      <BreathBackOverlay id={technique.id} running={running} />
+      <BreathBackOverlay technique={technique} running={running} />
       <img
         src={src}
         alt=""
@@ -91,7 +91,7 @@ export default function BreathingArt({ technique, running = true }: Props) {
           setImgStage('fallback');
         }}
       />
-      <BreathFrontOverlay id={technique.id} running={running} />
+      <BreathFrontOverlay technique={technique} running={running} />
     </div>
   );
 }

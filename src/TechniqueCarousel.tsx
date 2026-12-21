@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import BreathingArt from './BreathingArt';
 import { t } from './locales';
 import { canUse, usePro } from './pro';
-import { exitLabel, patternFromDurations, TECHNIQUES } from './techniques';
+import { patternFromDurations, TECHNIQUES } from './techniques';
 
 interface Props {
   activeId: string;
@@ -15,11 +15,11 @@ interface Props {
 function phaseSummary(tech: (typeof TECHNIQUES)[number]): string {
   const d = tech.durations;
   const parts: string[] = [];
-  if (d.INHALE > 0) parts.push(`Tarik ${d.INHALE} dtk`);
-  if (d.HOLD_IN > 0) parts.push(`Tahan ${d.HOLD_IN} dtk`);
-  if (d.EXHALE > 0) parts.push(`Hembus ${d.EXHALE} dtk`);
-  if (d.HOLD_OUT > 0) parts.push(`Tahan ${d.HOLD_OUT} dtk`);
-  return parts.join(' → ') + ` (${exitLabel(tech.exit)})`;
+  if (d.INHALE > 0) parts.push(`Tarik ${d.INHALE}`);
+  if (d.HOLD_IN > 0) parts.push(`Tahan ${d.HOLD_IN}`);
+  if (d.EXHALE > 0) parts.push(`Hembus ${d.EXHALE}`);
+  if (d.HOLD_OUT > 0) parts.push(`Tahan ${d.HOLD_OUT}`);
+  return `${parts.join(' → ')} dtk`;
 }
 
 function LockIcon() {

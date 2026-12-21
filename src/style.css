@@ -44,13 +44,16 @@ body {
 
 /* === Carousel === */
 .carousel-root {
+  min-height: calc(100dvh - 120px);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 16px;
 }
 
 .carousel-track {
+  flex: 1;
   display: flex;
+  align-items: stretch;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
@@ -99,8 +102,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 16px 14px;
+  gap: 16px;
+  padding: 16px;
   background: #ffffff;
   border-radius: 16px;
   color: #1a2430;
@@ -110,7 +113,7 @@ body {
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
 }
 
 .slide-title {
@@ -134,9 +137,9 @@ body {
 }
 
 .slide-art {
+  flex: 1;
   width: 100%;
-  max-width: 300px;
-  aspect-ratio: 1 / 1;
+  min-height: 220px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -146,7 +149,7 @@ body {
 .slide-art .breathing-art {
   position: relative;
   width: 100%;
-  max-width: 300px;
+  max-width: 360px;
   aspect-ratio: 1 / 1;
   background: transparent;
 }
@@ -181,159 +184,46 @@ body {
   z-index: 3;
 }
 
-/* Soft drop-shadow mengikuti siluet figur */
-.breathing-art[data-img-stage='primary'][data-technique='santai'] .breathing-art-figure-static {
-  filter: drop-shadow(0 0 12px rgba(74, 144, 226, 0.55));
-}
-
-.breathing-art[data-img-stage='primary'][data-technique='kotak'] .breathing-art-figure-static {
-  filter: drop-shadow(0 0 12px rgba(91, 154, 139, 0.55));
-}
-
-.breathing-art[data-img-stage='primary'][data-technique='4-7-8'] .breathing-art-figure-static {
-  filter: drop-shadow(0 0 12px rgba(123, 97, 255, 0.55));
-}
-
-.breathing-art[data-img-stage='primary'][data-technique='bibir-mengerucut'] .breathing-art-figure-static {
-  filter: drop-shadow(0 0 12px rgba(242, 140, 94, 0.55));
-}
-
-.breathing-art[data-img-stage='primary'][data-technique='seimbang'] .breathing-art-figure-static {
-  filter: drop-shadow(0 0 12px rgba(56, 178, 172, 0.55));
-}
-
-/* Animasi SVG aliran udara — global, aktif di HP maupun PC */
-.svg-flow-line {
-  stroke-dasharray: 56 64;
-  will-change: stroke-dashoffset, opacity;
-}
-
-.svg-flow-santai {
-  animation: svg-flow-drift 4.2s ease-in-out infinite;
-}
-
-.svg-flow-kotak {
-  animation: svg-flow-drift 4s ease-in-out infinite;
-}
-
-.svg-flow-478 {
-  animation: svg-flow-drift 4.8s ease-in-out infinite;
-}
-
-.svg-flow-bibir {
-  animation: svg-flow-drift 3.4s ease-in-out infinite;
-}
-
-.svg-flow-seimbang {
-  animation: svg-flow-drift 4s ease-in-out infinite;
-}
-
-@keyframes svg-flow-drift {
-  0% {
-    stroke-dashoffset: 62;
-    opacity: 0;
-  }
-  22% {
-    opacity: 0.95;
-  }
-  68% {
-    opacity: 0.9;
-  }
-  100% {
-    stroke-dashoffset: -62;
-    opacity: 0;
-  }
-}
-
-.svg-dot-drift {
+/* Animasi SVG sinkron siklus — global, aktif di HP maupun PC */
+.ba-bubble {
   transform-box: fill-box;
   transform-origin: center;
   will-change: transform, opacity;
-  animation: svg-dot-float 3.8s ease-in-out infinite;
 }
 
-@keyframes svg-dot-float {
-  0% {
-    transform: translateX(-3px) scale(0.7);
-    opacity: 0;
-  }
-  30% {
-    opacity: 0.85;
-  }
-  70% {
-    opacity: 0.7;
-  }
-  100% {
-    transform: translateX(7px) scale(1.05);
-    opacity: 0;
-  }
+.ba-sine-dot {
+  will-change: transform, opacity;
 }
 
-.svg-ring-pulse {
+.ba-star-twinkle {
   transform-box: fill-box;
   transform-origin: center;
-  will-change: transform, opacity;
-  animation: svg-ring-breathe 4.2s ease-in-out infinite;
+  will-change: opacity, transform;
+  animation: ba-twinkle 3.2s ease-in-out infinite;
 }
 
-@keyframes svg-ring-breathe {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.14;
+@keyframes ba-twinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.8);
   }
   50% {
-    transform: scale(1.04);
-    opacity: 0.42;
-  }
-  100% {
-    transform: scale(0.95);
-    opacity: 0.14;
-  }
-}
-
-.svg-box-trace {
-  will-change: stroke-dashoffset;
-  animation: svg-box-run 16s linear infinite;
-}
-
-@keyframes svg-box-run {
-  0% {
-    stroke-dashoffset: 100;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-.svg-moon-float {
-  transform-box: fill-box;
-  transform-origin: center;
-  will-change: transform, opacity;
-  animation: svg-moon-glow 5s ease-in-out infinite;
-}
-
-@keyframes svg-moon-glow {
-  0% {
-    transform: translateY(0px);
-    opacity: 0.82;
-  }
-  50% {
-    transform: translateY(-2px);
     opacity: 1;
-  }
-  100% {
-    transform: translateY(0px);
-    opacity: 0.82;
+    transform: scale(1.15);
   }
 }
 
 .slide-flow {
-  font-size: 0.82rem;
+  font-size: 12px;
   text-align: center;
+  white-space: normal;
   color: #2a3644;
   background: #f2f5f8;
   border-radius: 999px;
-  padding: 6px 12px;
+  padding: 8px 12px;
+  line-height: 1.25;
+  max-width: 100%;
 }
 
 .slide-tip {
@@ -345,7 +235,7 @@ body {
 /* Baris tombol bawah slide */
 .slide-btn-row {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
 }
 
@@ -353,12 +243,17 @@ body {
   flex: 2;
   color: #fff;
   border: none;
-  padding: 14px 18px;
+  height: 52px;
+  padding: 0 12px;
   border-radius: 12px;
-  font-size: 1.05rem;
+  font-size: 15px;
   font-weight: 700;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   cursor: pointer;
-  min-height: 48px;
 }
 
 .slide-lock-btn {
@@ -373,15 +268,16 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   background: transparent;
   border: 1.5px solid currentColor;
   border-radius: 12px;
-  padding: 12px 10px;
-  font-size: 0.95rem;
+  height: 52px;
+  padding: 0 12px;
+  font-size: 15px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
-  min-height: 48px;
 }
 
 .carousel-dots {
@@ -1337,5 +1233,9 @@ body {
   }
   .sheet {
     animation: none;
+  }
+  /* Tetap mengalir lembut tanpa mematikan animasi pernapasan */
+  .ba-reduced-damp {
+    animation-timing-function: ease-in-out !important;
   }
 }
