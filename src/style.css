@@ -52,6 +52,35 @@ body {
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   border-radius: 16px;
+  background: #ffffff;
+  border: 1.5px solid rgba(59, 130, 246, 0.35);
+  box-shadow: 0 0 24px rgba(59, 130, 246, 0.25), 0 8px 30px rgba(59, 130, 246, 0.14);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.carousel-track[data-technique='santai'] {
+  border-color: rgba(59, 130, 246, 0.35);
+  box-shadow: 0 0 24px rgba(59, 130, 246, 0.25), 0 8px 30px rgba(59, 130, 246, 0.14);
+}
+
+.carousel-track[data-technique='kotak'] {
+  border-color: rgba(20, 184, 166, 0.35);
+  box-shadow: 0 0 24px rgba(20, 184, 166, 0.28), 0 8px 30px rgba(20, 184, 166, 0.15);
+}
+
+.carousel-track[data-technique='4-7-8'] {
+  border-color: rgba(99, 102, 241, 0.35);
+  box-shadow: 0 0 24px rgba(99, 102, 241, 0.28), 0 8px 30px rgba(99, 102, 241, 0.15);
+}
+
+.carousel-track[data-technique='bibir-mengerucut'] {
+  border-color: rgba(6, 182, 212, 0.35);
+  box-shadow: 0 0 24px rgba(6, 182, 212, 0.28), 0 8px 30px rgba(6, 182, 212, 0.15);
+}
+
+.carousel-track[data-technique='seimbang'] {
+  border-color: rgba(139, 92, 246, 0.35);
+  box-shadow: 0 0 24px rgba(139, 92, 246, 0.24), 0 8px 30px rgba(139, 92, 246, 0.13);
 }
 
 .carousel-track::-webkit-scrollbar {
@@ -71,7 +100,6 @@ body {
   background: #ffffff;
   border-radius: 16px;
   color: #1a2430;
-  box-shadow: 0 6px 20px rgba(26, 36, 48, 0.08);
 }
 
 .slide-head {
@@ -1126,6 +1154,7 @@ body {
   }
   .carousel-track {
     scroll-behavior: auto;
+    transition: none;
   }
   .seg-btn,
   .swatch-btn,

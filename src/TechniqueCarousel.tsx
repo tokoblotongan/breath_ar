@@ -131,7 +131,12 @@ export default function TechniqueCarousel({
 
   return (
     <div className="carousel-root">
-      <div className="carousel-track" ref={trackRef} onScroll={onScroll}>
+      <div
+        className="carousel-track"
+        data-technique={active.id}
+        ref={trackRef}
+        onScroll={onScroll}
+      >
         {TECHNIQUES.map((tItem, i) => {
           const isActive = i === index;
           const locked = !pro && !canUse(tItem.id);
