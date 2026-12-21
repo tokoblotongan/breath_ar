@@ -32,7 +32,11 @@ body {
 }
 
 .carousel-title {
-  font-size: 1.2rem;
+  font-size: 1.32rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
   margin: 0;
   text-align: center;
   color: #1a2430;
@@ -111,8 +115,11 @@ body {
 
 .slide-title {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: clamp(1.25rem, 6.2vw, 1.5rem);
   font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
 }
 
 .slide-pattern {
