@@ -22,36 +22,16 @@ function useReducedMotion(): boolean {
   return reduced;
 }
 
-function buildKeyframes(technique: Technique): { css: string; total: number } {
-  const d = technique.durations;
-  const phases: { name: string; dur: number; scaleEnd: number }[] = [];
-  if (d.INHALE > 0) phases.push({ name: 'INHALE', dur: d.INHALE, scaleEnd: 1.12 });
-  if (d.HOLD_IN > 0) phases.push({ name: 'HOLD_IN', dur: d.HOLD_IN, scaleEnd: 1.12 });
-  if (d.EXHALE > 0) phases.push({ name: 'EXHALE', dur: d.EXHALE, scaleEnd: 1 });
-  if (d.HOLD_OUT > 0) phases.push({ name: 'HOLD_OUT', dur: d.HOLD_OUT, scaleEnd: 1 });
-
-  const total = phases.reduce((a, p) => a + p.dur, 0) || 1;
-  const lines: string[] = [];
-  let acc = 0;
-  lines.push('0% { transform: scale(1); opacity: 0.95; }');
-  for (const p of phases) {
-    acc += p.dur;
-    const pct = (acc / total) * 100;
-    if (pct < 100) {
-      lines.push(`${pct.toFixed(2)}% { transform: scale(${p.scaleEnd}); opacity: 1; }`);
-    }
-  }
-  lines.push('100% { transform: scale(1); opacity: 0.95; }');
-
-  const name = `breath-${technique.id}`;
-  const css = `@keyframes ${name} {\n${lines.join('\n')}\n}`;
-  return { css, total };
-}
+const AIRFLOW_DURATION: Record<string, string> = {
+  santai: '4.2s',
+  kotak: '4s',
+  '4-7-8': '4.5s',
+  'bibir-mengerucut': '3.5s',
+  seimbang: '4s',
+};
 
 export default function BreathingArt({ technique, running = true }: Props) {
   const reduced = useReducedMotion();
-  const { css, total } = buildKeyframes(technique);
-  const animName = `breath-${technique.id}`;
   const [imgStage, setImgStage] = useState<ImgStage>(() =>
     technique.image ? 'primary' : 'fallback'
   );
@@ -63,7 +43,9 @@ export default function BreathingArt({ technique, running = true }: Props) {
 
   const fallback = '/illustrations/napas.webp';
   const useHue = imgStage === 'fallback';
-  const src = imgStage === 'primary' && technique.image ? technique.image : fallback;
+  const src =
+    imgStage === 'primary' && technique.image ? technique.image : fallback;
+  const airflowDuration = AIRFLOW_DURATION[technique.id] ?? '4s';
 
   if (imgStage === 'missing') {
     return (
@@ -78,36 +60,56 @@ export default function BreathingArt({ technique, running = true }: Props) {
     );
   }
 
+  if (useHue) {
+    return (
+      <div
+        className="breathing-art"
+        data-technique={technique.id}
+        data-img-stage={imgStage}
+        style={{ filter: `hue-rotate(${technique.hue}deg)` }}
+      >
+        <img
+          src={src}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="breathing-art-layer"
+          onError={() => {
+            setImgStage('missing');
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       className="breathing-art"
       data-technique={technique.id}
       data-img-stage={imgStage}
-      style={{
-        filter: useHue ? `hue-rotate(${technique.hue}deg)` : undefined,
-      }}
     >
-      <style>{css}</style>
       <img
         src={src}
         alt=""
         aria-hidden="true"
         draggable={false}
-        onError={() => {
-          setImgStage((prev) => (prev === 'primary' ? 'fallback' : 'missing'));
-        }}
+        className="breathing-art-layer breathing-art-airflow"
         style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'contain',
-          display: 'block',
-          background: 'transparent',
-          willChange: 'transform',
-          animationName: reduced ? 'none' : animName,
-          animationDuration: `${total}s`,
-          animationTimingFunction: 'ease-in-out',
-          animationIterationCount: 'infinite',
-          animationPlayState: running ? 'running' : 'paused',
+          animationDuration: airflowDuration,
+          animationPlayState: !reduced && running ? 'running' : 'paused',
+        }}
+        onError={() => {
+          setImgStage('fallback');
+        }}
+      />
+      <img
+        src={src}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="breathing-art-layer breathing-art-figure"
+        onError={() => {
+          setImgStage('fallback');
         }}
       />
     </div>
