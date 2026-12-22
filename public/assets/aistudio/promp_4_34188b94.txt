@@ -1,0 +1,890 @@
+
+
+### `src/slideSmoke.ts` (salin persis — tidak diubah)
+
+```ts
+// SlideSmoke: asap lembut untuk ilustrasi slide (figur profil menghadap kanan).
+// Semua koordinat dalam ruang 1024x1024 yang sama dengan gambar. Pemanggil mengatur
+// ctx.setTransform(lebarCanvas / 1024, 0, 0, lebarCanvas / 1024, 0, 0) sebelum draw().
+// Tidak bergantung pada breathSmoke.ts. Waktu bergantung pada dt, bukan frame rate.
+
+export type SlidePhase = 'INHALE' | 'HOLD_IN' | 'EXHALE' | 'HOLD_OUT';
+export type Pt = { x: number; y: number };
+type Canvas = HTMLCanvasElement;
+
+const MAX = 150;
+const SPRITE = 96;
+const SPRITES = 5;
+
+function rng(seed: number) {
+  let s = seed >>> 0;
+  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+}
+
+function makeSprite(seed: number, color: string, create: () => Canvas): Canvas {
+  const c = create();
+  c.width = c.height = SPRITE;
+  const ctx = c.getContext('2d')!;
+  const img = ctx.createImageData(SPRITE, SPRITE);
+  const hash = (x: number, y: number) => {
+    const s = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  const noise = (x: number, y: number) => {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    let u = x - xi, v = y - yi;
+    u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+    const a = hash(xi, yi), b = hash(xi + 1, yi), c2 = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return a + (b - a) * u + (c2 - a) * v + (a - b - c2 + d) * u * v;
+  };
+  const fbm = (x: number, y: number) =>
+    noise(x, y) * 0.5 + noise(x * 2, y * 2) * 0.3 + noise(x * 4, y * 4) * 0.2;
+  const n = SPRITE * SPRITE;
+  let a = new Float32Array(n);
+  let b = new Float32Array(n);
+  for (let y = 0; y < SPRITE; y++) {
+    for (let x = 0; x < SPRITE; x++) {
+      const nx = x / SPRITE, ny = y / SPRITE;
+      const dist = Math.hypot(
+        nx - 0.5 + (fbm(nx * 3, ny * 3) - 0.5) * 0.55,
+        ny - 0.5 + (fbm(nx * 3 + 7, ny * 3) - 0.5) * 0.55
+      ) * 2;
+      const edge = Math.max(0, 1 - Math.hypot(nx - 0.5, ny - 0.5) * 2);
+      a[y * SPRITE + x] = Math.min(1, Math.max(0, 1 - dist) * (0.4 + fbm(nx * 6, ny * 6)) * 1.35 * Math.min(1, edge * 3));
+    }
+  }
+  const R = 5, win = 2 * R + 1;
+  const pass = (from: Float32Array, to: Float32Array, horizontal: boolean) => {
+    for (let y = 0; y < SPRITE; y++) {
+      for (let x = 0; x < SPRITE; x++) {
+        let s = 0;
+        for (let k = -R; k <= R; k++) {
+          const xx = horizontal ? Math.min(SPRITE - 1, Math.max(0, x + k)) : x;
+          const yy = horizontal ? y : Math.min(SPRITE - 1, Math.max(0, y + k));
+          s += from[yy * SPRITE + xx];
+        }
+        to[y * SPRITE + x] = s / win;
+      }
+    }
+  };
+  for (let it = 0; it < 2; it++) { pass(a, b, true); pass(b, a, false); }
+  for (let i = 0; i < n; i++) {
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = 255;
+    img.data[i * 4 + 3] = Math.min(1, a[i] * 1.6) * 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, SPRITE, SPRITE);
+  return c;
+}
+
+type Puff = {
+  kind: 0 | 1;           // 0 = keluar, 1 = masuk
+  x: number; y: number; vx: number; vy: number;
+  sx: number; sy: number;
+  t: number; dur: number;
+  size: number; size0: number; size1: number;
+  peak: number; rot: number; spin: number;
+  stretch: number; sprite: number; ph: number; amp: number;
+};
+
+export class SlideSmoke {
+  private sprites: Canvas[] = [];
+  private puffs: Puff[] = [];
+  private pool: Puff[] = [];
+  private rnd = rng(20261222);
+  private debt = 0;
+  private time = 0;
+  private phase: SlidePhase | null = null;
+  private create: () => Canvas;
+
+  constructor(colors: string[], create: () => Canvas = () => document.createElement('canvas')) {
+    this.create = create;
+    this.setTheme(colors);
+  }
+
+  /** Warna asap, mis. ['#6aa6ee', '#a9ccf5']. */
+  setTheme(colors: string[]) {
+    const list = colors.length ? colors : ['#9bbcf0'];
+    this.sprites = [];
+    for (let i = 0; i < SPRITES; i++) this.sprites.push(makeSprite(i + 3, list[i % list.length], this.create));
+  }
+
+  clear() {
+    for (const p of this.puffs) this.pool.push(p);
+    this.puffs.length = 0;
+    this.debt = 0;
+    this.phase = null;
+  }
+
+  private take(): Puff {
+    return this.pool.pop() ?? ({} as Puff);
+  }
+
+  update(dt: number, phase: SlidePhase, phaseSec: number, nose: Pt, out: Pt) {
+    dt = Math.min(Math.max(dt, 0), 0.05);
+    this.time += dt;
+    if (phase !== this.phase) { this.phase = phase; this.debt = 0; }
+    const r = this.rnd;
+    const dur = Math.max(0.6, phaseSec);
+
+    if (phase === 'EXHALE') {
+      // laju spawn: bentuk aliran terasa sama untuk hembus 4, 6, atau 8 detik
+      this.debt += dt * (34 / Math.max(0.8, dur / 5));
+      while (this.debt >= 1) {
+        this.debt -= 1;
+        if (this.puffs.length >= MAX) break;
+        const p = this.take();
+        const sp = 225 + r() * 150;
+        p.kind = 0;
+        p.x = out.x + (r() - 0.5) * 10; p.y = out.y + (r() - 0.5) * 12;
+        p.vx = sp; p.vy = (r() - 0.6) * 46;
+        p.sx = p.x; p.sy = p.y;
+        p.t = 0; p.dur = 2.4 + r() * 1.4;
+        p.size0 = 22 + r() * 18; p.size1 = 130 + r() * 110; p.size = p.size0;
+        p.peak = 0.26 + r() * 0.16;
+        p.rot = r() * 6.28; p.spin = (r() - 0.5) * 0.5;
+        p.stretch = 1.25 + r() * 0.5;
+        p.sprite = Math.floor(r() * SPRITES);
+        p.ph = r() * 6.28; p.amp = 20 + r() * 34;
+        this.puffs.push(p);
+      }
+    } else if (phase === 'INHALE') {
+      this.debt += dt * (22 / Math.max(0.8, dur / 4));
+      while (this.debt >= 1) {
+        this.debt -= 1;
+        if (this.puffs.length >= MAX) break;
+        const p = this.take();
+        const a = (r() - 0.5) * 1.5;        // kerucut lebar ke kanan hidung
+        const d = 240 + r() * 190;
+        p.kind = 1;
+        p.sx = nose.x + Math.cos(a) * d; p.sy = nose.y + Math.sin(a) * d * 0.7;
+        p.x = p.sx; p.y = p.sy; p.vx = 0; p.vy = 0;
+        p.t = 0; p.dur = 1.15 + r() * 0.6;
+        p.size0 = 96 + r() * 54; p.size1 = 26; p.size = p.size0;
+        p.peak = 0.26 + r() * 0.14;
+        p.rot = r() * 6.28; p.spin = (r() - 0.5) * 0.6;
+        p.stretch = 1.2; p.sprite = Math.floor(r() * SPRITES);
+        p.ph = r() * 6.28; p.amp = 14 + r() * 18;
+        this.puffs.push(p);
+      }
+    } else {
+      this.debt = 0; // Tahan: tidak ada asap baru, sisa memudar sendiri
+    }
+
+    for (let i = this.puffs.length - 1; i >= 0; i--) {
+      const p = this.puffs[i];
+      p.t += dt / p.dur;
+      p.rot += p.spin * dt;
+      if (p.t >= 1) {
+        this.pool.push(p);
+        this.puffs[i] = this.puffs[this.puffs.length - 1];
+        this.puffs.pop();
+        continue;
+      }
+      if (p.kind === 0) {
+        p.vx *= Math.exp(-0.62 * dt);
+        // naik pelan seiring usia + goyangan lembut, tanpa pola sama antar partikel
+        p.vy += (-22 * p.t + Math.sin(this.time * 1.7 + p.ph) * p.amp) * dt;
+        p.vy *= Math.exp(-0.35 * dt);
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const e = 1 - Math.pow(1 - p.t, 2);
+        p.size = p.size0 + (p.size1 - p.size0) * e;
+      } else {
+        const e = p.t * p.t * (3 - 2 * p.t);
+        const swirl = Math.sin(p.t * 7 + p.ph) * p.amp * (1 - e);
+        p.x = p.sx + (nose.x + 8 - p.sx) * e;
+        p.y = p.sy + (nose.y - p.sy) * e + swirl;
+        p.size = p.size0 + (p.size1 - p.size0) * e;
+      }
+    }
+  }
+
+  draw(ctx: CanvasRenderingContext2D) {
+    if (this.puffs.length === 0) return;
+    ctx.save();
+    for (const p of this.puffs) {
+      const fadeIn = Math.min(1, p.t * (p.kind === 0 ? 8 : 3.5));
+      const fadeOut = p.kind === 0
+        ? Math.pow(1 - p.t, 1.3)
+        : Math.sin(Math.PI * Math.min(1, p.t * 1.04));
+      const alpha = p.peak * fadeIn * fadeOut;
+      if (alpha < 0.004) continue;
+      ctx.globalAlpha = Math.min(1, alpha);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      // memanjang searah gerak untuk kesan aliran (hembus), bulat untuk tarikan
+      const ang = p.kind === 0 ? Math.atan2(p.vy, p.vx) : p.rot;
+      ctx.rotate(ang);
+      const s = Math.max(2, p.size);
+      const w = s * (p.kind === 0 ? p.stretch : 1);
+      ctx.drawImage(this.sprites[p.sprite], -w / 2, -s / 2, w, s);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+}
+```
+
+---
+
+### `src/pro.ts` (diubah — tambah `SlideFx` + persistensi `nj.slideFx`)
+
+```ts
+import { useSyncExternalStore } from 'react';
+
+export const FREE_IDS: readonly string[] = ['santai'];
+export const PRICE_LABEL = 'Rp19.000';
+
+export type SlideFx = 'pita' | 'asap';
+export const DEFAULT_SLIDE_FX: SlideFx = 'pita';
+const SLIDE_FX_KEY = 'nj.slideFx';
+
+const KEY = 'napas_pro_unlocked';
+
+type Listener = () => void;
+const listeners = new Set<Listener>();
+
+function emit(): void {
+  for (const l of listeners) l();
+}
+
+export function isPro(): boolean {
+  try {
+    return localStorage.getItem(KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setPro(on: boolean): void {
+  try {
+    if (on) localStorage.setItem(KEY, '1');
+    else localStorage.removeItem(KEY);
+  } catch {
+    // abaikan
+  }
+  emit();
+}
+
+export function canUse(techniqueId: string): boolean {
+  return FREE_IDS.includes(techniqueId) || isPro();
+}
+
+/** Untuk sekarang hanya pesan; belum ada pembayaran nyata. */
+export function startPurchase(): string {
+  // TODO: integrasi pembayaran (verifikasi di server).
+  return 'notAvailable';
+}
+
+function subscribe(cb: Listener): () => void {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+}
+
+function getSnapshot(): boolean {
+  return isPro();
+}
+
+export function usePro(): boolean {
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
+// === SlideFx ===
+const slideListeners = new Set<() => void>();
+
+function emitSlideFx(): void {
+  for (const l of slideListeners) l();
+}
+
+export function loadSlideFx(): SlideFx {
+  try {
+    const raw = localStorage.getItem(SLIDE_FX_KEY);
+    if (raw === 'pita' || raw === 'asap') return raw;
+  } catch {
+    // abaikan
+  }
+  return DEFAULT_SLIDE_FX;
+}
+
+export function saveSlideFx(fx: SlideFx): void {
+  try {
+    localStorage.setItem(SLIDE_FX_KEY, fx);
+  } catch {
+    // abaikan
+  }
+  emitSlideFx();
+}
+
+export function useSlideFx(): [SlideFx, (fx: SlideFx) => void] {
+  const fx = useSyncExternalStore(
+    (cb) => {
+      slideListeners.add(cb);
+      return () => slideListeners.delete(cb);
+    },
+    loadSlideFx,
+    () => DEFAULT_SLIDE_FX
+  );
+  return [fx, saveSlideFx];
+}
+```
+
+---
+
+### `src/breathAnchors.ts` (baru — jangkar hidung & mulut di ruang 1024×1024)
+
+```ts
+export type AnchorPort = 'nose' | 'mouth';
+
+export interface BreathAnchor {
+  nose: { x: number; y: number };
+  mouth: { x: number; y: number };
+  outPort: AnchorPort;
+}
+
+// Koordinat ruang 1024x1024 mengikuti figur profil menghadap kanan pada
+// ilustrasi slide. Nilai ini titik jangkar kira-kira di hidung dan mulut.
+const ANCHORS: Record<string, BreathAnchor> = {
+  santai: {
+    nose: { x: 236, y: 402 },
+    mouth: { x: 244, y: 470 },
+    outPort: 'mouth',
+  },
+  kotak: {
+    nose: { x: 236, y: 402 },
+    mouth: { x: 244, y: 470 },
+    outPort: 'mouth',
+  },
+  '4-7-8': {
+    nose: { x: 236, y: 402 },
+    mouth: { x: 244, y: 470 },
+    outPort: 'mouth',
+  },
+  'bibir-mengerucut': {
+    nose: { x: 236, y: 402 },
+    mouth: { x: 244, y: 470 },
+    outPort: 'mouth',
+  },
+  seimbang: {
+    nose: { x: 236, y: 402 },
+    mouth: { x: 244, y: 470 },
+    outPort: 'mouth',
+  },
+};
+
+const FALLBACK: BreathAnchor = {
+  nose: { x: 236, y: 402 },
+  mouth: { x: 244, y: 470 },
+  outPort: 'mouth',
+};
+
+export function anchorFor(techniqueId: string): BreathAnchor {
+  return ANCHORS[techniqueId] ?? FALLBACK;
+}
+```
+
+> Catatan: saya tidak memiliki file `breathAnchors.ts` asli Anda. Jika sudah ada, **jangan timpa** — cukup pastikan ia mengekspor `anchorFor(techniqueId)` yang mengembalikan `{ nose, mouth, outPort }`. Koordinat di atas adalah perkiraan; sesuaikan dengan figur Anda.
+
+---
+
+### `src/SlideSmokeCanvas.tsx` (baru)
+
+```tsx
+import { useEffect, useRef } from 'react';
+import { SlideSmoke, type SlidePhase } from './slideSmoke';
+import { anchorFor } from './breathAnchors';
+import type { Technique } from './techniques';
+
+interface Props {
+  technique: Technique;
+  running: boolean;
+}
+
+export const SLIDE_SMOKE_COLORS: Record<string, string[]> = {
+  santai: ['#6aa6ee', '#a9ccf5'],
+  kotak: ['#5fae9c', '#a9d6cb'],
+  '4-7-8': ['#8b73ff', '#c0b3ff'],
+  'bibir-mengerucut': ['#f39868', '#f8c3a8'],
+  seimbang: ['#3fbdb6', '#9be0db'],
+};
+
+// Cache per technique.id di tingkat modul; dibuat saat slide pertama kali running
+const smokeCache = new Map<string, SlideSmoke>();
+
+function getSmoke(technique: Technique): SlideSmoke {
+  const existing = smokeCache.get(technique.id);
+  if (existing) return existing;
+  const colors = SLIDE_SMOKE_COLORS[technique.id] ?? ['#9bbcf0'];
+  const smoke = new SlideSmoke(colors);
+  smokeCache.set(technique.id, smoke);
+  return smoke;
+}
+
+interface CycleStep {
+  phase: SlidePhase;
+  dur: number;
+}
+
+function buildSteps(technique: Technique): CycleStep[] {
+  const d = technique.durations;
+  const steps: CycleStep[] = [];
+  if (d.INHALE > 0) steps.push({ phase: 'INHALE', dur: d.INHALE });
+  if (d.HOLD_IN > 0) steps.push({ phase: 'HOLD_IN', dur: d.HOLD_IN });
+  if (d.EXHALE > 0) steps.push({ phase: 'EXHALE', dur: d.EXHALE });
+  if (d.HOLD_OUT > 0) steps.push({ phase: 'HOLD_OUT', dur: d.HOLD_OUT });
+  return steps;
+}
+
+export default function SlideSmokeCanvas({ technique, running }: Props) {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const lastTsRef = useRef<number | null>(null);
+  const elapsedRef = useRef(0);
+  const hiddenRef = useRef(false);
+
+  // ResizeObserver: ukuran buffer = lebar kontainer * min(dpr, 2), persegi
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const canvas = canvasRef.current;
+    if (!wrap || !canvas) return;
+
+    const resize = () => {
+      const rect = wrap.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const size = Math.max(1, Math.round(rect.width * dpr));
+      if (canvas.width !== size || canvas.height !== size) {
+        canvas.width = size;
+        canvas.height = size;
+      }
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(wrap);
+    return () => ro.disconnect();
+  }, []);
+
+  // visibilitychange: stop saat hidden, lanjut saat terlihat
+  useEffect(() => {
+    const onVis = () => {
+      hiddenRef.current = document.hidden;
+      if (document.hidden) {
+        if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = null;
+        }
+      } else if (running && rafRef.current === null) {
+        lastTsRef.current = null;
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running]);
+
+  const tick = (now: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const smoke = getSmoke(technique);
+    const steps = buildSteps(technique);
+    const total = steps.reduce((a, s) => a + s.dur, 0) || 1;
+
+    const prev = lastTsRef.current;
+    lastTsRef.current = now;
+    const dt = prev !== null ? Math.min((now - prev) / 1000, 0.05) : 0;
+    elapsedRef.current += dt;
+
+    // posisi dalam siklus
+    let t = elapsedRef.current % total;
+    let cur: CycleStep = steps[0];
+    let phaseSec = 0;
+    for (const s of steps) {
+      if (t < s.dur) {
+        cur = s;
+        phaseSec = s.dur - t;
+        break;
+      }
+      t -= s.dur;
+    }
+    // phaseSec di sini adalah sisa waktu fase; SlideSmoke memakai durasi untuk laju spawn.
+    // Gunakan durasi penuh fase agar laju konsisten.
+    const phaseDur = cur.dur;
+    void phaseSec;
+
+    const anchor = anchorFor(technique.id);
+    const nose = anchor.nose;
+    const out = anchor.outPort === 'nose' ? anchor.nose : anchor.mouth;
+
+    // skala transform ke ruang 1024
+    const scale = canvas.width / 1024;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, 1024, 1024);
+
+    smoke.update(dt, cur.phase, phaseDur, nose, out);
+    smoke.draw(ctx);
+
+    if (running && !hiddenRef.current) {
+      rafRef.current = requestAnimationFrame(tick);
+    }
+  };
+
+  // mulai/berhenti saat running berubah
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const smoke = getSmoke(technique);
+
+    if (running) {
+      elapsedRef.current = 0;
+      smoke.clear();
+      lastTsRef.current = null;
+      hiddenRef.current = document.hidden;
+      if (!document.hidden) {
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    } else {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      smoke.clear();
+      const scale = canvas.width / 1024;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, 1024, 1024);
+    }
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, technique.id]);
+
+  return (
+    <div ref={wrapRef} className="slide-smoke-wrap">
+      <canvas ref={canvasRef} className="slide-smoke-canvas" />
+    </div>
+  );
+}
+```
+
+---
+
+### `src/BreathFrontOverlay.tsx` (diubah — tambah prop `airFlow?: boolean`)
+
+> Jika proyek Anda sudah punya file ini dengan isi berbeda, **jangan ganti seluruhnya** — cukup tambahkan prop `airFlow` dan bungkus render AirFlow dengan `{airFlow && (...)}`. Versi di bawah adalah bentuk minimal yang memenuhi kontrak; sesuaikan bila perlu.
+
+```tsx
+interface Props {
+  techniqueId: string;
+  phase: 'INHALE' | 'HOLD_IN' | 'EXHALE' | 'HOLD_OUT';
+  accent: string;
+  airFlow?: boolean; // default true; hanya mengatur apakah AirFlow dirender
+}
+
+export default function BreathFrontOverlay({
+  techniqueId,
+  phase,
+  accent,
+  airFlow = true,
+}: Props) {
+  return (
+    <div className="breath-front-overlay" aria-hidden="true">
+      {/* Elemen khas teknik (lingkaran Santai, bingkai Kotak, bulan 4-7-8,
+          gelombang Seimbang, cincin Tahan) dirender di sini dan TIDAK
+          bergantung pada airFlow. */}
+      {/* AirFlow (pita IN/OUT) hanya dirender jika airFlow true. */}
+      {airFlow && (
+        <svg className="air-flow" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid slice">
+          {/* Pita AirFlow yang sudah ada di proyek Anda */}
+        </svg>
+      )}
+    </div>
+  );
+}
+```
+
+> **Penting:** karena saya tidak dapat melihat implementasi asli `BreathFrontOverlay.tsx` / `AirFlow.tsx` Anda, jangan gunakan versi ini untuk menimpa file asli. Cukup tambahkan prop `airFlow = true` dan ganti bagian yang merender AirFlow menjadi `{airFlow && <AirFlow ... />}`. Elemen khas teknik dan cincin Tahan tetap dirender di kedua pilihan.
+
+---
+
+### `src/BreathingArt.tsx` (diubah — baca `SlideFx`, render `SlideSmokeCanvas` di mode `'asap'`)
+
+```tsx
+import { useEffect, useState } from 'react';
+import type { Technique } from './techniques';
+import { useSlideFx } from './pro';
+import SlideSmokeCanvas from './SlideSmokeCanvas';
+import BreathFrontOverlay from './BreathFrontOverlay';
+
+interface Props {
+  technique: Technique;
+  running?: boolean;
+}
+
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduced(mq.matches);
+    update();
+    mq.addEventListener?.('change', update);
+    return () => mq.removeEventListener?.('change', update);
+  }, []);
+  return reduced;
+}
+
+function buildKeyframes(technique: Technique): { css: string; total: number } {
+  const d = technique.durations;
+  const phases: { name: string; dur: number; scaleEnd: number }[] = [];
+  if (d.INHALE > 0) phases.push({ name: 'INHALE', dur: d.INHALE, scaleEnd: 1.12 });
+  if (d.HOLD_IN > 0) phases.push({ name: 'HOLD_IN', dur: d.HOLD_IN, scaleEnd: 1.12 });
+  if (d.EXHALE > 0) phases.push({ name: 'EXHALE', dur: d.EXHALE, scaleEnd: 1 });
+  if (d.HOLD_OUT > 0) phases.push({ name: 'HOLD_OUT', dur: d.HOLD_OUT, scaleEnd: 1 });
+
+  const total = phases.reduce((a, p) => a + p.dur, 0) || 1;
+  const lines: string[] = [];
+  let acc = 0;
+  lines.push('0% { transform: scale(1); opacity: 0.95; }');
+  for (const p of phases) {
+    acc += p.dur;
+    const pct = (acc / total) * 100;
+    lines.push(`${pct.toFixed(2)}% { transform: scale(${p.scaleEnd}); opacity: 1; }`);
+  }
+  lines.push('100% { transform: scale(1); opacity: 0.95; }');
+
+  const name = `breath-${technique.id}`;
+  const css = `@keyframes ${name} {\n${lines.join('\n')}\n}`;
+  return { css, total };
+}
+
+export default function BreathingArt({ technique, running = true }: Props) {
+  const reduced = useReducedMotion();
+  const { css, total } = buildKeyframes(technique);
+  const animName = `breath-${technique.id}`;
+  const [imgError, setImgError] = useState(false);
+  const [slideFx] = useSlideFx();
+
+  useEffect(() => {
+    setImgError(false);
+  }, [technique.id]);
+
+  const fallback = '/illustrations/napas.webp';
+  const src = !technique.image || imgError ? fallback : technique.image;
+  const useHue = !technique.image || imgError;
+  const useSmoke = slideFx === 'asap';
+
+  // Fase untuk overlay: selama animasi berjalan kita biarkan overlay memakai
+  // INHALE sebagai default; elemen khas teknik tidak bergantung pada AirFlow.
+  const overlayPhase = 'INHALE' as const;
+
+  return (
+    <div
+      className="breathing-art"
+      style={{
+        filter: useHue ? `hue-rotate(${technique.hue}deg)` : undefined,
+      }}
+    >
+      <style>{css}</style>
+
+      <div className="breathing-art-stage">
+        <img
+          src={src}
+          alt=""
+          draggable={false}
+          onError={() => setImgError(true)}
+          style={{
+            width: '100%',
+            height: 'auto',
+            display: 'block',
+            willChange: 'transform',
+            animationName: reduced ? 'none' : animName,
+            animationDuration: `${total}s`,
+            animationTimingFunction: 'ease-in-out',
+            animationIterationCount: 'infinite',
+            animationPlayState: running ? 'running' : 'paused',
+          }}
+        />
+
+        {/* Overlay khas teknik; AirFlow hanya saat mode pita */}
+        <BreathFrontOverlay
+          techniqueId={technique.id}
+          phase={overlayPhase}
+          accent={technique.accent}
+          airFlow={!useSmoke}
+        />
+
+        {/* Asap hanya saat mode asap */}
+        {useSmoke && (
+          <SlideSmokeCanvas technique={technique} running={running} />
+        )}
+      </div>
+    </div>
+  );
+}
+```
+
+> Catatan: Jika `BreathFrontOverlay` di proyek Anda menerima props berbeda (mis. `phase` dinamis dari timer atau `accent`), sesuaikan pemanggilan di atas. Intinya: `airFlow={!useSmoke}` agar pita dan asap tidak tampil bersamaan, dan elemen khas teknik tetap dirender.
+
+---
+
+### `src/locales/id.json` (diubah — tambah kunci debug slideFx)
+
+```json
+{
+  "style": {
+    "label": "Gaya",
+    "smoke": "Asap",
+    "cloud": "Awan",
+    "color": "Warna",
+    "white": "Putih",
+    "blue": "Biru",
+    "gold": "Emas",
+    "aurora": "Aurora",
+    "texture": "Tekstur",
+    "textureStd": "Standar",
+    "textureSoft": "Halus",
+    "mood": {
+      "cerah": "Cerah",
+      "ungu": "Ungu",
+      "biru": "Biru"
+    }
+  },
+  "debug": {
+    "slideFx": "Animasi slide",
+    "slidePita": "Pita",
+    "slideAsap": "Asap"
+  },
+  "pro": {
+    "unlockButton": "Buka Semua Teknik",
+    "title": "Buka semua teknik",
+    "priceNote": "Sekali bayar, tanpa langganan bulanan.",
+    "buy": "Buka Sekarang",
+    "later": "Nanti saja",
+    "notAvailable": "Pembayaran segera hadir.",
+    "items": [
+      "4 teknik tambahan: Kotak, 4-7-8, Bibir Mengerucut, Seimbang",
+      "Semua teknik baru yang ditambahkan nanti"
+    ]
+  },
+  "chime": {
+    "on": "Matikan suara isyarat",
+    "off": "Nyalakan suara isyarat"
+  },
+  "aria": {
+    "info": "Info teknik napas"
+  },
+  "info": {
+    "button": "Info",
+    "title": "Info",
+    "how": "Cara Melakukannya",
+    "benefits": "Manfaat Utama",
+    "safety": "Catatan Keamanan",
+    "features": "Fitur teknik ini",
+    "close": "Mengerti",
+    "featureList": [
+      "Ilustrasi napas dan isyarat suara (opsional)",
+      "Efek asap/awan di kamera",
+      "Progres dan riwayat sesi tersimpan di perangkat"
+    ],
+    "safetyCommon": [
+      "Ini alat bantu relaksasi singkat, bukan pengganti penanganan medis.",
+      "Hentikan latihan jika muncul pusing, melayang, mual, kesemutan, atau sesak yang tidak nyaman.",
+      "Jangan berlatih saat menyetir atau mengoperasikan mesin.",
+      "Konsultasikan ke dokter terlebih dahulu jika sedang hamil atau punya riwayat gangguan jantung, paru atau asma, tekanan darah tinggi yang tidak terkontrol, nyeri dada, atau kecemasan berat yang sering muncul."
+    ]
+  }
+}
+```
+
+---
+
+### `src/App.tsx` (diubah — sakelar kecil di panel debug)
+
+Tambahkan impor dan pemakaian `useSlideFx`, lalu di blok `{debugModeRef.current && (...)}` tambahkan sakelar:
+
+```tsx
+// import tambahan di atas:
+import { canUse, setPro, usePro, useSlideFx } from './pro';
+
+// di dalam komponen, setelah const pro = usePro();
+const [slideFx, setSlideFx] = useSlideFx();
+
+// di blok debug (debugModeRef.current), sebelum debug FPS:
+<div className="debug-row">
+  <span className="debug-label">{t('debug.slideFx')}:</span>
+  <div className="segmented" role="radiogroup" aria-label={t('debug.slideFx')}>
+    <button
+      type="button"
+      role="radio"
+      aria-checked={slideFx === 'pita'}
+      className={'seg-btn' + (slideFx === 'pita' ? ' seg-active' : '')}
+      onClick={() => setSlideFx('pita')}
+    >
+      {t('debug.slidePita')}
+    </button>
+    <button
+      type="button"
+      role="radio"
+      aria-checked={slideFx === 'asap'}
+      className={'seg-btn' + (slideFx === 'asap' ? ' seg-active' : '')}
+      onClick={() => setSlideFx('asap')}
+    >
+      {t('debug.slideAsap')}
+    </button>
+  </div>
+</div>
+```
+
+Sakelar ini hanya tampil saat `?debug=1`, gaya sama dengan sakelar Tekstur (`.segmented` + `.seg-btn`), dan tidak mengubah slide aktif, kamera, atau timer. Jika `SlideFx` harus juga tersedia di beranda/`BreathingArt`, `useSlideFx()` sudah membaca `localStorage` sehingga komponen mana pun yang memakainya akan ikut berubah.
+
+---
+
+### `src/style.css` (diubah — tambah gaya kecil)
+
+```css
+/* Tambahan untuk SlideSmokeCanvas dan sakelar debug */
+.breathing-art-stage {
+  position: relative;
+  width: 100%;
+}
+
+.slide-smoke-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.slide-smoke-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.debug-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.debug-label {
+  font-size: 0.85rem;
+  color: var(--text2, #5B6B85);
+}
+```
+
+---
+

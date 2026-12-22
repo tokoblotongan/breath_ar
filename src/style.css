@@ -1211,6 +1211,34 @@ body {
   min-height: 48px;
 }
 
+.slide-smoke-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.slide-smoke-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.debug-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.debug-label {
+  font-size: 0.85rem;
+  color: var(--text2, #5b6b85);
+}
+
 @media (prefers-reduced-motion: reduce) {
   body,
   .session-screen {

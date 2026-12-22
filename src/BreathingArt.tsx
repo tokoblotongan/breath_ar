@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { BreathBackOverlay, BreathFrontOverlay } from './BreathOverlay';
 import PhaseIcon from './PhaseIcon';
+import { useSlideFx } from './pro';
+import SlideSmokeCanvas from './SlideSmokeCanvas';
 import type { Technique } from './techniques';
 
 interface Props {
@@ -25,6 +27,7 @@ function useReducedMotion(): boolean {
 
 export default function BreathingArt({ technique, running = true }: Props) {
   const reduced = useReducedMotion();
+  const [slideFx] = useSlideFx();
   const [imgStage, setImgStage] = useState<ImgStage>(() =>
     technique.image ? 'primary' : 'fallback'
   );
@@ -74,6 +77,8 @@ export default function BreathingArt({ technique, running = true }: Props) {
     );
   }
 
+  const useSmoke = slideFx === 'asap';
+
   return (
     <div
       className="breathing-art"
@@ -91,7 +96,14 @@ export default function BreathingArt({ technique, running = true }: Props) {
           setImgStage('fallback');
         }}
       />
-      <BreathFrontOverlay technique={technique} running={running} />
+      <BreathFrontOverlay
+        technique={technique}
+        running={running}
+        airFlow={!useSmoke}
+      />
+      {useSmoke && (
+        <SlideSmokeCanvas technique={technique} running={running} />
+      )}
     </div>
   );
 }

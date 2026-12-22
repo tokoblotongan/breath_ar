@@ -6,6 +6,7 @@ import type { Technique } from './techniques';
 interface OverlayProps {
   technique: Technique;
   running: boolean;
+  airFlow?: boolean;
 }
 
 interface PhaseRange {
@@ -294,7 +295,11 @@ export function BreathBackOverlay({ technique, running }: OverlayProps) {
 }
 
 /** Elemen siklus napas di depan figur (AirFlow IN/OUT, HOLD + elemen khas kanan). */
-export function BreathFrontOverlay({ technique, running }: OverlayProps) {
+export function BreathFrontOverlay({
+  technique,
+  running,
+  airFlow = true,
+}: OverlayProps) {
   const id = technique.id;
   const accent = technique.accent;
   const tint = AIR_TINT[id] ?? accent;
@@ -376,7 +381,7 @@ export function BreathFrontOverlay({ technique, running }: OverlayProps) {
       )}
 
       {/* IN: pita aliran masuk ke hidung */}
-      {timing.inRange && (
+      {airFlow && timing.inRange && (
         <g transform={wrapScaleTransform(anchor.nose, inScale)}>
           <AirFlow
             mode="in"
@@ -434,7 +439,7 @@ export function BreathFrontOverlay({ technique, running }: OverlayProps) {
       )}
 
       {/* OUT: pita aliran keluar dari mulut atau hidung */}
-      {timing.outRange && (
+      {airFlow && timing.outRange && (
         <g transform={wrapScaleTransform(outPt, outScale)}>
           <AirFlow
             mode="out"

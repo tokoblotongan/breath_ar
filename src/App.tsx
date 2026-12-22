@@ -4,7 +4,7 @@ import { Chime } from './chime';
 import { type Mood } from './cloudCrown';
 import InfoSheet from './InfoSheet';
 import { t } from './locales';
-import { canUse, setPro, usePro } from './pro';
+import { canUse, setPro, usePro, useSlideFx } from './pro';
 import {
   clearSessions,
   dayOf,
@@ -188,6 +188,7 @@ export default function App() {
   if (!chimeRef.current) chimeRef.current = new Chime();
 
   const pro = usePro();
+  const [slideFx, setSlideFx] = useSlideFx();
 
   const [screen, setScreen] = useState<Screen>('beranda');
   const [selectedId, setSelectedId] = useState<string>(() => {
@@ -876,6 +877,29 @@ export default function App() {
             />
             Pro: {pro ? 'ON' : 'OFF'}
           </label>
+          <div className="debug-row">
+            <span className="debug-label">{t('debug.slideFx')}:</span>
+            <div className="segmented" role="radiogroup" aria-label={t('debug.slideFx')}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={slideFx === 'pita'}
+                className={'seg-btn' + (slideFx === 'pita' ? ' seg-active' : '')}
+                onClick={() => setSlideFx('pita')}
+              >
+                {t('debug.slidePita')}
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={slideFx === 'asap'}
+                className={'seg-btn' + (slideFx === 'asap' ? ' seg-active' : '')}
+                onClick={() => setSlideFx('asap')}
+              >
+                {t('debug.slideAsap')}
+              </button>
+            </div>
+          </div>
           <div>FPS layar: {debug.fps}</div>
           <div>Deteksi per detik: {debug.detectionsPerSec}</div>
           <div>Waktu deteksi: {debug.detectMs} ms</div>

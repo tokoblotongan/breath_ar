@@ -3,6 +3,10 @@ import { useSyncExternalStore } from 'react';
 export const FREE_IDS: readonly string[] = ['santai'];
 export const PRICE_LABEL = 'Rp19.000';
 
+export type SlideFx = 'pita' | 'asap';
+export const DEFAULT_SLIDE_FX: SlideFx = 'pita';
+const SLIDE_FX_KEY = 'nj.slideFx';
+
 const KEY = 'napas_pro_unlocked';
 
 type Listener = () => void;
@@ -51,4 +55,42 @@ function getSnapshot(): boolean {
 
 export function usePro(): boolean {
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
+// === SlideFx ===
+const slideListeners = new Set<() => void>();
+
+function emitSlideFx(): void {
+  for (const l of slideListeners) l();
+}
+
+export function loadSlideFx(): SlideFx {
+  try {
+    const raw = localStorage.getItem(SLIDE_FX_KEY);
+    if (raw === 'pita' || raw === 'asap') return raw;
+  } catch {
+    // abaikan
+  }
+  return DEFAULT_SLIDE_FX;
+}
+
+export function saveSlideFx(fx: SlideFx): void {
+  try {
+    localStorage.setItem(SLIDE_FX_KEY, fx);
+  } catch {
+    // abaikan
+  }
+  emitSlideFx();
+}
+
+export function useSlideFx(): [SlideFx, (fx: SlideFx) => void] {
+  const fx = useSyncExternalStore(
+    (cb) => {
+      slideListeners.add(cb);
+      return () => slideListeners.delete(cb);
+    },
+    loadSlideFx,
+    () => DEFAULT_SLIDE_FX
+  );
+  return [fx, saveSlideFx];
 }

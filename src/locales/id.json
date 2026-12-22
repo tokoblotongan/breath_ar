@@ -17,6 +17,11 @@
       "biru": "Biru"
     }
   },
+  "debug": {
+    "slideFx": "Animasi slide",
+    "slidePita": "Pita",
+    "slideAsap": "Asap"
+  },
   "pro": {
     "unlockButton": "Buka Semua Teknik",
     "title": "Buka semua teknik",
