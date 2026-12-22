@@ -4,7 +4,7 @@ import { Chime } from './chime';
 import { type Mood } from './cloudCrown';
 import InfoSheet from './InfoSheet';
 import { t } from './locales';
-import { canUse, setPro, usePro, useSlideFx } from './pro';
+import { canUse, setPro, usePro, useSlideFx, saveSlideFx } from './pro';
 import {
   clearSessions,
   dayOf,
@@ -103,7 +103,25 @@ function applyProQueryParam(): void {
   }
 }
 
+/** Helper penguji ?slidefx=asap|pita — hanya jika ?debug=1. */
+function applySlideFxQueryParam(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const p = new URLSearchParams(window.location.search);
+    const debug = p.get('debug') === '1';
+    if (!debug) return;
+    const val = p.get('slidefx');
+    if (val === 'asap' || val === 'pita') {
+      saveSlideFx(val);
+    }
+    // nilai tidak valid diabaikan
+  } catch {
+    // abaikan
+  }
+}
+
 applyProQueryParam();
+applySlideFxQueryParam();
 
 function phaseSteps(tech: Technique): { phase: BreathPhase; dur: number }[] {
   const steps: { phase: BreathPhase; dur: number }[] = [];
@@ -556,6 +574,35 @@ export default function App() {
           onLockedStart={handleLockedStart}
           onInfo={handleOpenInfo}
         />
+        {debugModeRef.current && (
+          <div className="debug-row carousel-debug-row">
+            <span className="debug-label">{t('debug.slideFx')}:</span>
+            <div
+              className="segmented"
+              role="radiogroup"
+              aria-label={t('debug.slideFx')}
+            >
+              <button
+                type="button"
+                role="radio"
+                aria-checked={slideFx === 'pita'}
+                className={'seg-btn' + (slideFx === 'pita' ? ' seg-active' : '')}
+                onClick={() => setSlideFx('pita')}
+              >
+                {t('debug.slidePita')}
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={slideFx === 'asap'}
+                className={'seg-btn' + (slideFx === 'asap' ? ' seg-active' : '')}
+                onClick={() => setSlideFx('asap')}
+              >
+                {t('debug.slideAsap')}
+              </button>
+            </div>
+          </div>
+        )}
         <UnlockSheet open={unlockOpen} onClose={() => setUnlockOpen(false)} />
         <InfoSheet
           open={infoId !== null}
