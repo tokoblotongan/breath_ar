@@ -25,12 +25,13 @@ import {
   type Technique,
 } from './techniques';
 import UnlockSheet from './UnlockSheet';
-import { useFaceTracking, type VisualStyle } from './useFaceTracking';
+import { useFaceTracking, type VisualStyle, type SmokeFx } from './useFaceTracking';
 import { useTechniqueTimer, type BreathPhase } from './useTechniqueTimer';
 import WeekRow from './WeekRow';
 
 const MIN_DURATION_SEC = 20;
 const PRO_STORAGE_LAST = 'napas_last_technique';
+const SMOKE_FX_KEY = 'nj.smokeFx';
 
 type Screen = 'beranda' | 'sesi';
 type SessionStage =
@@ -62,6 +63,24 @@ function loadLastTechniqueId(): string {
 function saveLastTechniqueId(id: string): void {
   try {
     localStorage.setItem(PRO_STORAGE_LAST, id);
+  } catch {
+    // abaikan
+  }
+}
+
+function loadSmokeFx(): SmokeFx {
+  try {
+    const raw = localStorage.getItem(SMOKE_FX_KEY);
+    if (raw === 'halus' || raw === 'standar') return raw;
+  } catch {
+    // abaikan
+  }
+  return 'standar';
+}
+
+function saveSmokeFx(fx: SmokeFx): void {
+  try {
+    localStorage.setItem(SMOKE_FX_KEY, fx);
   } catch {
     // abaikan
   }
@@ -181,6 +200,7 @@ export default function App() {
   const [style, setStyle] = useState<VisualStyle>('asap');
   const [theme, setTheme] = useState<SmokeTheme>(SMOKE_THEMES[0]);
   const [mood, setMood] = useState<Mood>('cerah');
+  const [smokeFx, setSmokeFx] = useState<SmokeFx>(() => loadSmokeFx());
 
   const [showPoints, setShowPoints] = useState(false);
   const [chimeOn, setChimeOn] = useState(() => chimeRef.current!.isEnabled());
@@ -288,6 +308,7 @@ export default function App() {
     style,
     theme.colors,
     mood,
+    smokeFx,
     stopBreathTimer
   );
 
@@ -301,7 +322,6 @@ export default function App() {
     }
   }, [breath.running, breath.round]);
 
-  // Latar halaman mengikuti teknik aktif baik di beranda maupun sesi
   useEffect(() => {
     document.body.style.backgroundColor = selectedTech.bg;
     return () => {
@@ -347,14 +367,12 @@ export default function App() {
     }, 1000);
   }, [clearCountdown, startBreathTimer]);
 
-  // Mulai hitungan mundur saat wajah terdeteksi di tahap waitingFace
   useEffect(() => {
     if (stage === 'waitingFace' && debug.found) {
       beginCountdown();
     }
   }, [stage, debug.found, beginCountdown]);
 
-  // Pemantau 8 detik saat menunggu wajah
   useEffect(() => {
     if (stage !== 'waitingFace') return;
     faceWaitStartRef.current = performance.now();
@@ -379,7 +397,6 @@ export default function App() {
     setSelectedId(id);
   }, []);
 
-  // Bersihkan interval countdown saat unmount
   useEffect(() => {
     return () => {
       clearCountdown();
@@ -430,7 +447,6 @@ export default function App() {
     [handleStartSession]
   );
 
-  // Info TERBUKA untuk semua teknik, tidak memeriksa canUse()
   const handleOpenInfo = useCallback((techniqueId: string) => {
     setInfoId(techniqueId);
   }, []);
@@ -495,6 +511,11 @@ export default function App() {
     });
   }, []);
 
+  const handleSmokeFxChange = useCallback((fx: SmokeFx) => {
+    setSmokeFx(fx);
+    saveSmokeFx(fx);
+  }, []);
+
   const handleToggleProgress = useCallback(() => {
     setProgressOpen((open) => {
       const next = !open;
@@ -523,7 +544,6 @@ export default function App() {
     loadStats();
   }, [loadStats]);
 
-  // ====== BERANDA (carousel) ======
   if (screen === 'beranda') {
     return (
       <div className="app app-carousel">
@@ -545,7 +565,6 @@ export default function App() {
     );
   }
 
-  // ====== LAYAR SESI (tema mengikuti teknik) ======
   const themeVars = {
     '--bg': selectedTech.bg,
     '--accent': selectedTech.accent,
@@ -597,7 +616,6 @@ export default function App() {
         <span className="session-tech-name">{selectedTech.name}</span>
       </div>
 
-      {/* STAGE: kamera + HUD di atasnya */}
       <div className="stage">
         <div className="mirror">
           <video ref={videoRef} autoPlay playsInline muted className="video" />
@@ -659,7 +677,6 @@ export default function App() {
         </div>
       </div>
 
-      {/* Aksi di bawah stage untuk kondisi non-berjalan */}
       {stage === 'preparing' && cameraError && (
         <div className="session-card">
           <div className="error-box">{debug.error || cameraError}</div>
@@ -724,7 +741,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Panel Gaya & Warna — 2 baris */}
       <StyleColorPanel
         smokeStyle={style}
         onSmokeStyleChange={setStyle}
@@ -735,9 +751,10 @@ export default function App() {
         }}
         mood={mood}
         onMoodChange={setMood}
+        smokeFx={smokeFx}
+        onSmokeFxChange={handleSmokeFxChange}
       />
 
-      {/* Checkbox titik hanya saat debug */}
       {debugModeRef.current && (
         <div className="session-card">
           <label className="toggle-line">

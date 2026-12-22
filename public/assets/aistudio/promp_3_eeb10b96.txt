@@ -1,0 +1,1854 @@
+
+
+### `src/locales/id.json` (diubah — tambah kunci tekstur)
+
+```json
+{
+  "style": {
+    "label": "Gaya",
+    "smoke": "Asap",
+    "cloud": "Awan",
+    "color": "Warna",
+    "white": "Putih",
+    "blue": "Biru",
+    "gold": "Emas",
+    "aurora": "Aurora",
+    "texture": "Tekstur",
+    "textureStd": "Standar",
+    "textureSoft": "Halus",
+    "mood": {
+      "cerah": "Cerah",
+      "ungu": "Ungu",
+      "biru": "Biru"
+    }
+  },
+  "pro": {
+    "unlockButton": "Buka Semua Teknik",
+    "title": "Buka semua teknik",
+    "priceNote": "Sekali bayar, tanpa langganan bulanan.",
+    "buy": "Buka Sekarang",
+    "later": "Nanti saja",
+    "notAvailable": "Pembayaran segera hadir.",
+    "items": [
+      "4 teknik tambahan: Kotak, 4-7-8, Bibir Mengerucut, Seimbang",
+      "Semua teknik baru yang ditambahkan nanti"
+    ]
+  },
+  "chime": {
+    "on": "Matikan suara isyarat",
+    "off": "Nyalakan suara isyarat"
+  },
+  "aria": {
+    "info": "Info teknik napas"
+  },
+  "info": {
+    "button": "Info",
+    "title": "Info",
+    "how": "Cara Melakukannya",
+    "benefits": "Manfaat Utama",
+    "safety": "Catatan Keamanan",
+    "features": "Fitur teknik ini",
+    "close": "Mengerti",
+    "featureList": [
+      "Ilustrasi napas dan isyarat suara (opsional)",
+      "Efek asap/awan di kamera",
+      "Progres dan riwayat sesi tersimpan di perangkat"
+    ],
+    "safetyCommon": [
+      "Ini alat bantu relaksasi singkat, bukan pengganti penanganan medis.",
+      "Hentikan latihan jika muncul pusing, melayang, mual, kesemutan, atau sesak yang tidak nyaman.",
+      "Jangan berlatih saat menyetir atau mengoperasikan mesin.",
+      "Konsultasikan ke dokter terlebih dahulu jika sedang hamil atau punya riwayat gangguan jantung, paru atau asma, tekanan darah tinggi yang tidak terkontrol, nyeri dada, atau kecemasan berat yang sering muncul."
+    ]
+  },
+  "technique": {
+    "santai": {
+      "info": {
+        "intro": "Pola napas berirama: tarik 4 detik, tahan 2 detik, lalu hembuskan perlahan 6 detik. Hembusan yang lebih panjang dari tarikan membantu Anda merasa lebih tenang.",
+        "steps": [
+          "Duduk tegak santai atau berbaring, lalu kendurkan bahu dan rahang.",
+          "Tarik napas (4 detik): hirup pelan lewat hidung hingga perut ikut mengembang, bukan hanya dada.",
+          "Tahan (2 detik): jeda sebentar tanpa mengunci tenggorokan.",
+          "Hembuskan (6 detik): perlahan lewat mulut, atau lewat hidung jika di tempat umum, hingga perut mengempis.",
+          "Ulangi 5–8 putaran, atau beberapa menit, sampai terasa lebih rileks."
+        ],
+        "benefits": [
+          {
+            "title": "Membantu rileks",
+            "text": "Hembusan yang lebih panjang dari tarikan membantu tubuh terasa lebih tenang dan mengurangi rasa tegang."
+          },
+          {
+            "title": "Ramah pemula",
+            "text": "Jeda tahan hanya 2 detik sehingga terasa lebih ringan dibanding teknik 4-7-8."
+          }
+        ],
+        "safety": []
+      }
+    },
+    "kotak": {
+      "info": {
+        "intro": "Pola napas dengan durasi sama di setiap fase (4-4-4-4), sering disebut Box Breathing. Cocok untuk mengembalikan fokus saat pikiran terasa penuh.",
+        "steps": [
+          "Duduk tegak dengan kaki menapak lantai atau berbaring santai, lalu kendurkan bahu.",
+          "Tarik napas (4 detik): hirup perlahan lewat hidung hingga perut mengembang.",
+          "Tahan (4 detik): tahan dengan tenang tanpa mengunci tenggorokan.",
+          "Hembuskan (4 detik): keluarkan perlahan dan stabil lewat hidung atau mulut hingga udara habis.",
+          "Tahan (4 detik): jeda dengan paru-paru kosong sebelum tarikan berikutnya.",
+          "Ulangi 4–6 putaran, atau beberapa menit, sampai napas terasa lebih teratur."
+        ],
+        "benefits": [
+          {
+            "title": "Membantu menjaga fokus",
+            "text": "Hitungan yang simetris membantu mengalihkan perhatian dari pikiran yang bercabang. Cocok sebelum presentasi, ujian, atau saat menghadapi tekanan."
+          },
+          {
+            "title": "Ritme teratur",
+            "text": "Napas yang lambat dan terkendali membantu Anda merasa lebih stabil dan tenang."
+          }
+        ],
+        "safety": [
+          "Jika 4 detik terasa berat di awal, berhenti dan coba teknik Santai dulu.",
+          "Jangan berlatih di dalam air."
+        ]
+      }
+    },
+    "4-7-8": {
+      "info": {
+        "intro": "Pola napas: tarik 4 detik, tahan 7 detik, hembuskan perlahan 8 detik. Hembusan yang dua kali lebih panjang dari tarikan membantu Anda bersiap rileks sebelum tidur.",
+        "steps": [
+          "Duduk tegak atau berbaring santai, lalu pejamkan mata.",
+          "Hembuskan napas perlahan lewat mulut sampai terasa kosong.",
+          "Tarik napas (4 detik): tutup mulut dan hirup pelan lewat hidung sampai perut mengembang.",
+          "Tahan (7 detik): tenang, tanpa mengunci tenggorokan.",
+          "Hembuskan (8 detik): perlahan dan menyeluruh lewat mulut hingga perut mengempis.",
+          "Ulangi. Pemula cukup 2–4 putaran per sesi."
+        ],
+        "benefits": [
+          {
+            "title": "Membantu bersiap tidur",
+            "text": "Hembusan panjang membantu tubuh terasa lebih rileks dan pikiran lebih mudah tenang menjelang tidur."
+          },
+          {
+            "title": "Mengalihkan pikiran gelisah",
+            "text": "Memusatkan perhatian pada hitungan membantu pikiran yang gelisah dan ketegangan otot terasa mereda."
+          }
+        ],
+        "safety": [
+          "Tahan napas 7 detik cukup panjang. Pemula mulai dengan 2–3 putaran dan maksimal 4 putaran per sesi.",
+          "Hentikan segera jika terasa melayang atau pusing.",
+          "Jangan berlatih di dalam air."
+        ]
+      }
+    },
+    "bibir-mengerucut": {
+      "info": {
+        "intro": "Pola ringan tanpa fase menahan napas: tarik 2 detik, hembuskan perlahan 4 detik. Hembuskan dengan bibir sedikit mengerucut, seperti meniup lilin pelan.",
+        "steps": [
+          "Duduk santai dengan bahu rileks, atau berbaring dengan nyaman.",
+          "Tarik napas (2 detik): hirup lembut lewat hidung, tidak berlebihan, hingga perut mengembang ringan.",
+          "Tanpa menahan: langsung lanjut ke hembusan.",
+          "Hembuskan (4 detik): perlahan dan teratur lewat bibir yang sedikit mengerucut hingga perut mengempis.",
+          "Ulangi 6–10 putaran, sekitar 1–2 menit, sampai napas terasa lebih stabil."
+        ],
+        "benefits": [
+          {
+            "title": "Ringan untuk pemula",
+            "text": "Tanpa fase menahan napas, pola ini biasanya terasa lebih nyaman bagi yang sedang grogi atau napasnya terasa pendek."
+          },
+          {
+            "title": "Hembusan panjang",
+            "text": "Hembusan dua kali lebih panjang dari tarikan membantu napas terasa lebih teratur dan ketegangan mereda."
+          }
+        ],
+        "safety": [
+          "Jaga tarikan tetap lembut dan tidak dipaksakan penuh agar napas tidak terlalu cepat.",
+          "Hentikan jika terasa kesemutan.",
+          "Jika sering sesak atau punya asma, konsultasikan ke dokter lebih dulu."
+        ]
+      }
+    },
+    "seimbang": {
+      "info": {
+        "intro": "Pola seimbang tanpa fase menahan napas: tarik 5 detik, hembuskan 5 detik. Ini sekitar 6 napas per menit, ritme yang banyak dipelajari untuk relaksasi.",
+        "steps": [
+          "Duduk tegak dengan bahu rileks atau berbaring santai. Letakkan satu tangan di perut untuk merasakan gerakan napas.",
+          "Tarik napas (5 detik): hirup halus dan dalam lewat hidung hingga perut mengembang lembut.",
+          "Tanpa menahan: biarkan napas berbalik mulus menuju hembusan.",
+          "Hembuskan (5 detik): perlahan dan merata lewat hidung (atau mulut) hingga perut mengempis.",
+          "Ulangi sekitar 3–5 menit, atau sampai terasa tenang dan fokus."
+        ],
+        "benefits": [
+          {
+            "title": "Ritme teratur",
+            "text": "Sekitar 6 napas per menit membantu Anda bernapas lebih teratur, merasa tenang, dan lebih stabil."
+          },
+          {
+            "title": "Nyaman untuk waktu lama",
+            "text": "Tanpa jeda menahan napas dan durasi masuk-keluar sama, teknik ini tidak melelahkan. Cocok untuk meditasi, bekerja, atau menenangkan pikiran sehari-hari."
+          }
+        ],
+        "safety": [
+          "Jika 5 detik terasa terlalu panjang atau napas jadi terengah, berhenti dan coba Santai atau Bibir Mengerucut dulu."
+        ]
+      }
+    }
+  }
+}
+```
+
+---
+
+### `src/useFaceTracking.ts` (diubah minimal)
+
+```ts
+import { useEffect, useRef, useState, useCallback, type RefObject } from 'react';
+import { BreathSmoke, type BreathInput } from './breathSmoke';
+import { BreathSmokeSoft } from './breathSmokeSoft';
+import { CloudCrown, MOODS, type Mood } from './cloudCrown';
+import { StarBurst } from './stars';
+import type { BreathTimerRefData } from './useBreathTimer';
+import type { WorkerRequest, WorkerResponse } from './vision.worker';
+
+export type VisualStyle = 'asap' | 'awan';
+export type SmokeFx = 'standar' | 'halus';
+export type FaceData = NonNullable<BreathInput['face']>;
+
+export interface LandmarkPoint {
+  x: number;
+  y: number;
+}
+export type LandmarkMap = Record<number, LandmarkPoint>;
+
+export interface TrackingDebug {
+  fps: number;
+  detectionsPerSec: number;
+  detectMs: number;
+  buka: number | null;
+  mouth: 'TERBUKA' | 'TERTUTUP' | 'NETRAL' | '-';
+  found: boolean;
+  error: string | null;
+}
+
+const SMOOTH = 0.5;
+
+export function useFaceTracking(
+  videoRef: RefObject<HTMLVideoElement | null>,
+  canvasRef: RefObject<HTMLCanvasElement | null>,
+  breathRef: RefObject<BreathTimerRefData>,
+  showPoints: boolean,
+  style: VisualStyle,
+  themeColors: string[],
+  mood: Mood,
+  smokeFx: SmokeFx,
+  onStopTimer?: () => void
+) {
+  const [debug, setDebug] = useState<TrackingDebug>({
+    fps: 0,
+    detectionsPerSec: 0,
+    detectMs: 0,
+    buka: null,
+    mouth: '-',
+    found: false,
+    error: null,
+  });
+
+  const smokeRef = useRef<BreathSmoke | null>(null);
+  const cloudRef = useRef<CloudCrown | null>(null);
+  const starsRef = useRef<StarBurst | null>(null);
+  const lastFaceRef = useRef<FaceData | null>(null);
+
+  const styleRef = useRef<VisualStyle>(style);
+  styleRef.current = style;
+
+  const themeColorsRef = useRef<string[]>(themeColors);
+  themeColorsRef.current = themeColors;
+
+  const moodRef = useRef<Mood>(mood);
+  moodRef.current = mood;
+
+  const smokeFxRef = useRef<SmokeFx>(smokeFx);
+  smokeFxRef.current = smokeFx;
+
+  const mouthOpenRef = useRef(false);
+  const showPointsRef = useRef(showPoints);
+  showPointsRef.current = showPoints;
+
+  const onStopTimerRef = useRef(onStopTimer);
+  onStopTimerRef.current = onStopTimer;
+
+  const workerRef = useRef<Worker | null>(null);
+  const runningRef = useRef(false);
+  const rafRef = useRef<number | null>(null);
+  const busyRef = useRef(false);
+  const workerErrorRef = useRef<string | null>(null);
+  const lastRafTsRef = useRef<number | null>(null);
+  const latestRef = useRef<{
+    found: boolean;
+    points: LandmarkMap | null;
+    ts: number;
+    ms: number;
+  }>({ found: false, points: null, ts: 0, ms: 0 });
+
+  const smoothedRef = useRef<LandmarkMap | null>(null);
+  const fpsRef = useRef({ frames: 0, last: performance.now() });
+  const detRef = useRef({ count: 0, last: performance.now() });
+  const debugTimerRef = useRef(0);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const getSmoke = useCallback(() => {
+    if (!smokeRef.current) {
+      const isAwan = styleRef.current === 'awan';
+      const colors = isAwan ? MOODS[moodRef.current].stream : themeColorsRef.current;
+      const smoke =
+        smokeFxRef.current === 'halus'
+          ? new BreathSmokeSoft(colors)
+          : new BreathSmoke(colors);
+      smoke.hidePool = isAwan;
+      smokeRef.current = smoke;
+    }
+    return smokeRef.current;
+  }, []);
+
+  const getCloud = useCallback(() => {
+    if (!cloudRef.current) {
+      cloudRef.current = new CloudCrown(moodRef.current);
+    }
+    return cloudRef.current;
+  }, []);
+
+  useEffect(() => {
+    const smoke = smokeRef.current;
+    const cloud = cloudRef.current;
+    if (style === 'awan') {
+      if (smoke) {
+        smoke.hidePool = true;
+        smoke.setTheme(MOODS[mood].stream);
+      }
+      cloud?.setMood(mood);
+    } else {
+      if (smoke) {
+        smoke.hidePool = false;
+        smoke.setTheme(themeColors);
+      }
+    }
+  }, [style, themeColors, mood]);
+
+  // Saat smokeFx berubah: clear instance lama, lalu buat baru dengan tema & hidePool aktif
+  useEffect(() => {
+    if (smokeRef.current) {
+      smokeRef.current.clear();
+      smokeRef.current = null;
+    }
+    // dibuat ulang lazily oleh getSmoke() pada frame berikutnya
+  }, [smokeFx]);
+
+  const getStars = useCallback(() => {
+    if (!starsRef.current) {
+      starsRef.current = new StarBurst();
+    }
+    return starsRef.current;
+  }, []);
+
+  const clearSmoke = useCallback(() => {
+    smokeRef.current?.clear();
+  }, []);
+
+  const triggerStars = useCallback(() => {
+    const face = lastFaceRef.current;
+    if (!face) return;
+    getStars().start(face);
+  }, [getStars]);
+
+  const clearStars = useCallback(() => {
+    starsRef.current?.clear();
+  }, []);
+
+  const stopCamera = useCallback(() => {
+    runningRef.current = false;
+    busyRef.current = false;
+    lastRafTsRef.current = null;
+    mouthOpenRef.current = false;
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    const v = videoRef.current;
+    if (v) v.srcObject = null;
+
+    smoothedRef.current = null;
+    latestRef.current = { found: false, points: null, ts: 0, ms: 0 };
+    setDebug((d) =>
+      d.found || d.buka !== null || d.mouth !== '-'
+        ? { ...d, found: false, buka: null, mouth: '-' }
+        : d
+    );
+
+    onStopTimerRef.current?.();
+    smokeRef.current?.clear();
+    starsRef.current?.clear();
+    lastFaceRef.current = null;
+    cloudRef.current?.update(0, {
+      phase: 'IDLE',
+      phaseSec: 0,
+      face: null,
+      mouthOpen: false,
+      exit: 'any',
+    });
+
+    const canvas = canvasRef.current;
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      ctx?.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }, [videoRef, canvasRef]);
+
+  const draw = useCallback(
+    (dtDetik: number) => {
+      const canvas = canvasRef.current;
+      const video = videoRef.current;
+      if (!canvas || !video) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      if (
+        canvas.width !== video.videoWidth ||
+        canvas.height !== video.videoHeight
+      ) {
+        canvas.width = video.videoWidth || 1;
+        canvas.height = video.videoHeight || 1;
+      }
+      const W = canvas.width;
+      const H = canvas.height;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const latest = latestRef.current;
+      if (!latest.points || !latest.found) {
+        smoothedRef.current = null;
+      } else {
+        if (!smoothedRef.current) {
+          const init: LandmarkMap = {};
+          for (const id of Object.keys(latest.points)) {
+            const p = latest.points[Number(id)];
+            init[Number(id)] = { x: p.x * W, y: p.y * H };
+          }
+          smoothedRef.current = init;
+        } else {
+          for (const id of Object.keys(latest.points)) {
+            const p = latest.points[Number(id)];
+            const px = p.x * W;
+            const py = p.y * H;
+            const prev = smoothedRef.current[Number(id)];
+            if (prev) {
+              prev.x += (px - prev.x) * SMOOTH;
+              prev.y += (py - prev.y) * SMOOTH;
+            } else {
+              smoothedRef.current[Number(id)] = { x: px, y: py };
+            }
+          }
+        }
+      }
+
+      const s = smoothedRef.current;
+      let face: BreathInput['face'] = null;
+
+      if (s) {
+        const p10 = s[10];
+        const p152 = s[152];
+        const p234 = s[234];
+        const p454 = s[454];
+        const p98 = s[98];
+        const p327 = s[327];
+        const p13 = s[13];
+        const p14 = s[14];
+        const p61 = s[61];
+        const p291 = s[291];
+
+        if (p13 && p14 && p61 && p291) {
+          const lipGap = Math.hypot(p13.x - p14.x, p13.y - p14.y);
+          const mouthW = Math.hypot(p61.x - p291.x, p61.y - p291.y);
+          if (mouthW > 0) {
+            const buka = lipGap / mouthW;
+            if (buka > 0.12) mouthOpenRef.current = true;
+            else if (buka < 0.08) mouthOpenRef.current = false;
+          }
+        }
+
+        if (p10 && p152 && p234 && p454 && p98 && p327 && p13 && p14) {
+          const dist10_152 = Math.hypot(p152.x - p10.x, p152.y - p10.y);
+          face = {
+            crown: {
+              x: p10.x,
+              y: Math.max(14, p10.y - 0.25 * dist10_152),
+            },
+            noseL: { x: p98.x, y: p98.y },
+            noseR: { x: p327.x, y: p327.y },
+            mouth: {
+              x: (p13.x + p14.x) / 2,
+              y: (p13.y + p14.y) / 2,
+            },
+            chin: { x: p152.x, y: p152.y },
+            width: Math.hypot(p454.x - p234.x, p454.y - p234.y),
+          };
+        }
+      }
+
+      lastFaceRef.current = face;
+
+      const { phase, phaseSec, exit } = breathRef.current;
+      const input: BreathInput = {
+        phase,
+        phaseSec,
+        face,
+        mouthOpen: mouthOpenRef.current,
+        exit,
+      };
+
+      const smoke = getSmoke();
+      if (styleRef.current === 'awan') {
+        const cloud = getCloud();
+        smoke.hidePool = true;
+        cloud.update(dtDetik, input);
+        smoke.update(dtDetik, input);
+        cloud.draw(ctx);
+        smoke.draw(ctx);
+      } else {
+        smoke.hidePool = false;
+        smoke.update(dtDetik, input);
+        smoke.draw(ctx);
+      }
+
+      if (starsRef.current) {
+        starsRef.current.update(dtDetik);
+        starsRef.current.draw(ctx);
+      }
+
+      if (showPointsRef.current && s) {
+        const p98 = s[98];
+        const p327 = s[327];
+        const p13 = s[13];
+        const p14 = s[14];
+
+        if (p98 && p327) {
+          ctx.fillStyle = '#00e5ff';
+          for (const p of [p98, p327]) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        if (p13 && p14) {
+          const mx = (p13.x + p14.x) / 2;
+          const my = (p13.y + p14.y) / 2;
+          ctx.fillStyle = '#ff4dd2';
+          ctx.beginPath();
+          ctx.arc(mx, my, 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    },
+    [canvasRef, videoRef, breathRef, getSmoke, getCloud]
+  );
+
+  const updateDebug = useCallback((now: number) => {
+    if (now - debugTimerRef.current < 200) return;
+    debugTimerRef.current = now;
+
+    const fpsElapsed = now - fpsRef.current.last;
+    let fps = 0;
+    if (fpsElapsed > 0) {
+      fps = (fpsRef.current.frames * 1000) / fpsElapsed;
+    }
+    fpsRef.current.frames = 0;
+    fpsRef.current.last = now;
+
+    const detElapsed = now - detRef.current.last;
+    let detPerSec = 0;
+    if (detElapsed >= 1000) {
+      detPerSec = (detRef.current.count * 1000) / detElapsed;
+      detRef.current.count = 0;
+      detRef.current.last = now;
+    } else if (detElapsed > 0) {
+      detPerSec = (detRef.current.count * 1000) / detElapsed;
+    }
+
+    const s = smoothedRef.current;
+    let buka: number | null = null;
+    let mouth: TrackingDebug['mouth'] = '-';
+    if (s && s[13] && s[14] && s[61] && s[291]) {
+      const lipGap = Math.hypot(s[13].x - s[14].x, s[13].y - s[14].y);
+      const mouthW = Math.hypot(s[61].x - s[291].x, s[61].y - s[291].y);
+      if (mouthW > 0) {
+        buka = lipGap / mouthW;
+        if (buka > 0.12) mouth = 'TERBUKA';
+        else if (buka < 0.08) mouth = 'TERTUTUP';
+        else mouth = 'NETRAL';
+      }
+    }
+
+    setDebug({
+      fps: Math.round(fps),
+      detectionsPerSec: Math.round(detPerSec),
+      detectMs: Math.round(latestRef.current.ms),
+      buka,
+      mouth,
+      found: latestRef.current.found,
+      error: workerErrorRef.current,
+    });
+  }, []);
+
+  const loop = useCallback(
+    (now: number) => {
+      if (!runningRef.current) return;
+      const video = videoRef.current;
+      if (!video || video.readyState < 2) {
+        lastRafTsRef.current = now;
+        rafRef.current = requestAnimationFrame(loop);
+        return;
+      }
+
+      const prev = lastRafTsRef.current;
+      const dtDetik = prev !== null ? Math.max(0, (now - prev) / 1000) : 0;
+      lastRafTsRef.current = now;
+
+      fpsRef.current.frames++;
+
+      if (!busyRef.current && workerRef.current) {
+        busyRef.current = true;
+        createImageBitmap(video)
+          .then((bitmap) => {
+            if (!runningRef.current || !workerRef.current) {
+              bitmap.close();
+              busyRef.current = false;
+              return;
+            }
+            const req: WorkerRequest = {
+              type: 'frame',
+              bitmap,
+              ts: performance.now(),
+            };
+            workerRef.current.postMessage(req, [bitmap]);
+          })
+          .catch(() => {
+            busyRef.current = false;
+          });
+      }
+
+      draw(dtDetik);
+      updateDebug(performance.now());
+      rafRef.current = requestAnimationFrame(loop);
+    },
+    [videoRef, draw, updateDebug]
+  );
+
+  const startCamera = useCallback(async (): Promise<boolean> => {
+    workerErrorRef.current = null;
+    setDebug((d) => ({ ...d, error: null }));
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: 'user',
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+        },
+        audio: false,
+      });
+      streamRef.current = stream;
+      const video = videoRef.current;
+      if (!video) throw new Error('Elemen video tidak ditemukan');
+      video.srcObject = stream;
+      await video.play();
+
+      getSmoke();
+      getCloud();
+
+      if (!workerRef.current) {
+        const worker = new Worker(new URL('./vision.worker.ts', import.meta.url), {
+          type: 'module',
+        });
+        workerRef.current = worker;
+        worker.onerror = (err) => {
+          const msg = err.message || 'Error pada Web Worker pelacakan wajah.';
+          workerErrorRef.current = msg;
+          busyRef.current = false;
+          setDebug((d) => ({ ...d, error: msg }));
+        };
+        worker.onmessage = (ev: MessageEvent<WorkerResponse>) => {
+          const msg = ev.data;
+          if (msg.type === 'ready') {
+            workerErrorRef.current = null;
+            return;
+          }
+          if (msg.type === 'error') {
+            workerErrorRef.current = msg.message;
+            busyRef.current = false;
+            setDebug((d) => ({ ...d, error: msg.message }));
+            return;
+          }
+          if (msg.type === 'result') {
+            latestRef.current = {
+              found: msg.found,
+              points: msg.points
+                ? Object.fromEntries(msg.points.map((p) => [p.id, { x: p.x, y: p.y }]))
+                : null,
+              ts: msg.ts,
+              ms: msg.ms,
+            };
+            if (msg.found) detRef.current.count++;
+            busyRef.current = false;
+          }
+        };
+      }
+
+      runningRef.current = true;
+      busyRef.current = false;
+      lastRafTsRef.current = null;
+      fpsRef.current = { frames: 0, last: performance.now() };
+      detRef.current = { count: 0, last: performance.now() };
+      debugTimerRef.current = 0;
+      rafRef.current = requestAnimationFrame(loop);
+      return true;
+    } catch (err) {
+      const e = err as Error;
+      let msg = 'Gagal memulai kamera.';
+      if (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError') {
+        msg = 'Izin kamera ditolak. Mohon izinkan akses kamera.';
+      } else if (e.name === 'NotFoundError') {
+        msg = 'Kamera tidak ditemukan.';
+      } else if (e.message) {
+        msg = `Error: ${e.message}`;
+      }
+      workerErrorRef.current = msg;
+      setDebug((d) => ({ ...d, error: msg }));
+      stopCamera();
+      return false;
+    }
+  }, [videoRef, getSmoke, getCloud, loop, stopCamera]);
+
+  useEffect(() => {
+    return () => {
+      stopCamera();
+      workerRef.current?.terminate();
+      workerRef.current = null;
+    };
+  }, [stopCamera]);
+
+  return {
+    debug,
+    startCamera,
+    stopCamera,
+    clearSmoke,
+    triggerStars,
+    clearStars,
+  };
+}
+```
+
+---
+
+### `src/StyleColorPanel.tsx` (diubah — tambah baris Tekstur saat gaya Asap)
+
+```tsx
+import { SMOKE_THEMES, MOODS } from './cloudCrown';
+import { t } from './locales';
+
+export type SmokeStyle = 'smoke' | 'cloud';
+export type SmokeFx = 'standar' | 'halus';
+
+interface Props {
+  smokeStyle: SmokeStyle;
+  onSmokeStyleChange: (s: SmokeStyle) => void;
+  smokeTheme: string;
+  onSmokeThemeChange: (id: string) => void;
+  mood: string;
+  onMoodChange: (id: string) => void;
+  smokeFx: SmokeFx;
+  onSmokeFxChange: (fx: SmokeFx) => void;
+}
+
+const s = t('style');
+
+interface ThemeOption {
+  id: string;
+  label: string;
+  colors: string[];
+  isWhite?: boolean;
+}
+
+function smokeOptions(): ThemeOption[] {
+  return (SMOKE_THEMES as Array<Record<string, unknown>>).map((tm) => {
+    const idKey = String(tm.id ?? tm.key ?? '');
+    const colors = Array.isArray(tm.colors)
+      ? (tm.colors as string[])
+      : tm.color
+      ? [String(tm.color)]
+      : ['#FFFFFF'];
+    const labelKey = idKey.toLowerCase();
+    const labelMap: Record<string, string> = {
+      white: t('style.white'),
+      putih: t('style.white'),
+      blue: t('style.blue'),
+      biru: t('style.blue'),
+      gold: t('style.gold'),
+      emas: t('style.gold'),
+      aurora: t('style.aurora'),
+    };
+    return {
+      id: idKey,
+      label: labelMap[labelKey] ?? idKey,
+      colors,
+      isWhite: labelKey === 'white' || labelKey === 'putih',
+    };
+  });
+}
+
+function moodOptions(): ThemeOption[] {
+  const labelMap: Record<string, string> = {
+    cerah: t('style.mood.cerah'),
+    ungu: t('style.mood.ungu'),
+    purple: t('style.mood.ungu'),
+    biru: t('style.mood.biru'),
+    blue: t('style.mood.biru'),
+  };
+  return (MOODS as Array<Record<string, unknown>>).map((m) => {
+    const idKey = String(m.id ?? m.key ?? '');
+    const aura = m.aura ? String(m.aura) : '#FFFFFF';
+    const stream = m.stream ? String(m.stream) : aura;
+    return {
+      id: idKey,
+      label: labelMap[idKey.toLowerCase()] ?? idKey,
+      colors: stream && stream !== aura ? [aura, stream] : [aura],
+    };
+  });
+}
+
+function gradientFor(colors: string[]): string {
+  if (colors.length === 1) return colors[0];
+  if (colors.length === 2) return `linear-gradient(135deg, ${colors[0]}, ${colors[1]})`;
+  return `linear-gradient(135deg, ${colors[0]}, ${colors[1]}, ${colors[2]})`;
+}
+
+export default function StyleColorPanel({
+  smokeStyle,
+  onSmokeStyleChange,
+  smokeTheme,
+  onSmokeThemeChange,
+  mood,
+  onMoodChange,
+  smokeFx,
+  onSmokeFxChange,
+}: Props) {
+  const isSmoke = smokeStyle === 'smoke';
+  const options = isSmoke ? smokeOptions() : moodOptions();
+  const activeId = isSmoke ? smokeTheme : mood;
+  const active = options.find((o) => o.id === activeId) ?? options[0];
+  const activeName = active?.label ?? '';
+
+  return (
+    <section className="stylePanel">
+      {/* Baris 1: Gaya */}
+      <div className="styleRow">
+        <span className="styleLabel">{t('style.label')}</span>
+        <div className="segmented" role="radiogroup" aria-label={t('style.label')}>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={smokeStyle === 'smoke'}
+            className={'seg-btn' + (smokeStyle === 'smoke' ? ' seg-active' : '')}
+            onClick={() => onSmokeStyleChange('smoke')}
+          >
+            {t('style.smoke')}
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={smokeStyle === 'cloud'}
+            className={'seg-btn' + (smokeStyle === 'cloud' ? ' seg-active' : '')}
+            onClick={() => onSmokeStyleChange('cloud')}
+          >
+            {t('style.cloud')}
+          </button>
+        </div>
+      </div>
+
+      {/* Baris Tekstur: hanya saat gaya Asap */}
+      {isSmoke && (
+        <div className="styleRow">
+          <span className="styleLabel">{t('style.texture')}</span>
+          <div className="segmented" role="radiogroup" aria-label={t('style.texture')}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={smokeFx === 'standar'}
+              className={'seg-btn' + (smokeFx === 'standar' ? ' seg-active' : '')}
+              onClick={() => onSmokeFxChange('standar')}
+            >
+              {t('style.textureStd')}
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={smokeFx === 'halus'}
+              className={'seg-btn' + (smokeFx === 'halus' ? ' seg-active' : '')}
+              onClick={() => onSmokeFxChange('halus')}
+            >
+              {t('style.textureSoft')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Baris 2: Warna */}
+      <div className="styleRow">
+        <span className="styleLabel">
+          {t('style.color')}: {activeName}
+        </span>
+        <div className="swatches" role="radiogroup" aria-label={t('style.color')}>
+          {options.map((o) => {
+            const isActive = o.id === activeId;
+            return (
+              <button
+                key={o.id}
+                type="button"
+                role="radio"
+                aria-checked={isActive}
+                aria-label={o.label}
+                className={'swatch-btn' + (isActive ? ' swatch-active' : '')}
+                onClick={() => {
+                  if (isSmoke) onSmokeThemeChange(o.id);
+                  else onMoodChange(o.id);
+                }}
+              >
+                <span
+                  className={'swatch-dot' + (o.isWhite ? ' swatch-white' : '')}
+                  style={{ background: gradientFor(o.colors) }}
+                />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+### `src/App.tsx` (diubah — state `smokeFx`, persistensi `nj.smokeFx`, teruskan ke panel & hook)
+
+```tsx
+import { useRef, useState, useCallback, useEffect } from 'react';
+import type { CSSProperties } from 'react';
+import { Chime } from './chime';
+import { type Mood } from './cloudCrown';
+import InfoSheet from './InfoSheet';
+import { t } from './locales';
+import { canUse, setPro, usePro } from './pro';
+import {
+  clearSessions,
+  dayOf,
+  exportJSON,
+  getStats,
+  saveSession,
+  type ProgressStats,
+  type SessionRecord,
+} from './progress';
+import StyleColorPanel from './StyleColorPanel';
+import TechniqueCarousel from './TechniqueCarousel';
+import {
+  exitLabel,
+  SMOKE_THEMES,
+  TECHNIQUES,
+  techniqueById,
+  type SmokeTheme,
+  type Technique,
+} from './techniques';
+import UnlockSheet from './UnlockSheet';
+import { useFaceTracking, type VisualStyle, type SmokeFx } from './useFaceTracking';
+import { useTechniqueTimer, type BreathPhase } from './useTechniqueTimer';
+import WeekRow from './WeekRow';
+
+const MIN_DURATION_SEC = 20;
+const PRO_STORAGE_LAST = 'napas_last_technique';
+const SMOKE_FX_KEY = 'nj.smokeFx';
+
+type Screen = 'beranda' | 'sesi';
+type SessionStage =
+  | 'preparing'
+  | 'waitingFace'
+  | 'countdown'
+  | 'breathing'
+  | 'complete';
+
+function isDebugQuery(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URLSearchParams(window.location.search).get('debug') === '1';
+  } catch {
+    return false;
+  }
+}
+
+function loadLastTechniqueId(): string {
+  try {
+    const raw = localStorage.getItem(PRO_STORAGE_LAST);
+    if (raw && TECHNIQUES.some((t) => t.id === raw)) return raw;
+  } catch {
+    // abaikan
+  }
+  return TECHNIQUES[0].id;
+}
+
+function saveLastTechniqueId(id: string): void {
+  try {
+    localStorage.setItem(PRO_STORAGE_LAST, id);
+  } catch {
+    // abaikan
+  }
+}
+
+function loadSmokeFx(): SmokeFx {
+  try {
+    const raw = localStorage.getItem(SMOKE_FX_KEY);
+    if (raw === 'halus' || raw === 'standar') return raw;
+  } catch {
+    // abaikan
+  }
+  return 'standar';
+}
+
+function saveSmokeFx(fx: SmokeFx): void {
+  try {
+    localStorage.setItem(SMOKE_FX_KEY, fx);
+  } catch {
+    // abaikan
+  }
+}
+
+/** Helper penguji ?pro=1 / ?pro=0 — hanya jika ?debug=1 atau DEV. */
+function applyProQueryParam(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const p = new URLSearchParams(window.location.search);
+    const proParam = p.get('pro');
+    if (proParam === null) return;
+    const debug = p.get('debug') === '1';
+    const dev = !!import.meta.env.DEV;
+    if (!debug && !dev) return;
+    if (proParam === '1') setPro(true);
+    else if (proParam === '0') setPro(false);
+  } catch {
+    // abaikan
+  }
+}
+
+applyProQueryParam();
+
+function phaseSteps(tech: Technique): { phase: BreathPhase; dur: number }[] {
+  const steps: { phase: BreathPhase; dur: number }[] = [];
+  const d = tech.durations;
+  if (d.INHALE > 0) steps.push({ phase: 'INHALE', dur: d.INHALE });
+  if (d.HOLD_IN > 0) steps.push({ phase: 'HOLD_IN', dur: d.HOLD_IN });
+  if (d.EXHALE > 0) steps.push({ phase: 'EXHALE', dur: d.EXHALE });
+  if (d.HOLD_OUT > 0) steps.push({ phase: 'HOLD_OUT', dur: d.HOLD_OUT });
+  return steps;
+}
+
+function phaseName(p: BreathPhase): string {
+  if (p === 'INHALE') return 'Tarik';
+  if (p === 'HOLD_IN') return 'Tahan';
+  if (p === 'EXHALE') return 'Hembus';
+  if (p === 'HOLD_OUT') return 'Tahan';
+  return '';
+}
+
+function nextPhaseLabel(
+  tech: Technique,
+  phase: BreathPhase,
+  round: number,
+  totalRounds: number
+): string {
+  const steps = phaseSteps(tech);
+  const idx = steps.findIndex((s) => s.phase === phase);
+  if (idx < 0) return '';
+  if (idx + 1 < steps.length) {
+    const nx = steps[idx + 1];
+    return `Berikutnya: ${phaseName(nx.phase)} ${nx.dur} dtk${
+      nx.phase === 'EXHALE' ? ` (${exitLabel(tech.exit)})` : ''
+    }`;
+  }
+  if (round >= totalRounds) {
+    return 'Berikutnya: Selesai';
+  }
+  const first = steps[0];
+  return `Berikutnya: ${phaseName(first.phase)} ${first.dur} dtk`;
+}
+
+function phaseBigText(p: BreathPhase): string {
+  if (p === 'INHALE') return 'Tarik napas…';
+  if (p === 'HOLD_IN' || p === 'HOLD_OUT') return 'Tahan…';
+  if (p === 'EXHALE') return 'Hembuskan…';
+  return '';
+}
+
+function SpeakerIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 9v6h4l5 4V5L8 9H4z" />
+      {muted ? (
+        <>
+          <path d="M16 9l5 6" />
+          <path d="M21 9l-5 6" />
+        </>
+      ) : (
+        <>
+          <path d="M16 8.5a5 5 0 0 1 0 7" />
+          <path d="M19 6a9 9 0 0 1 0 12" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+export default function App() {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const chimeRef = useRef<Chime | null>(null);
+  if (!chimeRef.current) chimeRef.current = new Chime();
+
+  const pro = usePro();
+
+  const [screen, setScreen] = useState<Screen>('beranda');
+  const [selectedId, setSelectedId] = useState<string>(() => {
+    const saved = loadLastTechniqueId();
+    return canUse(saved) ? saved : TECHNIQUES[0].id;
+  });
+  const [unlockOpen, setUnlockOpen] = useState(false);
+  const [infoId, setInfoId] = useState<string | null>(null);
+
+  const [style, setStyle] = useState<VisualStyle>('asap');
+  const [theme, setTheme] = useState<SmokeTheme>(SMOKE_THEMES[0]);
+  const [mood, setMood] = useState<Mood>('cerah');
+  const [smokeFx, setSmokeFx] = useState<SmokeFx>(() => loadSmokeFx());
+
+  const [showPoints, setShowPoints] = useState(false);
+  const [chimeOn, setChimeOn] = useState(() => chimeRef.current!.isEnabled());
+  const [progressOpen, setProgressOpen] = useState(false);
+  const [stats, setStats] = useState<ProgressStats | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  const [stage, setStage] = useState<SessionStage>('preparing');
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const [faceWaitMsg, setFaceWaitMsg] = useState(false);
+
+  const selectedTech = techniqueById(selectedId);
+  const selectedTechRef = useRef(selectedTech);
+  selectedTechRef.current = selectedTech;
+
+  const lastPhaseRef = useRef<BreathPhase>('IDLE');
+  const sessionDoneHandledRef = useRef(false);
+  const countdownStartedRef = useRef(false);
+  const countdownTimerRef = useRef<number | null>(null);
+  const faceWaitStartRef = useRef<number | null>(null);
+  const sessionStartRef = useRef<number | null>(null);
+  const currentRoundRef = useRef<number>(0);
+  const debugModeRef = useRef(isDebugQuery());
+
+  const clearSmokeRef = useRef<() => void>(() => {});
+  const triggerStarsRef = useRef<() => void>(() => {});
+  const clearStarsRef = useRef<() => void>(() => {});
+
+  const loadStats = useCallback(() => {
+    setStats(getStats(Date.now()));
+  }, []);
+
+  const clearCountdown = useCallback(() => {
+    if (countdownTimerRef.current !== null) {
+      window.clearInterval(countdownTimerRef.current);
+      countdownTimerRef.current = null;
+    }
+    setCountdown(null);
+  }, []);
+
+  const finalizeSession = useCallback((completed: boolean) => {
+    const startTs = sessionStartRef.current;
+    if (startTs === null) return;
+    sessionStartRef.current = null;
+
+    const now = Date.now();
+    const durationSec = Math.max(0, Math.round((now - startTs) / 1000));
+    if (durationSec < MIN_DURATION_SEC) {
+      currentRoundRef.current = 0;
+      return;
+    }
+
+    const tech = selectedTechRef.current;
+    const roundsPlanned = tech.rounds;
+    const roundsDone = completed
+      ? roundsPlanned
+      : Math.max(0, Math.min(roundsPlanned, currentRoundRef.current - 1));
+
+    const rec: SessionRecord = {
+      id: `${startTs}-${Math.random().toString(36).slice(2, 8)}`,
+      startedAt: startTs,
+      day: dayOf(startTs),
+      techniqueId: tech.id,
+      roundsPlanned,
+      roundsDone,
+      durationSec,
+      completed,
+    };
+    saveSession(rec);
+    currentRoundRef.current = 0;
+  }, []);
+
+  const handleSessionFinish = useCallback(() => {
+    if (sessionDoneHandledRef.current) return;
+    sessionDoneHandledRef.current = true;
+    lastPhaseRef.current = 'IDLE';
+    setStage('complete');
+    chimeRef.current?.done();
+    clearSmokeRef.current();
+    triggerStarsRef.current();
+    finalizeSession(true);
+    loadStats();
+  }, [finalizeSession, loadStats]);
+
+  const {
+    state: breath,
+    timerRef,
+    start: startBreathTimer,
+    stop: stopBreathTimer,
+  } = useTechniqueTimer(handleSessionFinish);
+
+  const {
+    debug,
+    startCamera,
+    stopCamera,
+    clearSmoke,
+    triggerStars,
+    clearStars,
+  } = useFaceTracking(
+    videoRef,
+    canvasRef,
+    timerRef,
+    showPoints,
+    style,
+    theme.colors,
+    mood,
+    smokeFx,
+    stopBreathTimer
+  );
+
+  clearSmokeRef.current = clearSmoke;
+  triggerStarsRef.current = triggerStars;
+  clearStarsRef.current = clearStars;
+
+  useEffect(() => {
+    if (breath.running) {
+      currentRoundRef.current = breath.round;
+    }
+  }, [breath.running, breath.round]);
+
+  useEffect(() => {
+    document.body.style.backgroundColor = selectedTech.bg;
+    return () => {
+      document.body.style.backgroundColor = '';
+    };
+  }, [screen, selectedTech.bg]);
+
+  useEffect(() => {
+    const prev = lastPhaseRef.current;
+    const cur = breath.phase;
+    if (prev !== cur) {
+      if (cur === 'INHALE')
+        chimeRef.current?.inhale(selectedTechRef.current.durations.INHALE);
+      else if (cur === 'HOLD_IN' || cur === 'HOLD_OUT')
+        chimeRef.current?.hold();
+      else if (cur === 'EXHALE')
+        chimeRef.current?.exhale(selectedTechRef.current.durations.EXHALE);
+      lastPhaseRef.current = cur;
+    }
+  }, [breath.phase]);
+
+  const beginCountdown = useCallback(() => {
+    if (countdownStartedRef.current) return;
+    countdownStartedRef.current = true;
+    clearCountdown();
+    setFaceWaitMsg(false);
+    setStage('countdown');
+    setCountdown(3);
+    let n = 3;
+    countdownTimerRef.current = window.setInterval(() => {
+      n -= 1;
+      if (n <= 0) {
+        clearCountdown();
+        setStage('breathing');
+        sessionStartRef.current = Date.now();
+        currentRoundRef.current = 1;
+        sessionDoneHandledRef.current = false;
+        lastPhaseRef.current = 'IDLE';
+        startBreathTimer(selectedTechRef.current);
+      } else {
+        setCountdown(n);
+      }
+    }, 1000);
+  }, [clearCountdown, startBreathTimer]);
+
+  useEffect(() => {
+    if (stage === 'waitingFace' && debug.found) {
+      beginCountdown();
+    }
+  }, [stage, debug.found, beginCountdown]);
+
+  useEffect(() => {
+    if (stage !== 'waitingFace') return;
+    faceWaitStartRef.current = performance.now();
+    setFaceWaitMsg(false);
+    const t = window.setInterval(() => {
+      if (countdownStartedRef.current) {
+        window.clearInterval(t);
+        return;
+      }
+      if (
+        faceWaitStartRef.current !== null &&
+        performance.now() - faceWaitStartRef.current > 8000
+      ) {
+        setFaceWaitMsg(true);
+        window.clearInterval(t);
+      }
+    }, 250);
+    return () => window.clearInterval(t);
+  }, [stage]);
+
+  const handleActiveTechniqueChange = useCallback((id: string) => {
+    setSelectedId(id);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearCountdown();
+    };
+  }, [clearCountdown]);
+
+  const handleStartSession = useCallback(
+    async (techniqueId?: string) => {
+      const idToUse = techniqueId ?? selectedId;
+      if (!canUse(idToUse)) {
+        setUnlockOpen(true);
+        return;
+      }
+      setSelectedId(idToUse);
+      saveLastTechniqueId(idToUse);
+      chimeRef.current?.unlock();
+      clearCountdown();
+      countdownStartedRef.current = false;
+      sessionDoneHandledRef.current = false;
+      lastPhaseRef.current = 'IDLE';
+      setScreen('sesi');
+      setStage('preparing');
+      setCameraError(null);
+      setFaceWaitMsg(false);
+
+      const ok = await startCamera();
+      if (ok) {
+        setStage('waitingFace');
+      } else {
+        setStage('preparing');
+        setCameraError(
+          'Kamera gagal dimulai. Periksa izin kamera lalu coba lagi.'
+        );
+      }
+    },
+    [selectedId, clearCountdown, startCamera]
+  );
+
+  const handleLockedStart = useCallback(
+    (techniqueId: string) => {
+      setSelectedId(techniqueId);
+      if (!canUse(techniqueId)) {
+        setUnlockOpen(true);
+        return;
+      }
+      void handleStartSession(techniqueId);
+    },
+    [handleStartSession]
+  );
+
+  const handleOpenInfo = useCallback((techniqueId: string) => {
+    setInfoId(techniqueId);
+  }, []);
+
+  const handleBackToHome = useCallback(() => {
+    clearCountdown();
+    countdownStartedRef.current = false;
+    if (sessionStartRef.current !== null) {
+      currentRoundRef.current = timerRef.current.putaran;
+      finalizeSession(false);
+    }
+    stopBreathTimer();
+    clearSmoke();
+    clearStars();
+    lastPhaseRef.current = 'IDLE';
+    sessionDoneHandledRef.current = false;
+    stopCamera();
+    setStage('preparing');
+    setFaceWaitMsg(false);
+    setCameraError(null);
+    setConfirmClear(false);
+    setScreen('beranda');
+    loadStats();
+  }, [
+    clearCountdown,
+    timerRef,
+    finalizeSession,
+    stopBreathTimer,
+    clearSmoke,
+    clearStars,
+    stopCamera,
+    loadStats,
+  ]);
+
+  const handleManualStart = useCallback(() => {
+    chimeRef.current?.unlock();
+    beginCountdown();
+  }, [beginCountdown]);
+
+  const handleRepeatSession = useCallback(() => {
+    if (!canUse(selectedTechRef.current.id)) {
+      setUnlockOpen(true);
+      return;
+    }
+    chimeRef.current?.unlock();
+    clearCountdown();
+    clearStars();
+    countdownStartedRef.current = true;
+    sessionDoneHandledRef.current = false;
+    lastPhaseRef.current = 'IDLE';
+    sessionStartRef.current = Date.now();
+    currentRoundRef.current = 1;
+    setStage('breathing');
+    startBreathTimer(selectedTechRef.current);
+  }, [clearCountdown, clearStars, startBreathTimer]);
+
+  const handleToggleChime = useCallback(() => {
+    setChimeOn((prev) => {
+      const next = !prev;
+      chimeRef.current?.setEnabled(next);
+      return next;
+    });
+  }, []);
+
+  const handleSmokeFxChange = useCallback((fx: SmokeFx) => {
+    setSmokeFx(fx);
+    saveSmokeFx(fx);
+  }, []);
+
+  const handleToggleProgress = useCallback(() => {
+    setProgressOpen((open) => {
+      const next = !open;
+      if (next) loadStats();
+      else setConfirmClear(false);
+      return next;
+    });
+  }, [loadStats]);
+
+  const handleExport = useCallback(() => {
+    const json = exportJSON();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Riwayat Napas Jernih.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, []);
+
+  const handleConfirmClear = useCallback(() => {
+    clearSessions();
+    setConfirmClear(false);
+    loadStats();
+  }, [loadStats]);
+
+  if (screen === 'beranda') {
+    return (
+      <div className="app app-carousel">
+        <h1 className="carousel-title">Napas Jernih AR</h1>
+        <TechniqueCarousel
+          activeId={selectedId}
+          onActiveChange={handleActiveTechniqueChange}
+          onStart={(id) => void handleStartSession(id)}
+          onLockedStart={handleLockedStart}
+          onInfo={handleOpenInfo}
+        />
+        <UnlockSheet open={unlockOpen} onClose={() => setUnlockOpen(false)} />
+        <InfoSheet
+          open={infoId !== null}
+          technique={infoId ? techniqueById(infoId) : null}
+          onClose={() => setInfoId(null)}
+        />
+      </div>
+    );
+  }
+
+  const themeVars = {
+    '--bg': selectedTech.bg,
+    '--accent': selectedTech.accent,
+    '--card': '#FFFFFF',
+    '--text': '#1F3A5F',
+    '--text2': '#5B6B85',
+  } as CSSProperties;
+
+  const bigPhaseText =
+    stage === 'breathing' ? phaseBigText(breath.phase) : '';
+
+  const subExitText =
+    stage === 'breathing' &&
+    breath.phase === 'EXHALE' &&
+    selectedTech.exit !== 'any'
+      ? `lewat ${exitLabel(selectedTech.exit)}`
+      : '';
+
+  const nextLabel =
+    stage === 'breathing'
+      ? nextPhaseLabel(
+          selectedTech,
+          breath.phase,
+          breath.round,
+          breath.totalRounds
+        )
+      : '';
+
+  const todayIndex = (new Date().getDay() + 6) % 7;
+
+  const countdownNumber =
+    stage === 'countdown' && countdown !== null
+      ? countdown
+      : stage === 'breathing'
+      ? Math.max(1, Math.ceil(breath.remaining))
+      : null;
+
+  return (
+    <div className="session-screen" style={themeVars}>
+      <div className="session-header">
+        <button
+          type="button"
+          className="back-btn"
+          onClick={handleBackToHome}
+          aria-label="Kembali"
+        >
+          ← Kembali
+        </button>
+        <span className="session-tech-name">{selectedTech.name}</span>
+      </div>
+
+      <div className="stage">
+        <div className="mirror">
+          <video ref={videoRef} autoPlay playsInline muted className="video" />
+          <canvas ref={canvasRef} className="canvas" />
+        </div>
+
+        <div className="hud">
+          <div className="hud-top">
+            <div className="hud-top-gradient" />
+            <button
+              type="button"
+              className="hud-mute-btn"
+              aria-pressed={!chimeOn}
+              aria-label={chimeOn ? t('chime.on') : t('chime.off')}
+              onClick={handleToggleChime}
+            >
+              <SpeakerIcon muted={!chimeOn} />
+            </button>
+            {stage === 'preparing' && !cameraError && (
+              <div className="hud-facewait">Menyiapkan kamera…</div>
+            )}
+            {stage === 'waitingFace' && !faceWaitMsg && (
+              <div className="hud-facewait">Menyiapkan kamera…</div>
+            )}
+            {stage === 'waitingFace' && faceWaitMsg && (
+              <div className="hud-facewait-msg">
+                Wajah belum terlihat, geser ke tengah layar
+              </div>
+            )}
+            {stage === 'preparing' && cameraError && (
+              <div className="hud-facewait-msg">Kamera gagal dimulai</div>
+            )}
+            {(stage === 'countdown' || stage === 'breathing') && (
+              <div className="hud-top-inner" aria-live="polite">
+                <div className="hud-phase">{bigPhaseText || 'Siap'}</div>
+                {stage === 'breathing' && subExitText && (
+                  <div className="hud-sub">{subExitText}</div>
+                )}
+                {countdownNumber !== null && (
+                  <div className="hud-count">{countdownNumber}</div>
+                )}
+              </div>
+            )}
+            {stage === 'complete' && (
+              <div className="hud-top-inner">
+                <div className="hud-phase">Sesi selesai!</div>
+              </div>
+            )}
+          </div>
+
+          <div className="hud-bottom">
+            {stage === 'breathing' && (
+              <div className="hud-round-next">
+                Putaran {breath.round}/{breath.totalRounds} · {nextLabel}
+              </div>
+            )}
+            <div className="hud-warning">Berhenti jika pusing.</div>
+          </div>
+        </div>
+      </div>
+
+      {stage === 'preparing' && cameraError && (
+        <div className="session-card">
+          <div className="error-box">{debug.error || cameraError}</div>
+          <div className="row-buttons">
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => void handleStartSession(selectedId)}
+            >
+              Coba lagi
+            </button>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={handleBackToHome}
+            >
+              Kembali
+            </button>
+          </div>
+        </div>
+      )}
+
+      {stage === 'waitingFace' && faceWaitMsg && (
+        <div className="session-card">
+          <div className="face-wait-msg">
+            Wajah belum terlihat, geser ke tengah layar
+          </div>
+          <div className="row-buttons">
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={handleManualStart}
+            >
+              Mulai Napas
+            </button>
+          </div>
+        </div>
+      )}
+
+      {stage === 'complete' && (
+        <div className="session-card">
+          <div className="phase-big">
+            Sesi selesai! {selectedTech.rounds} putaran {selectedTech.name}{' '}
+            tercapai.
+          </div>
+          <div className="row-buttons">
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={handleBackToHome}
+            >
+              Selesai
+            </button>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={handleRepeatSession}
+            >
+              Ulangi
+            </button>
+          </div>
+        </div>
+      )}
+
+      <StyleColorPanel
+        smokeStyle={style}
+        onSmokeStyleChange={setStyle}
+        smokeTheme={theme.id}
+        onSmokeThemeChange={(id) => {
+          const found = SMOKE_THEMES.find((item) => item.id === id);
+          if (found) setTheme(found);
+        }}
+        mood={mood}
+        onMoodChange={setMood}
+        smokeFx={smokeFx}
+        onSmokeFxChange={handleSmokeFxChange}
+      />
+
+      {debugModeRef.current && (
+        <div className="session-card">
+          <label className="toggle-line">
+            <input
+              type="checkbox"
+              checked={showPoints}
+              onChange={(e) => setShowPoints(e.target.checked)}
+            />
+            Tampilkan titik hidung &amp; mulut
+          </label>
+        </div>
+      )}
+
+      <div className="progress-chip-row">
+        <button
+          type="button"
+          className={'progress-chip' + (progressOpen ? ' chip-active' : '')}
+          onClick={handleToggleProgress}
+          aria-expanded={progressOpen}
+        >
+          Progres {progressOpen ? '▴' : '▾'}
+        </button>
+      </div>
+
+      {progressOpen && stats && (
+        <div className="session-card progress-panel">
+          <WeekRow week={stats.week} todayIndex={todayIndex} />
+          <div className="progress-numbers">
+            <div className="progress-num">
+              <div className="progress-num-val">{stats.sessionsToday}</div>
+              <div className="progress-num-label">Sesi Hari Ini</div>
+            </div>
+            <div className="progress-num">
+              <div className="progress-num-val">{stats.streak}</div>
+              <div className="progress-num-label">Beruntun</div>
+            </div>
+            <div className="progress-num">
+              <div className="progress-num-val">{stats.totalMinutes}</div>
+              <div className="progress-num-label">Total Menit</div>
+            </div>
+          </div>
+          <div className="progress-list-title">10 Sesi Terakhir</div>
+          {stats.sessions.length === 0 ? (
+            <div className="progress-empty">Belum ada sesi.</div>
+          ) : (
+            <ul className="progress-list">
+              {stats.sessions.slice(0, 10).map((s) => {
+                const d = new Date(s.startedAt);
+                const dateStr = `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+                const min = Math.floor(s.durationSec / 60);
+                const sec = s.durationSec % 60;
+                const durStr = `${min}:${String(sec).padStart(2, '0')}`;
+                return (
+                  <li key={s.id} className="progress-item">
+                    <span className="progress-item-date">{dateStr}</span>
+                    <span className="progress-item-tech">
+                      {techniqueById(s.techniqueId).name}
+                    </span>
+                    <span className="progress-item-rounds">
+                      {s.roundsDone}/{s.roundsPlanned}
+                    </span>
+                    <span className="progress-item-dur">{durStr}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {confirmClear ? (
+            <div className="progress-confirm">
+              <span className="progress-confirm-text">
+                Hapus semua riwayat sesi? Tindakan ini tidak bisa dibatalkan.
+              </span>
+              <div className="progress-actions">
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  onClick={() => setConfirmClear(false)}
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  className="btn-danger"
+                  onClick={handleConfirmClear}
+                >
+                  Ya, hapus
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="progress-actions">
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={handleExport}
+              >
+                Ekspor riwayat
+              </button>
+              <button
+                type="button"
+                className="btn-danger"
+                onClick={() => setConfirmClear(true)}
+              >
+                Hapus riwayat
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {debugModeRef.current && (
+        <div className="session-card debug-card">
+          <label className="toggle-line">
+            <input
+              type="checkbox"
+              checked={pro}
+              onChange={(e) => setPro(e.target.checked)}
+            />
+            Pro: {pro ? 'ON' : 'OFF'}
+          </label>
+          <div>FPS layar: {debug.fps}</div>
+          <div>Deteksi per detik: {debug.detectionsPerSec}</div>
+          <div>Waktu deteksi: {debug.detectMs} ms</div>
+          <div>Wajah terdeteksi: {debug.found ? 'Ya' : 'Tidak'}</div>
+          <div>buka: {debug.buka !== null ? debug.buka.toFixed(3) : '-'}</div>
+          <div>
+            MULUT:{' '}
+            <span
+              className={
+                debug.mouth === 'TERBUKA'
+                  ? 'mouth-open'
+                  : debug.mouth === 'TERTUTUP'
+                  ? 'mouth-closed'
+                  : 'mouth-neutral'
+              }
+            >
+              {debug.mouth}
+            </span>
+          </div>
+          {debug.error && <div className="error-box">{debug.error}</div>}
+        </div>
+      )}
+
+      <UnlockSheet open={unlockOpen} onClose={() => setUnlockOpen(false)} />
+    </div>
+  );
+}
+```
+
+---
+

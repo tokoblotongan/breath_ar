@@ -8,6 +8,9 @@
     "blue": "Biru",
     "gold": "Emas",
     "aurora": "Aurora",
+    "texture": "Tekstur",
+    "textureStd": "Standar",
+    "textureSoft": "Halus",
     "mood": {
       "cerah": "Cerah",
       "ungu": "Ungu",
@@ -15,7 +18,7 @@
     }
   },
   "pro": {
-    "unlockButton": "Buka Semua",
+    "unlockButton": "Buka Semua Teknik",
     "title": "Buka semua teknik",
     "priceNote": "Sekali bayar, tanpa langganan bulanan.",
     "buy": "Buka Sekarang",

@@ -1,7 +1,9 @@
 import { MOODS, type Mood } from './cloudCrown';
-import id from './locales/id.json';
+import { t } from './locales';
 import { SMOKE_THEMES } from './techniques';
 import type { VisualStyle } from './useFaceTracking';
+
+export type SmokeFx = 'standar' | 'halus';
 
 interface Props {
   smokeStyle: VisualStyle;
@@ -10,9 +12,9 @@ interface Props {
   onSmokeThemeChange: (id: string) => void;
   mood: Mood;
   onMoodChange: (id: Mood) => void;
+  smokeFx: SmokeFx;
+  onSmokeFxChange: (fx: SmokeFx) => void;
 }
-
-const t = id.style;
 
 interface ThemeOption {
   id: string;
@@ -27,13 +29,13 @@ function rgbCss(rgb: [number, number, number]): string {
 
 function smokeOptions(): ThemeOption[] {
   const labelMap: Record<string, string> = {
-    white: t.white,
-    putih: t.white,
-    blue: t.blue,
-    biru: t.blue,
-    gold: t.gold,
-    emas: t.gold,
-    aurora: t.aurora,
+    white: t('style.white'),
+    putih: t('style.white'),
+    blue: t('style.blue'),
+    biru: t('style.blue'),
+    gold: t('style.gold'),
+    emas: t('style.gold'),
+    aurora: t('style.aurora'),
   };
   return SMOKE_THEMES.map((tm) => {
     const key = tm.id.toLowerCase();
@@ -47,20 +49,25 @@ function smokeOptions(): ThemeOption[] {
 }
 
 function moodOptions(): ThemeOption[] {
-  const keys = Object.keys(MOODS) as Mood[];
-  return keys.map((key) => {
+  const labelMap: Record<Mood, string> = {
+    cerah: t('style.mood.cerah'),
+    ungu: t('style.mood.ungu'),
+    biru: t('style.mood.biru'),
+  };
+  return (Object.keys(MOODS) as Mood[]).map((key) => {
     const m = MOODS[key];
     return {
       id: key,
-      label: t.mood[key] ?? key,
+      label: labelMap[key] ?? key,
       colors: [rgbCss(m.aura), rgbCss(m.shade)],
     };
   });
 }
 
 function gradientFor(colors: string[]): string {
-  if (colors.length <= 1) return colors[0] ?? '#FFFFFF';
-  return `linear-gradient(135deg, ${colors.join(', ')})`;
+  if (colors.length === 1) return colors[0];
+  if (colors.length === 2) return `linear-gradient(135deg, ${colors[0]}, ${colors[1]})`;
+  return `linear-gradient(135deg, ${colors[0]}, ${colors[1]}, ${colors[2]})`;
 }
 
 export default function StyleColorPanel({
@@ -70,6 +77,8 @@ export default function StyleColorPanel({
   onSmokeThemeChange,
   mood,
   onMoodChange,
+  smokeFx,
+  onSmokeFxChange,
 }: Props) {
   const isSmoke = smokeStyle === 'asap';
   const options = isSmoke ? smokeOptions() : moodOptions();
@@ -81,8 +90,8 @@ export default function StyleColorPanel({
     <section className="stylePanel">
       {/* Baris 1: Gaya */}
       <div className="styleRow">
-        <span className="styleLabel">{t.label}</span>
-        <div className="segmented" role="radiogroup" aria-label={t.label}>
+        <span className="styleLabel">{t('style.label')}</span>
+        <div className="segmented" role="radiogroup" aria-label={t('style.label')}>
           <button
             type="button"
             role="radio"
@@ -90,7 +99,7 @@ export default function StyleColorPanel({
             className={'seg-btn' + (smokeStyle === 'asap' ? ' seg-active' : '')}
             onClick={() => onSmokeStyleChange('asap')}
           >
-            {t.smoke}
+            {t('style.smoke')}
           </button>
           <button
             type="button"
@@ -99,17 +108,44 @@ export default function StyleColorPanel({
             className={'seg-btn' + (smokeStyle === 'awan' ? ' seg-active' : '')}
             onClick={() => onSmokeStyleChange('awan')}
           >
-            {t.cloud}
+            {t('style.cloud')}
           </button>
         </div>
       </div>
 
+      {/* Baris Tekstur: hanya saat gaya Asap */}
+      {isSmoke && (
+        <div className="styleRow">
+          <span className="styleLabel">{t('style.texture')}</span>
+          <div className="segmented" role="radiogroup" aria-label={t('style.texture')}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={smokeFx === 'standar'}
+              className={'seg-btn' + (smokeFx === 'standar' ? ' seg-active' : '')}
+              onClick={() => onSmokeFxChange('standar')}
+            >
+              {t('style.textureStd')}
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={smokeFx === 'halus'}
+              className={'seg-btn' + (smokeFx === 'halus' ? ' seg-active' : '')}
+              onClick={() => onSmokeFxChange('halus')}
+            >
+              {t('style.textureSoft')}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Baris 2: Warna */}
       <div className="styleRow">
         <span className="styleLabel">
-          {t.color}: {activeName}
+          {t('style.color')}: {activeName}
         </span>
-        <div className="swatches" role="radiogroup" aria-label={t.color}>
+        <div className="swatches" role="radiogroup" aria-label={t('style.color')}>
           {options.map((o) => {
             const isActive = o.id === activeId;
             return (

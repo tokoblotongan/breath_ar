@@ -185,12 +185,6 @@ body {
 }
 
 /* Animasi SVG sinkron siklus — global, aktif di HP maupun PC */
-.ba-bubble {
-  transform-box: fill-box;
-  transform-origin: center;
-  will-change: transform, opacity;
-}
-
 .ba-sine-dot {
   will-change: transform, opacity;
 }

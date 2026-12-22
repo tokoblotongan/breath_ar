@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, useCallback, type RefObject } from 'react';
 import { BreathSmoke, type BreathInput } from './breathSmoke';
+import { BreathSmokeSoft } from './breathSmokeSoft';
 import { CloudCrown, MOODS, type Mood } from './cloudCrown';
 import { StarBurst } from './stars';
 import type { BreathTimerRefData } from './useBreathTimer';
 import type { WorkerRequest, WorkerResponse } from './vision.worker';
 
 export type VisualStyle = 'asap' | 'awan';
+export type SmokeFx = 'standar' | 'halus';
 export type FaceData = NonNullable<BreathInput['face']>;
 
 export interface LandmarkPoint {
@@ -34,6 +36,7 @@ export function useFaceTracking(
   style: VisualStyle,
   themeColors: string[],
   mood: Mood,
+  smokeFx: SmokeFx,
   onStopTimer?: () => void
 ) {
   const [debug, setDebug] = useState<TrackingDebug>({
@@ -59,6 +62,9 @@ export function useFaceTracking(
 
   const moodRef = useRef<Mood>(mood);
   moodRef.current = mood;
+
+  const smokeFxRef = useRef<SmokeFx>(smokeFx);
+  smokeFxRef.current = smokeFx;
 
   const mouthOpenRef = useRef(false);
   const showPointsRef = useRef(showPoints);
@@ -89,9 +95,11 @@ export function useFaceTracking(
   const getSmoke = useCallback(() => {
     if (!smokeRef.current) {
       const isAwan = styleRef.current === 'awan';
-      const smoke = new BreathSmoke(
-        isAwan ? MOODS[moodRef.current].stream : themeColorsRef.current
-      );
+      const colors = isAwan ? MOODS[moodRef.current].stream : themeColorsRef.current;
+      const smoke =
+        smokeFxRef.current === 'halus'
+          ? new BreathSmokeSoft(colors)
+          : new BreathSmoke(colors);
       smoke.hidePool = isAwan;
       smokeRef.current = smoke;
     }
@@ -121,6 +129,15 @@ export function useFaceTracking(
       }
     }
   }, [style, themeColors, mood]);
+
+  // Saat smokeFx berubah: clear instance lama, lalu buat baru dengan tema & hidePool aktif
+  useEffect(() => {
+    if (smokeRef.current) {
+      smokeRef.current.clear();
+      smokeRef.current = null;
+    }
+    // dibuat ulang lazily oleh getSmoke() pada frame berikutnya
+  }, [smokeFx]);
 
   const getStars = useCallback(() => {
     if (!starsRef.current) {
@@ -210,7 +227,6 @@ export function useFaceTracking(
       if (!latest.points || !latest.found) {
         smoothedRef.current = null;
       } else {
-        // Haluskan semua titik
         if (!smoothedRef.current) {
           const init: LandmarkMap = {};
           for (const id of Object.keys(latest.points)) {
@@ -303,7 +319,6 @@ export function useFaceTracking(
         smoke.draw(ctx);
       }
 
-      // Bintang digambar di loop yang sama, SETELAH smoke.draw
       if (starsRef.current) {
         starsRef.current.update(dtDetik);
         starsRef.current.draw(ctx);
@@ -315,7 +330,6 @@ export function useFaceTracking(
         const p13 = s[13];
         const p14 = s[14];
 
-        // Titik hidung
         if (p98 && p327) {
           ctx.fillStyle = '#00e5ff';
           for (const p of [p98, p327]) {
@@ -325,7 +339,6 @@ export function useFaceTracking(
           }
         }
 
-        // Tengah bibir
         if (p13 && p14) {
           const mx = (p13.x + p14.x) / 2;
           const my = (p13.y + p14.y) / 2;
@@ -402,7 +415,6 @@ export function useFaceTracking(
 
       fpsRef.current.frames++;
 
-      // Satu frame diproses pada satu waktu
       if (!busyRef.current && workerRef.current) {
         busyRef.current = true;
         createImageBitmap(video)
