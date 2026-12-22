@@ -12,6 +12,16 @@ const MAX = 150;
 const SPRITE = 96;
 const SPRITES = 5;
 
+// Penyetelan asap hidung (koordinat ruang 1024). Ubah angka di sini untuk menyetel.
+const NOSE_OUT = {
+  dx: -24,      // geser dari ujung hidung: negatif = ke belakang (arah wajah)
+  dy: 22,       // geser ke bawah: positif = turun ke lubang hidung
+  angle: 0.5,   // sudut hembus (radian, ke bawah-depan). 0.5 = sekitar 29 derajat
+  spread: 0.14, // sebaran sudut +/-
+  speedMin: 170, speedRange: 120,
+  rate: 26,     // partikel per detik (mulut tetap 34)
+};
+
 function rng(seed: number) {
   let s = seed >>> 0;
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -133,38 +143,32 @@ export class SlideSmoke {
     const dur = Math.max(0.6, phaseSec);
 
     if (phase === 'EXHALE') {
+      const viaNose = port === 'nose';
       // laju spawn: bentuk aliran terasa sama untuk hembus 4, 6, atau 8 detik
-      this.debt += dt * (34 / Math.max(0.8, dur / 5));
+      this.debt += dt * ((viaNose ? NOSE_OUT.rate : 34) / Math.max(0.8, dur / 5));
       while (this.debt >= 1) {
         this.debt -= 1;
         if (this.puffs.length >= MAX) break;
         const p = this.take();
-        const sp = 225 + r() * 150;
+        const ox = viaNose ? nose.x + NOSE_OUT.dx : out.x;
+        const oy = viaNose ? nose.y + NOSE_OUT.dy : out.y;
+        const ang = viaNose
+          ? NOSE_OUT.angle + (r() - 0.5) * 2 * NOSE_OUT.spread
+          : (r() - 0.6) * 0.1;
+        const sp = viaNose ? NOSE_OUT.speedMin + r() * NOSE_OUT.speedRange : 225 + r() * 150;
         p.kind = 0;
-        // Titik keluar: 'mouth' -> out (mulut); 'nose' -> nose (lubang hidung).
-        // Untuk hidung, arah hembus miring ke bawah-kanan dari lubang hidung
-        // agar tidak menabrak wajah; untuk mulut tetap horizontal ke kanan.
-        const ox = port === 'nose' ? nose.x : out.x;
-        const oy = port === 'nose' ? nose.y : out.y;
-        p.x = ox + (r() - 0.5) * 10;
-        p.y = oy + (r() - 0.5) * 12;
-        if (port === 'nose') {
-          // miring ke bawah (sudut ~25-40 derajat) dari lubang hidung
-          const tilt = 0.42 + r() * 0.25;
-          p.vx = Math.cos(tilt) * sp;
-          p.vy = Math.sin(tilt) * sp * 0.9 + (r() - 0.3) * 18;
-        } else {
-          p.vx = sp;
-          p.vy = (r() - 0.6) * 46;
-        }
+        p.x = ox + (r() - 0.5) * 6; p.y = oy + (r() - 0.5) * 6;
+        p.vx = Math.cos(ang) * sp; p.vy = Math.sin(ang) * sp;
         p.sx = p.x; p.sy = p.y;
         p.t = 0; p.dur = 2.4 + r() * 1.4;
-        p.size0 = 22 + r() * 18; p.size1 = 130 + r() * 110; p.size = p.size0;
-        p.peak = 0.26 + r() * 0.16;
+        p.size0 = viaNose ? 14 + r() * 12 : 22 + r() * 18;
+        p.size1 = viaNose ? 95 + r() * 85 : 130 + r() * 110;
+        p.size = p.size0;
+        p.peak = viaNose ? 0.24 + r() * 0.14 : 0.26 + r() * 0.16;
         p.rot = r() * 6.28; p.spin = (r() - 0.5) * 0.5;
         p.stretch = 1.25 + r() * 0.5;
         p.sprite = Math.floor(r() * SPRITES);
-        p.ph = r() * 6.28; p.amp = 20 + r() * 34;
+        p.ph = r() * 6.28; p.amp = (viaNose ? 14 : 20) + r() * 30;
         this.puffs.push(p);
       }
     } else if (phase === 'INHALE') {
