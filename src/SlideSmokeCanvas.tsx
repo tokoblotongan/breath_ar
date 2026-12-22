@@ -18,7 +18,6 @@ export const SLIDE_SMOKE_COLORS: Record<string, string[]> = {
   seimbang: ['#3fbdb6', '#9be0db'],
 };
 
-// Cache per technique.id di tingkat modul; dibuat saat slide pertama kali running
 const smokeCache = new Map<string, SlideSmoke>();
 
 function getSmoke(technique: Technique): SlideSmoke {
@@ -53,7 +52,6 @@ export default function SlideSmokeCanvas({ technique, running }: Props) {
   const elapsedRef = useRef(0);
   const hiddenRef = useRef(false);
 
-  // ResizeObserver: ukuran buffer = lebar kontainer * min(dpr, 2), persegi
   useEffect(() => {
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
@@ -74,7 +72,6 @@ export default function SlideSmokeCanvas({ technique, running }: Props) {
     return () => ro.disconnect();
   }, []);
 
-  // visibilitychange: stop saat hidden, lanjut saat terlihat
   useEffect(() => {
     const onVis = () => {
       hiddenRef.current = document.hidden;
@@ -121,22 +118,14 @@ export default function SlideSmokeCanvas({ technique, running }: Props) {
 
     const anchor = anchorFor(technique.id);
     const nose = anchor.nose;
-    const out = anchor.outPort === 'nose' ? anchor.nose : anchor.mouth;
+    const out = anchor.mouth;
     const outPort: OutPort = anchor.outPort === 'nose' ? 'nose' : 'mouth';
 
     const scale = canvas.width / 1024;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, 1024, 1024);
 
-    // Lampiran slideSmoke.ts saat ini bertanda tangan 5 argumen
-    // (dt, phase, phaseSec, nose, out). Bila versi dengan OutPort tersedia,
-    // kirim argumen ke-6:
-    //   (smoke.update as unknown as (dt: number, p: SlidePhase, s: number, n: typeof nose, o: typeof out, op: OutPort) => void)(
-    //     dt, cur.phase, phaseDur, nose, out, outPort
-    //   );
-    // Untuk sekarang, panggil sesuai tanda tangan lampiran:
-    smoke.update(dt, cur.phase, phaseDur, nose, out);
-    void outPort;
+    smoke.update(dt, cur.phase, phaseDur, nose, out, outPort);
     smoke.draw(ctx);
 
     if (running && !hiddenRef.current) {
@@ -144,7 +133,6 @@ export default function SlideSmokeCanvas({ technique, running }: Props) {
     }
   };
 
-  // mulai/berhenti saat running berubah
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;

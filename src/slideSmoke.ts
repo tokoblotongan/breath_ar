@@ -4,6 +4,7 @@
 // Tidak bergantung pada breathSmoke.ts. Waktu bergantung pada dt, bukan frame rate.
 
 export type SlidePhase = 'INHALE' | 'HOLD_IN' | 'EXHALE' | 'HOLD_OUT';
+export type OutPort = 'mouth' | 'nose';
 export type Pt = { x: number; y: number };
 type Canvas = HTMLCanvasElement;
 
@@ -117,7 +118,14 @@ export class SlideSmoke {
     return this.pool.pop() ?? ({} as Puff);
   }
 
-  update(dt: number, phase: SlidePhase, phaseSec: number, nose: Pt, out: Pt) {
+  update(
+    dt: number,
+    phase: SlidePhase,
+    phaseSec: number,
+    nose: Pt,
+    out: Pt,
+    port: OutPort = 'mouth'
+  ) {
     dt = Math.min(Math.max(dt, 0), 0.05);
     this.time += dt;
     if (phase !== this.phase) { this.phase = phase; this.debt = 0; }
@@ -133,8 +141,22 @@ export class SlideSmoke {
         const p = this.take();
         const sp = 225 + r() * 150;
         p.kind = 0;
-        p.x = out.x + (r() - 0.5) * 10; p.y = out.y + (r() - 0.5) * 12;
-        p.vx = sp; p.vy = (r() - 0.6) * 46;
+        // Titik keluar: 'mouth' -> out (mulut); 'nose' -> nose (lubang hidung).
+        // Untuk hidung, arah hembus miring ke bawah-kanan dari lubang hidung
+        // agar tidak menabrak wajah; untuk mulut tetap horizontal ke kanan.
+        const ox = port === 'nose' ? nose.x : out.x;
+        const oy = port === 'nose' ? nose.y : out.y;
+        p.x = ox + (r() - 0.5) * 10;
+        p.y = oy + (r() - 0.5) * 12;
+        if (port === 'nose') {
+          // miring ke bawah (sudut ~25-40 derajat) dari lubang hidung
+          const tilt = 0.42 + r() * 0.25;
+          p.vx = Math.cos(tilt) * sp;
+          p.vy = Math.sin(tilt) * sp * 0.9 + (r() - 0.3) * 18;
+        } else {
+          p.vx = sp;
+          p.vy = (r() - 0.6) * 46;
+        }
         p.sx = p.x; p.sy = p.y;
         p.t = 0; p.dur = 2.4 + r() * 1.4;
         p.size0 = 22 + r() * 18; p.size1 = 130 + r() * 110; p.size = p.size0;
