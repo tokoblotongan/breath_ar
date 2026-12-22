@@ -61,6 +61,17 @@
       "Konsultasikan ke dokter terlebih dahulu jika sedang hamil atau punya riwayat gangguan jantung, paru atau asma, tekanan darah tinggi yang tidak terkontrol, nyeri dada, atau kecemasan berat yang sering muncul."
     ]
   },
+  "reminder": {
+    "title": "Pengingat latihan",
+    "intro": "Pilih sampai dua jam latihan, lalu tambahkan ke kalender HP. Berulang setiap hari.",
+    "slot": "Jam ke-{n}",
+    "google": "Tambah ke Google Kalender",
+    "file": "Unduh file kalender (.ics)",
+    "note": "Pengingat berbunyi lewat aplikasi kalender HP, bukan dari aplikasi ini. Setelah halaman kalender terbuka, tekan Simpan dan atur notifikasi ke waktu acara dimulai. Untuk mengubah atau menghapus, lakukan di kalender.",
+    "close": "Tutup",
+    "eventTitle": "Napas Jernih: waktunya bernapas",
+    "eventBody": "Waktunya 3 menit bernapas tenang."
+  },
   "technique": {
     "santai": {
       "info": {
