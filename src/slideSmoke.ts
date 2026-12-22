@@ -14,9 +14,7 @@ const SPRITES = 5;
 
 // Penyetelan asap hidung (koordinat ruang 1024). Ubah angka di sini untuk menyetel.
 const NOSE_OUT = {
-  dx: -24,      // geser dari ujung hidung: negatif = ke belakang (arah wajah)
-  dy: 22,       // geser ke bawah: positif = turun ke lubang hidung
-  angle: 0.5,   // sudut hembus (radian, ke bawah-depan). 0.5 = sekitar 29 derajat
+  angle: 0.85,  // sudut hembus (radian, ke bawah-depan). 0.85 = sekitar 49 derajat
   spread: 0.14, // sebaran sudut +/-
   speedMin: 170, speedRange: 120,
   rate: 26,     // partikel per detik (mulut tetap 34)
@@ -150,8 +148,8 @@ export class SlideSmoke {
         this.debt -= 1;
         if (this.puffs.length >= MAX) break;
         const p = this.take();
-        const ox = viaNose ? nose.x + NOSE_OUT.dx : out.x;
-        const oy = viaNose ? nose.y + NOSE_OUT.dy : out.y;
+        const ox = out.x;
+        const oy = out.y;
         const ang = viaNose
           ? NOSE_OUT.angle + (r() - 0.5) * 2 * NOSE_OUT.spread
           : (r() - 0.6) * 0.1;

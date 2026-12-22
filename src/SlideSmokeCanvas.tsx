@@ -118,7 +118,7 @@ export default function SlideSmokeCanvas({ technique, running }: Props) {
 
     const anchor = anchorFor(technique.id);
     const nose = anchor.nose;
-    const out = anchor.mouth;
+    const out = anchor.outPort === 'nose' ? anchor.nostril : anchor.mouth;
     const outPort: OutPort = anchor.outPort === 'nose' ? 'nose' : 'mouth';
 
     const scale = canvas.width / 1024;
