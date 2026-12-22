@@ -1,0 +1,29 @@
+.app-carousel { position: relative; }
+.rem-bell {
+  position: absolute; top: 6px; right: 12px; width: 38px; height: 38px;
+  display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid rgba(26, 36, 48, 0.14); background: #fff; color: #1a2430; cursor: pointer;
+}
+.rem-backdrop {
+  position: fixed; inset: 0; z-index: 50; background: rgba(10, 20, 30, 0.5);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.rem-sheet {
+  width: 100%; max-width: 480px; max-height: 90dvh; overflow-y: auto; box-sizing: border-box;
+  background: #fff; color: #1a2430; border-radius: 20px 20px 0 0;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+}
+.rem-sheet h2 { margin: 0 0 6px; font-size: 1.15rem; }
+.rem-sheet p { margin: 0 0 12px; line-height: 1.45; color: #55657a; }
+.rem-slot { border: 1px solid #dde6ee; border-radius: 14px; padding: 12px; margin-bottom: 10px; display: grid; gap: 8px; }
+.rem-slot label { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+.rem-slot input { font: inherit; font-size: 1.15rem; padding: 6px 10px; border: 1px solid #c9d6e2; border-radius: 10px; background: #fff; color: inherit; }
+.rem-primary, .rem-secondary, .rem-close {
+  min-height: 44px; border-radius: 12px; font: inherit; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; text-decoration: none; box-sizing: border-box;
+}
+.rem-primary { background: #2f7f86; color: #fff; border: none; }
+.rem-secondary { background: #fff; color: #2f7f86; border: 2px solid #2f7f86; }
+.rem-disabled, .rem-secondary:disabled { opacity: 0.45; pointer-events: none; }
+.rem-note { font-size: 0.86rem; }
+.rem-close { width: 100%; border: none; background: #eef2f6; color: #1a2430; }

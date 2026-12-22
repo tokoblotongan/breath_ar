@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { Chime } from './chime';
 import { type Mood } from './cloudCrown';
 import InfoSheet from './InfoSheet';
+import ReminderButton from './ReminderButton';
 import { t } from './locales';
 import { canUse, setPro, usePro, useSlideFx, saveSlideFx } from './pro';
 import {
@@ -567,6 +568,7 @@ export default function App() {
     return (
       <div className="app app-carousel">
         <h1 className="carousel-title">Napas Jernih AR</h1>
+        <ReminderButton />
         <TechniqueCarousel
           activeId={selectedId}
           onActiveChange={handleActiveTechniqueChange}
