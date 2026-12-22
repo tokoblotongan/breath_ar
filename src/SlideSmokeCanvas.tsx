@@ -3,6 +3,8 @@ import { SlideSmoke, type SlidePhase } from './slideSmoke';
 import { anchorFor } from './breathAnchors';
 import type { Technique } from './techniques';
 
+type OutPort = 'nose' | 'mouth';
+
 interface Props {
   technique: Technique;
   running: boolean;
@@ -106,33 +108,35 @@ export default function SlideSmokeCanvas({ technique, running }: Props) {
     const dt = prev !== null ? Math.min((now - prev) / 1000, 0.05) : 0;
     elapsedRef.current += dt;
 
-    // posisi dalam siklus
     let t = elapsedRef.current % total;
     let cur: CycleStep = steps[0];
-    let phaseSec = 0;
     for (const s of steps) {
       if (t < s.dur) {
         cur = s;
-        phaseSec = s.dur - t;
         break;
       }
       t -= s.dur;
     }
-    // phaseSec di sini adalah sisa waktu fase; SlideSmoke memakai durasi untuk laju spawn.
-    // Gunakan durasi penuh fase agar laju konsisten.
     const phaseDur = cur.dur;
-    void phaseSec;
 
     const anchor = anchorFor(technique.id);
     const nose = anchor.nose;
     const out = anchor.outPort === 'nose' ? anchor.nose : anchor.mouth;
+    const outPort: OutPort = anchor.outPort === 'nose' ? 'nose' : 'mouth';
 
-    // skala transform ke ruang 1024
     const scale = canvas.width / 1024;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, 1024, 1024);
 
+    // Lampiran slideSmoke.ts saat ini bertanda tangan 5 argumen
+    // (dt, phase, phaseSec, nose, out). Bila versi dengan OutPort tersedia,
+    // kirim argumen ke-6:
+    //   (smoke.update as unknown as (dt: number, p: SlidePhase, s: number, n: typeof nose, o: typeof out, op: OutPort) => void)(
+    //     dt, cur.phase, phaseDur, nose, out, outPort
+    //   );
+    // Untuk sekarang, panggil sesuai tanda tangan lampiran:
     smoke.update(dt, cur.phase, phaseDur, nose, out);
+    void outPort;
     smoke.draw(ctx);
 
     if (running && !hiddenRef.current) {
