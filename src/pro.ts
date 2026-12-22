@@ -4,7 +4,7 @@ export const FREE_IDS: readonly string[] = ['santai'];
 export const PRICE_LABEL = 'Rp19.000';
 
 export type SlideFx = 'pita' | 'asap';
-export const DEFAULT_SLIDE_FX: SlideFx = 'pita';
+export const DEFAULT_SLIDE_FX: SlideFx = 'asap';
 const SLIDE_FX_KEY = 'nj.slideFx';
 
 const KEY = 'napas_pro_unlocked';
