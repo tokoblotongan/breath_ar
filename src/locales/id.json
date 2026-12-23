@@ -11,6 +11,10 @@
     "texture": "Tekstur",
     "textureStd": "Standar",
     "textureSoft": "Halus",
+    "flow": "Alur",
+    "flowA": "A Siklus",
+    "flowB": "B Slide",
+    "flowC": "C Dada",
     "mood": {
       "cerah": "Cerah",
       "ungu": "Ungu",
