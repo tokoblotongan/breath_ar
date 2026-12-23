@@ -26,13 +26,24 @@ import {
   type Technique,
 } from './techniques';
 import UnlockSheet from './UnlockSheet';
-import { useFaceTracking, type VisualStyle, type SmokeFx } from './useFaceTracking';
+import { useFaceTracking, type VisualStyle, type SmokeFx, type SmokeFlow } from './useFaceTracking';
 import { useTechniqueTimer, type BreathPhase } from './useTechniqueTimer';
 import WeekRow from './WeekRow';
 
 const MIN_DURATION_SEC = 20;
 const PRO_STORAGE_LAST = 'napas_last_technique';
 const SMOKE_FX_KEY = 'nj.smokeFx';
+const SMOKE_FLOW_KEY = 'nj.smokeFlow';
+
+function loadSmokeFlow(): SmokeFlow {
+  try {
+    const v = localStorage.getItem(SMOKE_FLOW_KEY);
+    if (v === 'slide' || v === 'dada') return v;
+  } catch {
+    // abaikan
+  }
+  return 'siklus';
+}
 
 type Screen = 'beranda' | 'sesi';
 type SessionStage =
@@ -221,6 +232,7 @@ export default function App() {
   const [theme, setTheme] = useState<SmokeTheme>(SMOKE_THEMES[0]);
   const [mood, setMood] = useState<Mood>('cerah');
   const [smokeFx, setSmokeFx] = useState<SmokeFx>(() => loadSmokeFx());
+  const [smokeFlow, setSmokeFlow] = useState<SmokeFlow>(() => loadSmokeFlow());
 
   const [showPoints, setShowPoints] = useState(false);
   const [chimeOn, setChimeOn] = useState(() => chimeRef.current!.isEnabled());
@@ -329,7 +341,8 @@ export default function App() {
     theme.colors,
     mood,
     smokeFx,
-    stopBreathTimer
+    stopBreathTimer,
+    debugModeRef.current ? smokeFlow : 'siklus'
   );
 
   clearSmokeRef.current = clearSmoke;
@@ -803,6 +816,19 @@ export default function App() {
         onMoodChange={setMood}
         smokeFx={smokeFx}
         onSmokeFxChange={handleSmokeFxChange}
+        smokeFlow={smokeFlow}
+        onSmokeFlowChange={
+          debugModeRef.current
+            ? (f: SmokeFlow) => {
+                setSmokeFlow(f);
+                try {
+                  localStorage.setItem(SMOKE_FLOW_KEY, f);
+                } catch {
+                  // abaikan
+                }
+              }
+            : undefined
+        }
       />
 
       {debugModeRef.current && (

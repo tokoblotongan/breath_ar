@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback, type RefObject } from 'react';
 import { BreathSmoke, type BreathInput } from './breathSmoke';
 import { BreathSmokeSoft } from './breathSmokeSoft';
+import { BreathSmokeFlow } from './breathSmokeFlow';
 import { CloudCrown, MOODS, type Mood } from './cloudCrown';
 import { StarBurst } from './stars';
 import type { BreathTimerRefData } from './useBreathTimer';
@@ -8,6 +9,7 @@ import type { WorkerRequest, WorkerResponse } from './vision.worker';
 
 export type VisualStyle = 'asap' | 'awan';
 export type SmokeFx = 'standar' | 'halus';
+export type SmokeFlow = 'siklus' | 'slide' | 'dada';
 export type FaceData = NonNullable<BreathInput['face']>;
 
 export interface LandmarkPoint {
@@ -37,7 +39,8 @@ export function useFaceTracking(
   themeColors: string[],
   mood: Mood,
   smokeFx: SmokeFx,
-  onStopTimer?: () => void
+  onStopTimer?: () => void,
+  smokeFlow: SmokeFlow = 'siklus'
 ) {
   const [debug, setDebug] = useState<TrackingDebug>({
     fps: 0,
@@ -65,6 +68,9 @@ export function useFaceTracking(
 
   const smokeFxRef = useRef<SmokeFx>(smokeFx);
   smokeFxRef.current = smokeFx;
+
+  const smokeFlowRef = useRef<SmokeFlow>(smokeFlow);
+  smokeFlowRef.current = smokeFlow;
 
   const mouthOpenRef = useRef(false);
   const showPointsRef = useRef(showPoints);
@@ -96,8 +102,13 @@ export function useFaceTracking(
     if (!smokeRef.current) {
       const isAwan = styleRef.current === 'awan';
       const colors = isAwan ? MOODS[moodRef.current].stream : themeColorsRef.current;
-      const smoke =
-        smokeFxRef.current === 'halus'
+      const soft = smokeFxRef.current === 'halus';
+      // Alur alternatif hanya berlaku untuk gaya Asap.
+      const flow = isAwan ? 'siklus' : smokeFlowRef.current;
+      const smoke: BreathSmoke =
+        flow !== 'siklus'
+          ? new BreathSmokeFlow(flow, soft, colors)
+          : soft
           ? new BreathSmokeSoft(colors)
           : new BreathSmoke(colors);
       smoke.hidePool = isAwan;
@@ -137,7 +148,15 @@ export function useFaceTracking(
       smokeRef.current = null;
     }
     // dibuat ulang lazily oleh getSmoke() pada frame berikutnya
-  }, [smokeFx]);
+  }, [smokeFx, smokeFlow]);
+
+  // Alur B/C hanya untuk gaya Asap: buat ulang bila gaya diganti saat alur itu aktif
+  useEffect(() => {
+    if (smokeFlowRef.current !== 'siklus') {
+      smokeRef.current?.clear();
+      smokeRef.current = null;
+    }
+  }, [style]);
 
   const getStars = useCallback(() => {
     if (!starsRef.current) {

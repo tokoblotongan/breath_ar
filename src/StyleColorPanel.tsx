@@ -1,7 +1,7 @@
 import { MOODS, type Mood } from './cloudCrown';
 import { t } from './locales';
 import { SMOKE_THEMES } from './techniques';
-import type { VisualStyle } from './useFaceTracking';
+import type { SmokeFlow, VisualStyle } from './useFaceTracking';
 
 export type SmokeFx = 'standar' | 'halus';
 
@@ -14,6 +14,9 @@ interface Props {
   onMoodChange: (id: Mood) => void;
   smokeFx: SmokeFx;
   onSmokeFxChange: (fx: SmokeFx) => void;
+  /** Uji banding alur asap; baris hanya tampil bila onSmokeFlowChange diberikan. */
+  smokeFlow?: SmokeFlow;
+  onSmokeFlowChange?: (f: SmokeFlow) => void;
 }
 
 interface ThemeOption {
@@ -79,6 +82,8 @@ export default function StyleColorPanel({
   onMoodChange,
   smokeFx,
   onSmokeFxChange,
+  smokeFlow,
+  onSmokeFlowChange,
 }: Props) {
   const isSmoke = smokeStyle === 'asap';
   const options = isSmoke ? smokeOptions() : moodOptions();
@@ -136,6 +141,32 @@ export default function StyleColorPanel({
             >
               {t('style.textureSoft')}
             </button>
+          </div>
+        </div>
+      )}
+
+      {isSmoke && onSmokeFlowChange && (
+        <div className="styleRow">
+          <span className="styleLabel">{t('style.flow')}</span>
+          <div className="segmented" role="radiogroup" aria-label={t('style.flow')}>
+            {(
+              [
+                ['siklus', t('style.flowA')],
+                ['slide', t('style.flowB')],
+                ['dada', t('style.flowC')],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={smokeFlow === id}
+                className={'seg-btn' + (smokeFlow === id ? ' seg-active' : '')}
+                onClick={() => onSmokeFlowChange(id)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
       )}
