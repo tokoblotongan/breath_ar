@@ -131,7 +131,7 @@ export class BreathSmokeFlow extends BreathSmoke {
       }
     } else if (input.phase === 'EXHALE') {
       const viaMouth = input.exit === 'mouth' || (input.exit === 'any' && input.mouthOpen);
-      this.owed += dt * (viaMouth ? 24 : 28);
+      this.owed += dt * (viaMouth ? 30 : 28);
       while (this.owed >= 1) {
         this.owed -= 1;
         if (this.list.length >= MAX) break;
@@ -141,12 +141,12 @@ export class BreathSmokeFlow extends BreathSmoke {
         p.side = side;
         p.toPool = dada;
         if (viaMouth) {
-          // Mulut: menyebar dan membesar ke arah layar.
-          const a = Math.random() * 6.28;
-          const s = W * rand(0.2, 0.8);
-          p.vx = Math.cos(a) * s;
-          p.vy = Math.sin(a) * s * 0.6 + W * (dada ? 0.45 : 0.22);
-          p.size0 = W * 0.1; p.size1 = W * rand(0.55, 0.85); p.peak = rand(0.14, 0.24);
+          // Mulut: satu kerucut tebal dan lebar ke bawah-depan, jelas beda dari dua aliran hidung.
+          const a = rand(-0.55, 0.55);
+          const sp = W * rand(0.9, 1.5);
+          p.vx = Math.sin(a) * sp;
+          p.vy = Math.cos(a) * sp * 0.85;
+          p.size0 = W * 0.16; p.size1 = W * rand(0.6, 0.85); p.peak = rand(0.45, 0.62);
         } else {
           // Hidung: dua aliran ke bawah, sedikit menyamping.
           const a = side * 0.4 + rand(-0.1, 0.1);
@@ -178,7 +178,7 @@ export class BreathSmokeFlow extends BreathSmoke {
         p.t += dt / p.dur;
         const drag = Math.exp(-1.3 * dt);
         p.vx *= drag; p.vy *= drag;
-        if (c && p.toPool && p.t > 0.2) {
+        if (c && p.toPool && p.t > 0.3) {
           const tx = c.x + p.ux * W * 0.5, ty = c.y + p.uy * W * 0.13;
           const k = 1 - Math.exp(-2.6 * dt);
           p.x += (tx - p.x) * k; p.y += (ty - p.y) * k;
