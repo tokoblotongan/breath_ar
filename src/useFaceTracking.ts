@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, useCallback, type RefObject } from 'react'
 import { BreathSmoke, type BreathInput } from './breathSmoke';
 import { BreathSmokeSoft } from './breathSmokeSoft';
 import { BreathSmokeFlow } from './breathSmokeFlow';
-import { CloudCrown, MOODS, type Mood } from './cloudCrown';
+import { BreathPulse } from './breathPulse';
+import type { Durations } from './techniques';
 import { StarBurst } from './stars';
 import type { BreathTimerRefData } from './useBreathTimer';
 import type { WorkerRequest, WorkerResponse } from './vision.worker';
@@ -37,10 +38,12 @@ export function useFaceTracking(
   showPoints: boolean,
   style: VisualStyle,
   themeColors: string[],
-  mood: Mood,
+  accent: string,
   smokeFx: SmokeFx,
   onStopTimer?: () => void,
-  smokeFlow: SmokeFlow = 'siklus'
+  smokeFlow: SmokeFlow = 'siklus',
+  cycle?: Durations,
+  glass = 0.55
 ) {
   const [debug, setDebug] = useState<TrackingDebug>({
     fps: 0,
@@ -53,7 +56,7 @@ export function useFaceTracking(
   });
 
   const smokeRef = useRef<BreathSmoke | null>(null);
-  const cloudRef = useRef<CloudCrown | null>(null);
+  const pulseRef = useRef<BreathPulse | null>(null);
   const starsRef = useRef<StarBurst | null>(null);
   const lastFaceRef = useRef<FaceData | null>(null);
 
@@ -63,8 +66,14 @@ export function useFaceTracking(
   const themeColorsRef = useRef<string[]>(themeColors);
   themeColorsRef.current = themeColors;
 
-  const moodRef = useRef<Mood>(mood);
-  moodRef.current = mood;
+  const accentRef = useRef(accent);
+  accentRef.current = accent;
+
+  const glassRef = useRef(glass);
+  glassRef.current = glass;
+
+  const cycleRef = useRef(cycle);
+  cycleRef.current = cycle;
 
   const smokeFxRef = useRef<SmokeFx>(smokeFx);
   smokeFxRef.current = smokeFx;
@@ -101,7 +110,7 @@ export function useFaceTracking(
   const getSmoke = useCallback(() => {
     if (!smokeRef.current) {
       const isAwan = styleRef.current === 'awan';
-      const colors = isAwan ? MOODS[moodRef.current].stream : themeColorsRef.current;
+      const colors = isAwan ? [accentRef.current, '#ffffff'] : themeColorsRef.current;
       const soft = smokeFxRef.current === 'halus';
       // Alur alternatif hanya berlaku untuk gaya Asap.
       const flow = isAwan ? 'siklus' : smokeFlowRef.current;
@@ -117,29 +126,29 @@ export function useFaceTracking(
     return smokeRef.current;
   }, []);
 
-  const getCloud = useCallback(() => {
-    if (!cloudRef.current) {
-      cloudRef.current = new CloudCrown(moodRef.current);
+  const getPulse = useCallback(() => {
+    if (!pulseRef.current) {
+      pulseRef.current = new BreathPulse(accentRef.current);
     }
-    return cloudRef.current;
+    return pulseRef.current;
   }, []);
 
   useEffect(() => {
     const smoke = smokeRef.current;
-    const cloud = cloudRef.current;
+    const pulse = pulseRef.current;
     if (style === 'awan') {
       if (smoke) {
         smoke.hidePool = true;
-        smoke.setTheme(MOODS[mood].stream);
+        smoke.setTheme([accent, '#ffffff']);
       }
-      cloud?.setMood(mood);
+      pulse?.setAccent(accent);
     } else {
       if (smoke) {
         smoke.hidePool = false;
         smoke.setTheme(themeColors);
       }
     }
-  }, [style, themeColors, mood]);
+  }, [style, themeColors, accent]);
 
   // Saat smokeFx berubah: clear instance lama, lalu buat baru dengan tema & hidePool aktif
   useEffect(() => {
@@ -207,13 +216,7 @@ export function useFaceTracking(
     smokeRef.current?.clear();
     starsRef.current?.clear();
     lastFaceRef.current = null;
-    cloudRef.current?.update(0, {
-      phase: 'IDLE',
-      phaseSec: 0,
-      face: null,
-      mouthOpen: false,
-      exit: 'any',
-    });
+    pulseRef.current?.reset();
 
     const canvas = canvasRef.current;
     if (canvas) {
@@ -326,11 +329,15 @@ export function useFaceTracking(
 
       const smoke = getSmoke();
       if (styleRef.current === 'awan') {
-        const cloud = getCloud();
+        const pulse = getPulse();
         smoke.hidePool = true;
-        cloud.update(dtDetik, input);
+        pulse.setFrame(W, H, canvas.clientWidth, canvas.clientHeight);
+        pulse.setAccent(accentRef.current);
+        pulse.setGlass(glassRef.current);
+        if (cycleRef.current) pulse.setCycle(cycleRef.current);
+        pulse.update(dtDetik, input);
         smoke.update(dtDetik, input);
-        cloud.draw(ctx);
+        pulse.draw(ctx);
         smoke.draw(ctx);
       } else {
         smoke.hidePool = false;
@@ -368,7 +375,7 @@ export function useFaceTracking(
         }
       }
     },
-    [canvasRef, videoRef, breathRef, getSmoke, getCloud]
+    [canvasRef, videoRef, breathRef, getSmoke, getPulse]
   );
 
   const updateDebug = useCallback((now: number) => {
@@ -481,7 +488,7 @@ export function useFaceTracking(
       await video.play();
 
       getSmoke();
-      getCloud();
+      getPulse();
 
       if (!workerRef.current) {
         const worker = new Worker(new URL('./vision.worker.ts', import.meta.url), {
@@ -544,7 +551,7 @@ export function useFaceTracking(
       stopCamera();
       return false;
     }
-  }, [videoRef, getSmoke, getCloud, loop, stopCamera]);
+  }, [videoRef, getSmoke, getPulse, loop, stopCamera]);
 
   useEffect(() => {
     return () => {

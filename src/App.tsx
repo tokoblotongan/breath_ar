@@ -1,7 +1,6 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import type { CSSProperties } from 'react';
 import { Chime } from './chime';
-import { type Mood } from './cloudCrown';
 import InfoSheet from './InfoSheet';
 import ReminderButton from './ReminderButton';
 import { t } from './locales';
@@ -33,6 +32,18 @@ import WeekRow from './WeekRow';
 const MIN_DURATION_SEC = 20;
 const PRO_STORAGE_LAST = 'napas_last_technique';
 const SMOKE_FX_KEY = 'nj.smokeFx';
+const GLASS_KEY = 'nj.glass';
+
+function loadGlass(): number {
+  try {
+    const raw = localStorage.getItem(GLASS_KEY);
+    const v = raw === null ? NaN : Number(raw);
+    if (v >= 0 && v <= 1) return v;
+  } catch {
+    // abaikan
+  }
+  return 0.55;
+}
 const SMOKE_FLOW_KEY = 'nj.smokeFlow';
 
 function loadSmokeFlow(): SmokeFlow {
@@ -230,7 +241,7 @@ export default function App() {
 
   const [style, setStyle] = useState<VisualStyle>('asap');
   const [theme, setTheme] = useState<SmokeTheme>(SMOKE_THEMES[0]);
-  const [mood, setMood] = useState<Mood>('cerah');
+  const [glass, setGlass] = useState(loadGlass);
   const [smokeFx, setSmokeFx] = useState<SmokeFx>(() => loadSmokeFx());
   const [smokeFlow, setSmokeFlow] = useState<SmokeFlow>(() => loadSmokeFlow());
 
@@ -339,11 +350,19 @@ export default function App() {
     showPoints,
     style,
     theme.colors,
-    mood,
+    selectedTech.accent,
     smokeFx,
     stopBreathTimer,
-    debugModeRef.current ? smokeFlow : 'siklus'
+    debugModeRef.current ? smokeFlow : 'siklus',
+    selectedTech.durations,
+    glass
   );
+
+  // Sentuh layar kamera: sembunyikan / tampilkan tulisan
+  const [hudHidden, setHudHidden] = useState(false);
+  useEffect(() => {
+    if (stage !== 'breathing') setHudHidden(false);
+  }, [stage]);
 
   clearSmokeRef.current = clearSmoke;
   triggerStarsRef.current = triggerStars;
@@ -679,7 +698,14 @@ export default function App() {
         <span className="session-tech-name">{selectedTech.name}</span>
       </div>
 
-      <div className="stage">
+      <div
+        className={'stage' + (hudHidden ? ' stage-bersih' : '')}
+        onClick={(e) => {
+          if (stage !== 'breathing') return;
+          if ((e.target as HTMLElement).closest('button')) return;
+          setHudHidden((v) => !v);
+        }}
+      >
         <div className="mirror">
           <video ref={videoRef} autoPlay playsInline muted className="video" />
           <canvas ref={canvasRef} className="canvas" />
@@ -734,6 +760,33 @@ export default function App() {
               <div className="hud-round-next">
                 Putaran {breath.round}/{breath.totalRounds} · {nextLabel}
               </div>
+            )}
+            {stage === 'countdown' && (
+              <div className="hud-round-next">
+                Sentuh layar untuk menyembunyikan tulisan
+              </div>
+            )}
+            {style === 'awan' && (stage === 'countdown' || stage === 'breathing') && (
+              <label className="hud-glass" onClick={(e) => e.stopPropagation()}>
+                <span>Samar</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={Math.round(glass * 100)}
+                  aria-label="Ketajaman kaca"
+                  onChange={(e) => {
+                    const v = Number(e.target.value) / 100;
+                    setGlass(v);
+                    try {
+                      localStorage.setItem(GLASS_KEY, String(v));
+                    } catch {
+                      // abaikan
+                    }
+                  }}
+                />
+                <span>Tajam</span>
+              </label>
             )}
             <div className="hud-warning">Berhenti jika pusing.</div>
           </div>
@@ -812,8 +865,6 @@ export default function App() {
           const found = SMOKE_THEMES.find((item) => item.id === id);
           if (found) setTheme(found);
         }}
-        mood={mood}
-        onMoodChange={setMood}
         smokeFx={smokeFx}
         onSmokeFxChange={handleSmokeFxChange}
         smokeFlow={smokeFlow}

@@ -1,4 +1,3 @@
-import { MOODS, type Mood } from './cloudCrown';
 import { t } from './locales';
 import { SMOKE_THEMES } from './techniques';
 import type { SmokeFlow, VisualStyle } from './useFaceTracking';
@@ -10,8 +9,6 @@ interface Props {
   onSmokeStyleChange: (s: VisualStyle) => void;
   smokeTheme: string;
   onSmokeThemeChange: (id: string) => void;
-  mood: Mood;
-  onMoodChange: (id: Mood) => void;
   smokeFx: SmokeFx;
   onSmokeFxChange: (fx: SmokeFx) => void;
   /** Uji banding alur asap; baris hanya tampil bila onSmokeFlowChange diberikan. */
@@ -24,10 +21,6 @@ interface ThemeOption {
   label: string;
   colors: string[];
   isWhite?: boolean;
-}
-
-function rgbCss(rgb: [number, number, number]): string {
-  return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
 }
 
 function smokeOptions(): ThemeOption[] {
@@ -51,22 +44,6 @@ function smokeOptions(): ThemeOption[] {
   });
 }
 
-function moodOptions(): ThemeOption[] {
-  const labelMap: Record<Mood, string> = {
-    cerah: t('style.mood.cerah'),
-    ungu: t('style.mood.ungu'),
-    biru: t('style.mood.biru'),
-  };
-  return (Object.keys(MOODS) as Mood[]).map((key) => {
-    const m = MOODS[key];
-    return {
-      id: key,
-      label: labelMap[key] ?? key,
-      colors: [rgbCss(m.aura), rgbCss(m.shade)],
-    };
-  });
-}
-
 function gradientFor(colors: string[]): string {
   if (colors.length === 1) return colors[0];
   if (colors.length === 2) return `linear-gradient(135deg, ${colors[0]}, ${colors[1]})`;
@@ -78,16 +55,14 @@ export default function StyleColorPanel({
   onSmokeStyleChange,
   smokeTheme,
   onSmokeThemeChange,
-  mood,
-  onMoodChange,
   smokeFx,
   onSmokeFxChange,
   smokeFlow,
   onSmokeFlowChange,
 }: Props) {
   const isSmoke = smokeStyle === 'asap';
-  const options = isSmoke ? smokeOptions() : moodOptions();
-  const activeId = isSmoke ? smokeTheme : mood;
+  const options = smokeOptions();
+  const activeId = smokeTheme;
   const active = options.find((o) => o.id === activeId) ?? options[0];
   const activeName = active?.label ?? '';
 
@@ -171,7 +146,8 @@ export default function StyleColorPanel({
         </div>
       )}
 
-      {/* Baris 2: Warna */}
+      {/* Baris 2: Warna (panel kaca mengikuti warna teknik) */}
+      {isSmoke && (
       <div className="styleRow">
         <span className="styleLabel">
           {t('style.color')}: {activeName}
@@ -187,10 +163,7 @@ export default function StyleColorPanel({
                 aria-checked={isActive}
                 aria-label={o.label}
                 className={'swatch-btn' + (isActive ? ' swatch-active' : '')}
-                onClick={() => {
-                  if (isSmoke) onSmokeThemeChange(o.id);
-                  else onMoodChange(o.id as Mood);
-                }}
+                onClick={() => onSmokeThemeChange(o.id)}
               >
                 <span
                   className={'swatch-dot' + (o.isWhite ? ' swatch-white' : '')}
@@ -201,6 +174,7 @@ export default function StyleColorPanel({
           })}
         </div>
       </div>
+      )}
     </section>
   );
 }

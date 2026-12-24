@@ -1261,3 +1261,47 @@ body {
     animation-timing-function: ease-in-out !important;
   }
 }
+
+/* Sentuh layar saat sesi: tulisan memudar, peringatan tetap terlihat */
+.hud-top-inner,
+.hud-top-gradient,
+.hud-mute-btn,
+.hud-round-next {
+  transition: opacity 0.5s ease;
+}
+
+.stage-bersih .hud-top-inner,
+.stage-bersih .hud-top-gradient,
+.stage-bersih .hud-mute-btn,
+.stage-bersih .hud-round-next {
+  opacity: 0;
+}
+
+.stage-bersih .hud-mute-btn {
+  pointer-events: none;
+}
+
+/* Geseran ketajaman panel kaca */
+.hud-glass {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 260px);
+  min-height: 34px;
+  color: #ffffff;
+  font-size: 12px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  pointer-events: auto;
+  transition: opacity 0.5s ease;
+}
+
+.hud-glass input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent, #4a90e2);
+}
+
+.stage-bersih .hud-glass {
+  opacity: 0;
+  pointer-events: none;
+}
