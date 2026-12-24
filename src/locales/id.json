@@ -2,7 +2,7 @@
   "style": {
     "label": "Gaya",
     "smoke": "Asap",
-    "cloud": "Awan",
+    "cloud": "Kaca",
     "color": "Warna",
     "white": "Putih",
     "blue": "Biru",
@@ -55,7 +55,7 @@
     "close": "Mengerti",
     "featureList": [
       "Ilustrasi napas dan isyarat suara (opsional)",
-      "Efek asap/awan di kamera",
+      "Efek asap dan panel kaca di kamera",
       "Progres dan riwayat sesi tersimpan di perangkat"
     ],
     "safetyCommon": [
