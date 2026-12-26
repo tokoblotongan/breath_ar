@@ -1305,3 +1305,16 @@ body {
   opacity: 0;
   pointer-events: none;
 }
+
+.bawah-kaca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.bawah-kaca .hud-round-next,
+.bawah-kaca .hud-glass {
+  color: var(--text, #1f3a5f);
+  text-shadow: none;
+}

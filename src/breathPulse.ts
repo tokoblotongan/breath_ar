@@ -103,7 +103,7 @@ export class BreathPulse {
 
     const viewLeft = (this.frameW - this.viewW) / 2;
     const viewBottom = (this.frameH + this.viewH) / 2;
-    const limit = viewBottom - this.viewH * 0.22; // sisakan tempat peringatan dan geseran
+    const limit = viewBottom - this.viewH * 0.09;
 
     let w = Math.min(this.viewW * 0.88, Math.max(face.width * 1.9, this.viewW * 0.6));
     let top = face.chin.y + face.width * 0.45;
@@ -113,7 +113,9 @@ export class BreathPulse {
       top = Math.min(top, limit - w * 0.5);
     }
     const tx = clamp(face.chin.x, viewLeft + w / 2, viewLeft + this.viewW - w / 2);
-    const ty = top + w * 0.25; // titik tengah panel
+    // turunkan setengah tinggi panel, tetap di atas tulisan peringatan
+    const h = w * 0.5;
+    const ty = Math.min(top + h * 0.5, limit - h) + h / 2;
 
     let dx = face.noseL.x - face.noseR.x;
     let dy = face.noseL.y - face.noseR.y;
