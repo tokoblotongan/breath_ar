@@ -1,7 +1,7 @@
 // Pengingat latihan lewat aplikasi kalender HP (tanpa server, tanpa Notification API).
 export const REMINDER_KEY = 'nj.reminders';
 export const DEFAULT_TIMES: [string, string] = ['07:00', '21:00'];
-const APP_URL = 'https://breathar.vercel.app/';
+const APP_URL = 'https://breath-ar.napasjernih.workers.dev/';
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export function isTime(v: unknown): v is string {

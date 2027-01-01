@@ -3,12 +3,20 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {siapkanMediapipe} from './scripts/siapkan-mediapipe.mjs';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      // Mesin dan model pelacakan wajah dilayani dari domain sendiri (mode offline).
+      {
+        name: 'siapkan-mediapipe',
+        async buildStart() {
+          await siapkanMediapipe(__dirname);
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

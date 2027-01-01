@@ -1,9 +1,8 @@
 import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
 
-const VERSION = '1.2.0';
-const WASM_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSION}/wasm`;
-const FACE_MODEL =
-  'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+// Dilayani dari domain sendiri agar bisa disimpan untuk mode offline.
+const WASM_URL = new URL('/mediapipe/wasm', self.location.origin).href;
+const FACE_MODEL = new URL('/models/face_landmarker.task', self.location.origin).href;
 
 const WANTED = [10, 152, 234, 454, 98, 327, 13, 14, 61, 291];
 
