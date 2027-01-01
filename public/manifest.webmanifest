@@ -1,7 +1,7 @@
 {
-  "name": "Napas Jernih AR",
+  "name": "Napas Jernih",
   "short_name": "Napas Jernih",
-  "description": "Latihan pernapasan dengan asap AR lewat kamera selfie.",
+  "description": "Lihat aliran napasmu, lewat hidung atau mulut.",
   "lang": "id",
   "start_url": "/",
   "scope": "/",

@@ -58,7 +58,7 @@ export function buildICS(time: string, slot: number, title: string, body: string
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Napas Jernih AR//ID',
+    'PRODID:-//Napas Jernih//ID',
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
     `UID:napas-jernih-${slot}@breathar.vercel.app`,

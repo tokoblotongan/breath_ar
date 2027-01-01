@@ -2,6 +2,7 @@ import { useRef, useState, useCallback, useEffect } from 'react';
 import type { CSSProperties } from 'react';
 import { Chime } from './chime';
 import InfoSheet from './InfoSheet';
+import PetunjukAliran, { petunjukSudahDilihat, tandaiPetunjukDilihat } from './PetunjukAliran';
 import ReminderButton from './ReminderButton';
 import { changeLang, lang, t, tx } from './locales';
 import { canUse, setPro, usePro, useSlideFx, saveSlideFx } from './pro';
@@ -358,6 +359,12 @@ export default function App() {
     glass
   );
 
+  // Petunjuk hidung/mulut: sampai pengguna pernah melewati satu putaran
+  const [petunjukLama] = useState(petunjukSudahDilihat);
+  useEffect(() => {
+    if (breath.running && breath.round >= 2) tandaiPetunjukDilihat();
+  }, [breath.running, breath.round]);
+
   // Sentuh layar kamera: sembunyikan / tampilkan tulisan
   const [hudHidden, setHudHidden] = useState(false);
   useEffect(() => {
@@ -599,7 +606,10 @@ export default function App() {
   if (screen === 'beranda') {
     return (
       <div className="app app-carousel">
-        <h1 className="carousel-title">Napas Jernih AR</h1>
+        <h1 className="carousel-title">Napas Jernih</h1>
+        <p className="semboyan">
+          {tx('Lihat aliran napasmu, lewat hidung atau mulut.', 'See your breath flow, through your nose or mouth.')}
+        </p>
         <ReminderButton />
         <button
           type="button"
@@ -771,6 +781,9 @@ export default function App() {
           </div>
 
           <div className="hud-bottom">
+            {!petunjukLama &&
+              selectedTech.exit === 'any' &&
+              (stage === 'countdown' || (stage === 'breathing' && breath.round === 1)) && <PetunjukAliran />}
             {stage === 'breathing' && (
               <div className="hud-round-next">
                 {tx('Putaran', 'Round')} {breath.round}/{breath.totalRounds} · {nextLabel}

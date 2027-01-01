@@ -1351,3 +1351,41 @@ body {
   font-weight: 700;
   cursor: pointer;
 }
+
+/* Semboyan di bawah judul beranda */
+.semboyan {
+  margin: 6px auto 0;
+  padding: 0 16px;
+  max-width: 340px;
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: #3d4b5c;
+}
+
+/* Petunjuk bergambar: hidung atau mulut */
+.petunjuk-aliran {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 10px 8px;
+  color: #fff;
+}
+.petunjuk-aliran > div {
+  flex: 1;
+  max-width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: rgba(12, 24, 40, 0.62);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+.stage-bersih .petunjuk-aliran {
+  opacity: 0;
+}

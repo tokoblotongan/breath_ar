@@ -1,7 +1,7 @@
 {
   "style": {
     "label": "Gaya",
-    "smoke": "Asap",
+    "smoke": "Aliran",
     "cloud": "Kaca",
     "color": "Warna",
     "white": "Putih",
@@ -24,7 +24,7 @@
   "debug": {
     "slideFx": "Animasi slide",
     "slidePita": "Pita",
-    "slideAsap": "Asap"
+    "slideAsap": "Aliran"
   },
   "pro": {
     "unlockButton": "Buka Semua Teknik",
@@ -55,7 +55,7 @@
     "close": "Mengerti",
     "featureList": [
       "Ilustrasi napas dan isyarat suara (opsional)",
-      "Efek asap dan panel kaca di kamera",
+      "Efek aliran napas dan panel kaca di kamera",
       "Progres dan riwayat sesi tersimpan di perangkat"
     ],
     "safetyCommon": [

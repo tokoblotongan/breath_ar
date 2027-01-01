@@ -1,7 +1,7 @@
 {
   "style": {
     "label": "Style",
-    "smoke": "Smoke",
+    "smoke": "Flow",
     "cloud": "Glass",
     "color": "Color",
     "white": "White",
@@ -24,7 +24,7 @@
   "debug": {
     "slideFx": "Slide animation",
     "slidePita": "Ribbon",
-    "slideAsap": "Smoke"
+    "slideAsap": "Flow"
   },
   "pro": {
     "unlockButton": "Unlock All",
@@ -55,7 +55,7 @@
     "close": "Got it",
     "featureList": [
       "Breathing illustration and sound cues (optional)",
-      "Smoke and glass panel effects on camera",
+      "Breath flow and glass panel effects on camera",
       "Progress and session history saved on your device"
     ],
     "safetyCommon": [
