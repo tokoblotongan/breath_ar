@@ -637,6 +637,10 @@ export default function App() {
             </div>
           </div>
         )}
+        <p className="catatan-privasi">
+          Gambar kamera diolah di perangkat Anda. Dengan memulai sesi, Anda menyetujui{' '}
+          <a href="/privasi.html">Kebijakan Privasi</a>.
+        </p>
         <UnlockSheet open={unlockOpen} onClose={() => setUnlockOpen(false)} />
         <InfoSheet
           open={infoId !== null}

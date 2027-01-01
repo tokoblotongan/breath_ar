@@ -1318,3 +1318,19 @@ body {
   color: var(--text, #1f3a5f);
   text-shadow: none;
 }
+
+/* Catatan privasi di beranda */
+.catatan-privasi {
+  margin: 12px auto 16px;
+  padding: 0 16px;
+  max-width: 420px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #5b6b85;
+}
+
+.catatan-privasi a {
+  color: inherit;
+  font-weight: 600;
+}

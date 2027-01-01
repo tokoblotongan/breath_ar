@@ -1,11 +1,12 @@
 // Service worker Napas Jernih AR: aplikasi bisa dibuka tanpa internet setelah
 // kunjungan pertama yang berhasil. Naikkan VERSION bila isi daftar PRECACHE berubah.
-const VERSION = 'nj-v1';
+const VERSION = 'nj-v2';
 const CACHE = VERSION;
 
 const PRECACHE = [
   '/',
   '/manifest.webmanifest',
+  '/privasi.html',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/illustrations/santai.webp',
@@ -64,17 +65,24 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname === '/sw.js') return;
 
   // Halaman: coba jaringan dulu (agar versi baru terambil), lalu cadangan dari cache.
+  // Hanya halaman utama yang disimpan sebagai '/', halaman lain disimpan per alamat.
   if (req.mode === 'navigate') {
+    const key = url.pathname === '/' ? '/' : url.pathname;
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) {
+          if (res.ok && !res.redirected) {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put('/', copy));
+            caches.open(CACHE).then((c) => c.put(key, copy));
           }
           return res;
         })
-        .catch(() => caches.match('/', { ignoreSearch: true }).then((r) => r || Response.error()))
+        .catch(async () => {
+          const hit = await caches.match(key, { ignoreSearch: true, ignoreVary: true });
+          // Salinan hasil pengalihan tidak boleh dipakai untuk membuka halaman.
+          if (hit && !hit.redirected) return hit;
+          return (await caches.match('/', { ignoreSearch: true })) || Response.error();
+        })
     );
     return;
   }
