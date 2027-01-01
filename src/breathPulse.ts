@@ -3,6 +3,7 @@
 // Tanpa filter/blur supaya tetap ringan.
 import type { BreathInput, Phase } from './breathSmoke';
 import type { Durations } from './techniques';
+import { tx } from './locales';
 
 const SAMPLES = 72;
 const ease = (p: number) => 0.5 - Math.cos(Math.PI * Math.min(1, Math.max(0, p))) / 2;
@@ -260,10 +261,10 @@ export class BreathPulse {
 
     // ---- pembatas dan label fase ----
     const parts: [Phase, string, number][] = [
-      ['INHALE', 'TARIK', c.INHALE],
-      ['HOLD_IN', 'TAHAN', c.HOLD_IN],
-      ['EXHALE', 'HEMBUS', c.EXHALE],
-      ['HOLD_OUT', 'TAHAN', c.HOLD_OUT],
+      ['INHALE', tx('TARIK', 'IN'), c.INHALE],
+      ['HOLD_IN', tx('TAHAN', 'HOLD'), c.HOLD_IN],
+      ['EXHALE', tx('HEMBUS', 'OUT'), c.EXHALE],
+      ['HOLD_OUT', tx('TAHAN', 'HOLD'), c.HOLD_OUT],
     ];
     const used = parts.filter((p) => p[2] > 0);
     // lebar kolom label sama rata agar tidak bertumpuk

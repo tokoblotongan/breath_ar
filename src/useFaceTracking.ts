@@ -3,6 +3,7 @@ import { BreathSmoke, type BreathInput } from './breathSmoke';
 import { BreathSmokeSoft } from './breathSmokeSoft';
 import { BreathSmokeFlow } from './breathSmokeFlow';
 import { BreathPulse } from './breathPulse';
+import { tx } from './locales';
 import type { Durations } from './techniques';
 import { StarBurst } from './stars';
 import type { BreathTimerRefData } from './useBreathTimer';
@@ -483,7 +484,7 @@ export function useFaceTracking(
       });
       streamRef.current = stream;
       const video = videoRef.current;
-      if (!video) throw new Error('Elemen video tidak ditemukan');
+      if (!video) throw new Error(tx('Elemen video tidak ditemukan', 'Video element not found'));
       video.srcObject = stream;
       await video.play();
 
@@ -496,7 +497,7 @@ export function useFaceTracking(
         });
         workerRef.current = worker;
         worker.onerror = (err) => {
-          const msg = err.message || 'Error pada Web Worker pelacakan wajah.';
+          const msg = err.message || tx('Error pada Web Worker pelacakan wajah.', 'Face tracking worker error.');
           workerErrorRef.current = msg;
           busyRef.current = false;
           setDebug((d) => ({ ...d, error: msg }));
@@ -538,11 +539,11 @@ export function useFaceTracking(
       return true;
     } catch (err) {
       const e = err as Error;
-      let msg = 'Gagal memulai kamera.';
+      let msg = tx('Gagal memulai kamera.', 'Could not start the camera.');
       if (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError') {
-        msg = 'Izin kamera ditolak. Mohon izinkan akses kamera.';
+        msg = tx('Izin kamera ditolak. Mohon izinkan akses kamera.', 'Camera permission denied. Please allow camera access.');
       } else if (e.name === 'NotFoundError') {
-        msg = 'Kamera tidak ditemukan.';
+        msg = tx('Kamera tidak ditemukan.', 'No camera found.');
       } else if (e.message) {
         msg = `Error: ${e.message}`;
       }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import id from './locales/id.json';
+import { tObj } from './locales';
 import { PRICE_LABEL, startPurchase } from './pro';
 
 interface Props {
@@ -7,7 +7,9 @@ interface Props {
   onClose: () => void;
 }
 
-const t = id.pro;
+const t = tObj<{
+  title: string; priceNote: string; buy: string; later: string; notAvailable: string; items: string[];
+}>('pro')!;
 
 export default function UnlockSheet({ open, onClose }: Props) {
   const sheetRef = useRef<HTMLDivElement | null>(null);

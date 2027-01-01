@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { tx } from './locales';
 
 export type IconPhase = 'INHALE' | 'HOLD_IN' | 'EXHALE' | 'HOLD_OUT';
 export type IconExit = 'mouth' | 'nose' | 'any';
@@ -65,9 +66,9 @@ export default function PhaseIcon({
       viewBox="0 0 340 300"
       role="img"
       aria-label={
-        phase === 'INHALE' ? 'Tarik napas lewat hidung'
-        : phase === 'EXHALE' ? (fromNose ? 'Hembuskan lewat hidung' : 'Hembuskan lewat mulut')
-        : phase === 'HOLD_IN' ? 'Tahan napas' : 'Tahan, paru kosong'
+        phase === 'INHALE' ? tx('Tarik napas lewat hidung', 'Breathe in through the nose')
+        : phase === 'EXHALE' ? (fromNose ? tx('Hembuskan lewat hidung', 'Breathe out through the nose') : tx('Hembuskan lewat mulut', 'Breathe out through the mouth'))
+        : phase === 'HOLD_IN' ? tx('Tahan napas', 'Hold your breath') : tx('Tahan, paru kosong', 'Hold, lungs empty')
       }
       className={className}
       style={{ width: '100%', height: 'auto', display: 'block', ...style }}

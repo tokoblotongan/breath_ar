@@ -1,3 +1,5 @@
+import { tx } from './locales';
+
 export type Exit = 'mouth' | 'nose' | 'any';
 
 export interface Durations {
@@ -26,14 +28,14 @@ export interface Technique {
 export const TECHNIQUES: Technique[] = [
   {
     id: 'santai',
-    name: 'Santai',
+    name: tx('Santai', 'Relax'),
     pattern: '4-2-6',
-    tagline: 'Rileks & sebelum tidur',
-    context: 'Rileks, cocok malam hari',
+    tagline: tx('Rileks & sebelum tidur', 'Unwind & before sleep'),
+    context: tx('Rileks, cocok malam hari', 'Relaxing, good at night'),
     accent: '#4A90E2',
     hue: 0,
     bg: '#EAF3FF',
-    tip: 'Tarik pelan lewat hidung, hembus lebih panjang.',
+    tip: tx('Tarik pelan lewat hidung, hembus lebih panjang.', 'Breathe in gently through your nose, out for longer.'),
     image: '/illustrations/santai.webp',
     rounds: 5,
     exit: 'any',
@@ -41,14 +43,14 @@ export const TECHNIQUES: Technique[] = [
   },
   {
     id: 'kotak',
-    name: 'Kotak',
+    name: tx('Kotak', 'Box'),
     pattern: '4-4-4-4',
-    tagline: 'Fokus & reset saat tegang',
-    context: 'Reset saat tegang',
+    tagline: tx('Fokus & reset saat tegang', 'Focus & reset when tense'),
+    context: tx('Reset saat tegang', 'Reset when tense'),
     accent: '#5B9A8B',
     hue: 90,
     bg: '#ECF6F3',
-    tip: 'Jaga ritme tetap rata di keempat fase.',
+    tip: tx('Jaga ritme tetap rata di keempat fase.', 'Keep all four phases even.'),
     image: '/illustrations/kotak.webp',
     rounds: 5,
     exit: 'any',
@@ -58,12 +60,12 @@ export const TECHNIQUES: Technique[] = [
     id: '4-7-8',
     name: '4-7-8',
     pattern: '4-7-8',
-    tagline: 'Persiapan tidur (pemula bertahap)',
-    context: 'Santai malam hari, pemula bertahap',
+    tagline: tx('Persiapan tidur (pemula bertahap)', 'Sleep prep (ease into it)'),
+    context: tx('Santai malam hari, pemula bertahap', 'Evening calm, ease into it'),
     accent: '#7B61FF',
     hue: 50,
     bg: '#F2EEFF',
-    tip: 'Mulai dengan 2–3 putaran dulu.',
+    tip: tx('Mulai dengan 2–3 putaran dulu.', 'Start with just 2–3 rounds.'),
     image: '/illustrations/4-7-8.webp',
     rounds: 4,
     exit: 'mouth',
@@ -71,14 +73,14 @@ export const TECHNIQUES: Technique[] = [
   },
   {
     id: 'bibir-mengerucut',
-    name: 'Bibir Mengerucut',
+    name: tx('Bibir Mengerucut', 'Pursed Lips'),
     pattern: '2-4',
-    tagline: 'Hembus panjang & ringan',
-    context: 'Hembus panjang & ringan',
+    tagline: tx('Hembus panjang & ringan', 'Long, light exhale'),
+    context: tx('Hembus panjang & ringan', 'Long, light exhale'),
     accent: '#F28C5E',
     hue: 150,
     bg: '#FFF3EC',
-    tip: 'Hembus seperti meniup lilin, jangan dipaksa.',
+    tip: tx('Hembus seperti meniup lilin, jangan dipaksa.', 'Blow as if at a candle, without forcing.'),
     image: '/illustrations/bibir-mengerucut.webp',
     rounds: 5,
     exit: 'mouth',
@@ -86,14 +88,14 @@ export const TECHNIQUES: Technique[] = [
   },
   {
     id: 'seimbang',
-    name: 'Seimbang',
+    name: tx('Seimbang', 'Balanced'),
     pattern: '5-5',
-    tagline: 'Fokus & menenangkan pikiran',
-    context: 'Tenang & teratur',
+    tagline: tx('Fokus & menenangkan pikiran', 'Focus & quiet the mind'),
+    context: tx('Tenang & teratur', 'Calm & regular'),
     accent: '#38B2AC',
     hue: 120,
     bg: '#E6F7F6',
-    tip: 'Tarik dan hembus sama panjang, nyaman saja.',
+    tip: tx('Tarik dan hembus sama panjang, nyaman saja.', 'Equal breaths in and out, stay comfortable.'),
     image: '/illustrations/seimbang.webp',
     rounds: 5,
     exit: 'any',
@@ -102,9 +104,9 @@ export const TECHNIQUES: Technique[] = [
 ];
 
 export function exitLabel(exit: Exit): string {
-  if (exit === 'mouth') return 'mulut';
-  if (exit === 'nose') return 'hidung';
-  return 'mulut atau hidung';
+  if (exit === 'mouth') return tx('mulut', 'mouth');
+  if (exit === 'nose') return tx('hidung', 'nose');
+  return tx('mulut atau hidung', 'mouth or nose');
 }
 
 export function techniqueById(id: string): Technique {

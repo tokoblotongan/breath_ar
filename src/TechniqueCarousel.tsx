@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import BreathingArt from './BreathingArt';
-import { t } from './locales';
+import { t, tx } from './locales';
 import { canUse, usePro } from './pro';
 import { patternFromDurations, TECHNIQUES } from './techniques';
 
@@ -15,11 +15,11 @@ interface Props {
 function phaseSummary(tech: (typeof TECHNIQUES)[number]): string {
   const d = tech.durations;
   const parts: string[] = [];
-  if (d.INHALE > 0) parts.push(`Tarik ${d.INHALE}`);
-  if (d.HOLD_IN > 0) parts.push(`Tahan ${d.HOLD_IN}`);
-  if (d.EXHALE > 0) parts.push(`Hembus ${d.EXHALE}`);
-  if (d.HOLD_OUT > 0) parts.push(`Tahan ${d.HOLD_OUT}`);
-  return `${parts.join(' → ')} dtk`;
+  if (d.INHALE > 0) parts.push(`${tx('Tarik', 'In')} ${d.INHALE}`);
+  if (d.HOLD_IN > 0) parts.push(`${tx('Tahan', 'Hold')} ${d.HOLD_IN}`);
+  if (d.EXHALE > 0) parts.push(`${tx('Hembus', 'Out')} ${d.EXHALE}`);
+  if (d.HOLD_OUT > 0) parts.push(`${tx('Tahan', 'Hold')} ${d.HOLD_OUT}`);
+  return `${parts.join(' → ')} ${tx('dtk', 'sec')}`;
 }
 
 function LockIcon() {
@@ -179,7 +179,7 @@ export default function TechniqueCarousel({
                     style={{ background: tItem.accent }}
                     onClick={() => onStart(tItem.id)}
                   >
-                    Mulai
+                    {tx('Mulai', 'Start')}
                   </button>
                 )}
 
@@ -202,7 +202,7 @@ export default function TechniqueCarousel({
         })}
       </div>
 
-      <div className="carousel-dots" role="tablist" aria-label="Pilih teknik">
+      <div className="carousel-dots" role="tablist" aria-label={tx('Pilih teknik', 'Choose technique')}>
         {TECHNIQUES.map((t, i) => (
           <button
             key={t.id}
@@ -219,7 +219,7 @@ export default function TechniqueCarousel({
         ))}
       </div>
 
-      <div className="carousel-warning">Berhenti jika pusing.</div>
+      <div className="carousel-warning">{tx('Berhenti jika pusing.', 'Stop if you feel dizzy.')}</div>
     </div>
   );
 }

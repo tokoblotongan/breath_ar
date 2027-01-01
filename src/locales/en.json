@@ -1,0 +1,211 @@
+{
+  "style": {
+    "label": "Style",
+    "smoke": "Smoke",
+    "cloud": "Glass",
+    "color": "Color",
+    "white": "White",
+    "blue": "Blue",
+    "gold": "Gold",
+    "aurora": "Aurora",
+    "texture": "Texture",
+    "textureStd": "Standard",
+    "textureSoft": "Soft",
+    "flow": "Flow",
+    "flowA": "A Cycle",
+    "flowB": "B Slide",
+    "flowC": "C Chest",
+    "mood": {
+      "cerah": "Bright",
+      "ungu": "Purple",
+      "biru": "Blue"
+    }
+  },
+  "debug": {
+    "slideFx": "Slide animation",
+    "slidePita": "Ribbon",
+    "slideAsap": "Smoke"
+  },
+  "pro": {
+    "unlockButton": "Unlock All",
+    "title": "Unlock all techniques",
+    "priceNote": "One-time payment, no monthly subscription.",
+    "buy": "Unlock Now",
+    "later": "Maybe later",
+    "notAvailable": "Payment is coming soon.",
+    "items": [
+      "4 extra techniques: Box, 4-7-8, Pursed Lips, Balanced",
+      "All new techniques added later"
+    ]
+  },
+  "chime": {
+    "on": "Turn cue sounds off",
+    "off": "Turn cue sounds on"
+  },
+  "aria": {
+    "info": "Breathing technique info"
+  },
+  "info": {
+    "button": "Info",
+    "title": "Info",
+    "how": "How to do it",
+    "benefits": "Main benefits",
+    "safety": "Safety notes",
+    "features": "Features for this technique",
+    "close": "Got it",
+    "featureList": [
+      "Breathing illustration and sound cues (optional)",
+      "Smoke and glass panel effects on camera",
+      "Progress and session history saved on your device"
+    ],
+    "safetyCommon": [
+      "This is a short relaxation aid, not a substitute for medical care.",
+      "Stop if you feel dizzy, light-headed, nauseous, tingling, or uncomfortably short of breath.",
+      "Do not practise while driving or operating machinery.",
+      "Ask a doctor first if you are pregnant or have a history of heart, lung or asthma conditions, uncontrolled high blood pressure, chest pain, or frequent severe anxiety."
+    ]
+  },
+  "reminder": {
+    "title": "Practice reminder",
+    "intro": "Choose up to two practice times, then add them to your phone calendar. They repeat daily.",
+    "slot": "Time {n}",
+    "google": "Add to Google Calendar",
+    "file": "Download calendar file (.ics)",
+    "note": "The reminder comes from your phone's calendar app, not from this app. When the calendar page opens, tap Save and set the notification to the start time of the event. Edit or delete it in your calendar.",
+    "close": "Close",
+    "eventTitle": "Napas Jernih: time to breathe",
+    "eventBody": "Time for 3 minutes of calm breathing."
+  },
+  "technique": {
+    "santai": {
+      "info": {
+        "intro": "A rhythmic pattern: breathe in for 4 seconds, hold for 2, then breathe out slowly for 6. An exhale longer than the inhale helps you feel calmer.",
+        "steps": [
+          "Sit upright and relaxed or lie down, and loosen your shoulders and jaw.",
+          "Breathe in (4 seconds): slowly through your nose until your belly rises, not only your chest.",
+          "Hold (2 seconds): pause briefly without locking your throat.",
+          "Breathe out (6 seconds): slowly through your mouth, or your nose in public, until your belly falls.",
+          "Repeat for 5–8 rounds, or a few minutes, until you feel more relaxed."
+        ],
+        "benefits": [
+          {
+            "title": "Helps you relax",
+            "text": "An exhale longer than the inhale helps the body feel calmer and eases tension."
+          },
+          {
+            "title": "Beginner friendly",
+            "text": "The hold is only 2 seconds, so it feels lighter than 4-7-8."
+          }
+        ],
+        "safety": []
+      }
+    },
+    "kotak": {
+      "info": {
+        "intro": "Every phase lasts the same (4-4-4-4), often called Box Breathing. Useful for getting your focus back when your mind feels full.",
+        "steps": [
+          "Sit upright with your feet on the floor or lie down, and relax your shoulders.",
+          "Breathe in (4 seconds): slowly through your nose until your belly rises.",
+          "Hold (4 seconds): calmly, without locking your throat.",
+          "Breathe out (4 seconds): slowly and steadily through nose or mouth until empty.",
+          "Hold (4 seconds): pause with empty lungs before the next breath.",
+          "Repeat for 4–6 rounds, or a few minutes, until your breathing feels steadier."
+        ],
+        "benefits": [
+          {
+            "title": "Helps you focus",
+            "text": "The even count helps move attention away from scattered thoughts. Handy before a presentation, an exam, or under pressure."
+          },
+          {
+            "title": "Steady rhythm",
+            "text": "Slow, controlled breathing helps you feel more stable and calm."
+          }
+        ],
+        "safety": [
+          "If 4 seconds feels hard at first, stop and try Relax first.",
+          "Do not practise in water."
+        ]
+      }
+    },
+    "4-7-8": {
+      "info": {
+        "intro": "Breathe in for 4 seconds, hold for 7, breathe out slowly for 8. An exhale twice as long as the inhale helps you wind down before sleep.",
+        "steps": [
+          "Sit upright or lie down comfortably, and close your eyes.",
+          "Breathe out slowly through your mouth until empty.",
+          "Breathe in (4 seconds): close your mouth and inhale gently through your nose until your belly rises.",
+          "Hold (7 seconds): stay calm, without locking your throat.",
+          "Breathe out (8 seconds): slowly and fully through your mouth until your belly falls.",
+          "Repeat. Beginners need only 2–4 rounds per session."
+        ],
+        "benefits": [
+          {
+            "title": "Helps you get ready for sleep",
+            "text": "The long exhale helps the body relax and the mind settle before bed."
+          },
+          {
+            "title": "Shifts restless thoughts",
+            "text": "Focusing on the count helps a busy mind and tight muscles ease."
+          }
+        ],
+        "safety": [
+          "A 7-second hold is fairly long. Beginners start with 2–3 rounds, at most 4 per session.",
+          "Stop at once if you feel light-headed or dizzy.",
+          "Do not practise in water."
+        ]
+      }
+    },
+    "bibir-mengerucut": {
+      "info": {
+        "intro": "A light pattern with no breath holding: in for 2 seconds, out slowly for 4. Breathe out with lips slightly pursed, as if gently blowing a candle.",
+        "steps": [
+          "Sit with relaxed shoulders, or lie down comfortably.",
+          "Breathe in (2 seconds): gently through your nose, not too much, until your belly rises lightly.",
+          "No hold: go straight into the exhale.",
+          "Breathe out (4 seconds): slowly and evenly through pursed lips until your belly falls.",
+          "Repeat 6–10 rounds, about 1–2 minutes, until your breathing feels steadier."
+        ],
+        "benefits": [
+          {
+            "title": "Easy for beginners",
+            "text": "With no breath holding, it usually feels more comfortable when you are nervous or your breath feels short."
+          },
+          {
+            "title": "Long exhale",
+            "text": "An exhale twice as long as the inhale helps breathing feel steadier and tension ease."
+          }
+        ],
+        "safety": [
+          "Keep the inhale gentle, not forced full, so you do not breathe too fast.",
+          "Stop if you feel tingling.",
+          "If you are often short of breath or have asthma, ask a doctor first."
+        ]
+      }
+    },
+    "seimbang": {
+      "info": {
+        "intro": "An even pattern with no breath holding: in for 5 seconds, out for 5. That is about 6 breaths a minute, a rhythm widely studied for relaxation.",
+        "steps": [
+          "Sit upright with relaxed shoulders or lie down. Place a hand on your belly to feel your breathing.",
+          "Breathe in (5 seconds): smoothly and deeply through your nose until your belly rises gently.",
+          "No hold: let the breath turn smoothly into the exhale.",
+          "Breathe out (5 seconds): slowly and evenly through your nose (or mouth) until your belly falls.",
+          "Repeat for about 3–5 minutes, or until you feel calm and focused."
+        ],
+        "benefits": [
+          {
+            "title": "Regular rhythm",
+            "text": "About 6 breaths a minute helps you breathe more regularly and feel calm and steady."
+          },
+          {
+            "title": "Comfortable for longer",
+            "text": "With no holds and equal in and out, it is not tiring. Good for meditation, work, or settling the mind day to day."
+          }
+        ],
+        "safety": [
+          "If 5 seconds feels too long or you start gasping, stop and try Relax or Pursed Lips first."
+        ]
+      }
+    }
+  }
+}

@@ -3,11 +3,13 @@ export interface WeekRowProps {
   todayIndex: number; // 0..6 (0=Senin)
 }
 
-const LABELS = ['S', 'S', 'R', 'K', 'J', 'S', 'M'];
+import { lang, tx } from './locales';
+
+const LABELS = lang === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['S', 'S', 'R', 'K', 'J', 'S', 'M'];
 
 export default function WeekRow({ week, todayIndex }: WeekRowProps) {
   return (
-    <div className="week-row" role="list" aria-label="Minggu ini">
+    <div className="week-row" role="list" aria-label={tx('Minggu ini', 'This week')}>
       {LABELS.map((label, i) => {
         const done = !!week[i];
         const isToday = i === todayIndex;
@@ -20,7 +22,7 @@ export default function WeekRow({ week, todayIndex }: WeekRowProps) {
               (done ? ' week-cell-done' : '') +
               (isToday ? ' week-cell-today' : '')
             }
-            title={`${label}${isToday ? ' (hari ini)' : ''}`}
+            title={`${label}${isToday ? tx(' (hari ini)', ' (today)') : ''}`}
           >
             <span className="week-star">{done ? '★' : ''}</span>
             <span className="week-label">{label}</span>

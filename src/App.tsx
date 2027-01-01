@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { Chime } from './chime';
 import InfoSheet from './InfoSheet';
 import ReminderButton from './ReminderButton';
-import { t } from './locales';
+import { changeLang, lang, t, tx } from './locales';
 import { canUse, setPro, usePro, useSlideFx, saveSlideFx } from './pro';
 import {
   clearSessions,
@@ -157,10 +157,10 @@ function phaseSteps(tech: Technique): { phase: BreathPhase; dur: number }[] {
 }
 
 function phaseName(p: BreathPhase): string {
-  if (p === 'INHALE') return 'Tarik';
-  if (p === 'HOLD_IN') return 'Tahan';
-  if (p === 'EXHALE') return 'Hembus';
-  if (p === 'HOLD_OUT') return 'Tahan';
+  if (p === 'INHALE') return tx('Tarik', 'In');
+  if (p === 'HOLD_IN') return tx('Tahan', 'Hold');
+  if (p === 'EXHALE') return tx('Hembus', 'Out');
+  if (p === 'HOLD_OUT') return tx('Tahan', 'Hold');
   return '';
 }
 
@@ -175,21 +175,21 @@ function nextPhaseLabel(
   if (idx < 0) return '';
   if (idx + 1 < steps.length) {
     const nx = steps[idx + 1];
-    return `Berikutnya: ${phaseName(nx.phase)} ${nx.dur} dtk${
+    return `${tx('Berikutnya', 'Next')}: ${phaseName(nx.phase)} ${nx.dur} ${tx('dtk', 'sec')}${
       nx.phase === 'EXHALE' ? ` (${exitLabel(tech.exit)})` : ''
     }`;
   }
   if (round >= totalRounds) {
-    return 'Berikutnya: Selesai';
+    return tx('Berikutnya: Selesai', 'Next: Done');
   }
   const first = steps[0];
-  return `Berikutnya: ${phaseName(first.phase)} ${first.dur} dtk`;
+  return `${tx('Berikutnya', 'Next')}: ${phaseName(first.phase)} ${first.dur} ${tx('dtk', 'sec')}`;
 }
 
 function phaseBigText(p: BreathPhase): string {
-  if (p === 'INHALE') return 'Tarik napas…';
-  if (p === 'HOLD_IN' || p === 'HOLD_OUT') return 'Tahan…';
-  if (p === 'EXHALE') return 'Hembuskan…';
+  if (p === 'INHALE') return tx('Tarik napas…', 'Breathe in…');
+  if (p === 'HOLD_IN' || p === 'HOLD_OUT') return tx('Tahan…', 'Hold…');
+  if (p === 'EXHALE') return tx('Hembuskan…', 'Breathe out…');
   return '';
 }
 
@@ -480,7 +480,7 @@ export default function App() {
       } else {
         setStage('preparing');
         setCameraError(
-          'Kamera gagal dimulai. Periksa izin kamera lalu coba lagi.'
+          tx('Kamera gagal dimulai. Periksa izin kamera lalu coba lagi.', 'Could not start the camera. Check camera permission and try again.')
         );
       }
     },
@@ -601,6 +601,14 @@ export default function App() {
       <div className="app app-carousel">
         <h1 className="carousel-title">Napas Jernih AR</h1>
         <ReminderButton />
+        <button
+          type="button"
+          className="lang-btn"
+          onClick={() => changeLang(lang === 'id' ? 'en' : 'id')}
+          aria-label={tx('Ganti ke bahasa Inggris', 'Switch to Indonesian')}
+        >
+          {lang === 'id' ? 'EN' : 'ID'}
+        </button>
         <TechniqueCarousel
           activeId={selectedId}
           onActiveChange={handleActiveTechniqueChange}
@@ -638,8 +646,11 @@ export default function App() {
           </div>
         )}
         <p className="catatan-privasi">
-          Gambar kamera diolah di perangkat Anda. Dengan memulai sesi, Anda menyetujui{' '}
-          <a href="/privasi.html">Kebijakan Privasi</a>.
+          {tx(
+            'Gambar kamera diolah di perangkat Anda. Dengan memulai sesi, Anda menyetujui',
+            'Camera images are processed on your device. By starting a session you accept the'
+          )}{' '}
+          <a href={tx('/privasi.html', '/privasi.html#en')}>{tx('Kebijakan Privasi', 'Privacy Policy')}</a>.
         </p>
         <UnlockSheet open={unlockOpen} onClose={() => setUnlockOpen(false)} />
         <InfoSheet
@@ -666,7 +677,7 @@ export default function App() {
     stage === 'breathing' &&
     breath.phase === 'EXHALE' &&
     selectedTech.exit !== 'any'
-      ? `lewat ${exitLabel(selectedTech.exit)}`
+      ? `${tx('lewat', 'through')} ${exitLabel(selectedTech.exit)}`
       : '';
 
   const nextLabel =
@@ -695,9 +706,9 @@ export default function App() {
           type="button"
           className="back-btn"
           onClick={handleBackToHome}
-          aria-label="Kembali"
+          aria-label={tx('Kembali', 'Back')}
         >
-          ← Kembali
+          ← {tx('Kembali', 'Back')}
         </button>
         <span className="session-tech-name">{selectedTech.name}</span>
       </div>
@@ -728,22 +739,22 @@ export default function App() {
               <SpeakerIcon muted={!chimeOn} />
             </button>
             {stage === 'preparing' && !cameraError && (
-              <div className="hud-facewait">Menyiapkan kamera…</div>
+              <div className="hud-facewait">{tx('Menyiapkan kamera…', 'Preparing camera…')}</div>
             )}
             {stage === 'waitingFace' && !faceWaitMsg && (
-              <div className="hud-facewait">Menyiapkan kamera…</div>
+              <div className="hud-facewait">{tx('Menyiapkan kamera…', 'Preparing camera…')}</div>
             )}
             {stage === 'waitingFace' && faceWaitMsg && (
               <div className="hud-facewait-msg">
-                Wajah belum terlihat, geser ke tengah layar
+                {tx('Wajah belum terlihat, geser ke tengah layar', 'Face not visible, move to the centre of the screen')}
               </div>
             )}
             {stage === 'preparing' && cameraError && (
-              <div className="hud-facewait-msg">Kamera gagal dimulai</div>
+              <div className="hud-facewait-msg">{tx('Kamera gagal dimulai', 'Camera failed to start')}</div>
             )}
             {(stage === 'countdown' || stage === 'breathing') && (
               <div className="hud-top-inner" aria-live="polite">
-                <div className="hud-phase">{bigPhaseText || 'Siap'}</div>
+                <div className="hud-phase">{bigPhaseText || tx('Siap', 'Ready')}</div>
                 {stage === 'breathing' && subExitText && (
                   <div className="hud-sub">{subExitText}</div>
                 )}
@@ -754,7 +765,7 @@ export default function App() {
             )}
             {stage === 'complete' && (
               <div className="hud-top-inner">
-                <div className="hud-phase">Sesi selesai!</div>
+                <div className="hud-phase">{tx('Sesi selesai!', 'Session complete!')}</div>
               </div>
             )}
           </div>
@@ -762,23 +773,23 @@ export default function App() {
           <div className="hud-bottom">
             {stage === 'breathing' && (
               <div className="hud-round-next">
-                Putaran {breath.round}/{breath.totalRounds} · {nextLabel}
+                {tx('Putaran', 'Round')} {breath.round}/{breath.totalRounds} · {nextLabel}
               </div>
             )}
             {stage === 'countdown' && (
               <div className="hud-round-next">
-                Sentuh layar untuk menyembunyikan tulisan
+                {tx('Sentuh layar untuk menyembunyikan tulisan', 'Tap the screen to hide the text')}
               </div>
             )}
             {style === 'awan' && (stage === 'countdown' || stage === 'breathing') && (
               <label className="hud-glass" onClick={(e) => e.stopPropagation()}>
-                <span>Samar</span>
+                <span>{tx('Samar', 'Faint')}</span>
                 <input
                   type="range"
                   min={0}
                   max={100}
                   value={Math.round(glass * 100)}
-                  aria-label="Ketajaman kaca"
+                  aria-label={tx('Ketajaman kaca', 'Glass strength')}
                   onChange={(e) => {
                     const v = Number(e.target.value) / 100;
                     setGlass(v);
@@ -789,10 +800,10 @@ export default function App() {
                     }
                   }}
                 />
-                <span>Tajam</span>
+                <span>{tx('Tajam', 'Sharp')}</span>
               </label>
             )}
-            <div className="hud-warning">Berhenti jika pusing.</div>
+            <div className="hud-warning">{tx('Berhenti jika pusing.', 'Stop if you feel dizzy.')}</div>
           </div>
         </div>
       </div>
@@ -806,14 +817,14 @@ export default function App() {
               className="btn-primary"
               onClick={() => void handleStartSession(selectedId)}
             >
-              Coba lagi
+              {tx('Coba lagi', 'Try again')}
             </button>
             <button
               type="button"
               className="btn-ghost"
               onClick={handleBackToHome}
             >
-              Kembali
+              {tx('Kembali', 'Back')}
             </button>
           </div>
         </div>
@@ -822,7 +833,7 @@ export default function App() {
       {stage === 'waitingFace' && faceWaitMsg && (
         <div className="session-card">
           <div className="face-wait-msg">
-            Wajah belum terlihat, geser ke tengah layar
+            {tx('Wajah belum terlihat, geser ke tengah layar', 'Face not visible, move to the centre of the screen')}
           </div>
           <div className="row-buttons">
             <button
@@ -830,7 +841,7 @@ export default function App() {
               className="btn-primary"
               onClick={handleManualStart}
             >
-              Mulai Napas
+              {tx('Mulai Napas', 'Start Breathing')}
             </button>
           </div>
         </div>
@@ -839,8 +850,8 @@ export default function App() {
       {stage === 'complete' && (
         <div className="session-card">
           <div className="phase-big">
-            Sesi selesai! {selectedTech.rounds} putaran {selectedTech.name}{' '}
-            tercapai.
+            {tx('Sesi selesai!', 'Session complete!')} {selectedTech.rounds} {tx('putaran', 'rounds of')}{' '}
+            {selectedTech.name} {tx('tercapai.', 'done.')}
           </div>
           <div className="row-buttons">
             <button
@@ -848,14 +859,14 @@ export default function App() {
               className="btn-primary"
               onClick={handleBackToHome}
             >
-              Selesai
+              {tx('Selesai', 'Done')}
             </button>
             <button
               type="button"
               className="btn-ghost"
               onClick={handleRepeatSession}
             >
-              Ulangi
+              {tx('Ulangi', 'Repeat')}
             </button>
           </div>
         </div>
@@ -906,7 +917,7 @@ export default function App() {
           onClick={handleToggleProgress}
           aria-expanded={progressOpen}
         >
-          Progres {progressOpen ? '▴' : '▾'}
+          {tx('Progres', 'Progress')} {progressOpen ? '▴' : '▾'}
         </button>
       </div>
 
@@ -916,20 +927,20 @@ export default function App() {
           <div className="progress-numbers">
             <div className="progress-num">
               <div className="progress-num-val">{stats.sessionsToday}</div>
-              <div className="progress-num-label">Sesi Hari Ini</div>
+              <div className="progress-num-label">{tx('Sesi Hari Ini', 'Sessions Today')}</div>
             </div>
             <div className="progress-num">
               <div className="progress-num-val">{stats.streak}</div>
-              <div className="progress-num-label">Beruntun</div>
+              <div className="progress-num-label">{tx('Beruntun', 'Day Streak')}</div>
             </div>
             <div className="progress-num">
               <div className="progress-num-val">{stats.totalMinutes}</div>
-              <div className="progress-num-label">Total Menit</div>
+              <div className="progress-num-label">{tx('Total Menit', 'Total Minutes')}</div>
             </div>
           </div>
-          <div className="progress-list-title">10 Sesi Terakhir</div>
+          <div className="progress-list-title">{tx('10 Sesi Terakhir', 'Last 10 Sessions')}</div>
           {stats.sessions.length === 0 ? (
-            <div className="progress-empty">Belum ada sesi.</div>
+            <div className="progress-empty">{tx('Belum ada sesi.', 'No sessions yet.')}</div>
           ) : (
             <ul className="progress-list">
               {stats.sessions.slice(0, 10).map((s) => {
@@ -957,7 +968,7 @@ export default function App() {
           {confirmClear ? (
             <div className="progress-confirm">
               <span className="progress-confirm-text">
-                Hapus semua riwayat sesi? Tindakan ini tidak bisa dibatalkan.
+                {tx('Hapus semua riwayat sesi? Tindakan ini tidak bisa dibatalkan.', 'Delete all session history? This cannot be undone.')}
               </span>
               <div className="progress-actions">
                 <button
@@ -965,14 +976,14 @@ export default function App() {
                   className="btn-ghost"
                   onClick={() => setConfirmClear(false)}
                 >
-                  Batal
+                  {tx('Batal', 'Cancel')}
                 </button>
                 <button
                   type="button"
                   className="btn-danger"
                   onClick={handleConfirmClear}
                 >
-                  Ya, hapus
+                  {tx('Ya, hapus', 'Yes, delete')}
                 </button>
               </div>
             </div>
@@ -983,14 +994,14 @@ export default function App() {
                 className="btn-primary"
                 onClick={handleExport}
               >
-                Ekspor riwayat
+                {tx('Ekspor riwayat', 'Export history')}
               </button>
               <button
                 type="button"
                 className="btn-danger"
                 onClick={() => setConfirmClear(true)}
               >
-                Hapus riwayat
+                {tx('Hapus riwayat', 'Delete history')}
               </button>
             </div>
           )}
