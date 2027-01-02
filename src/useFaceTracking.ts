@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback, type RefObject } from 'react';
 import { BreathSmoke, type BreathInput } from './breathSmoke';
+import { gambarPanahPerut } from './panahPerut';
 import { BreathSmokeSoft } from './breathSmokeSoft';
 import { BreathSmokeFlow } from './breathSmokeFlow';
 import { BreathPulse } from './breathPulse';
@@ -44,7 +45,8 @@ export function useFaceTracking(
   onStopTimer?: () => void,
   smokeFlow: SmokeFlow = 'siklus',
   cycle?: Durations,
-  glass = 0.55
+  glass = 0.55,
+  panahPerut = false
 ) {
   const [debug, setDebug] = useState<TrackingDebug>({
     fps: 0,
@@ -83,6 +85,8 @@ export function useFaceTracking(
   smokeFlowRef.current = smokeFlow;
 
   const mouthOpenRef = useRef(false);
+  const panahRef = useRef(panahPerut);
+  panahRef.current = panahPerut;
   const showPointsRef = useRef(showPoints);
   showPointsRef.current = showPoints;
 
@@ -344,6 +348,13 @@ export function useFaceTracking(
         smoke.hidePool = false;
         smoke.update(dtDetik, input);
         smoke.draw(ctx);
+      }
+
+      if (panahRef.current && face) {
+        const skala = Math.max(canvas.clientWidth / W, canvas.clientHeight / H) || 1;
+        const tinggiTampak = Math.min(H, canvas.clientHeight / skala || H);
+        const t = breathRef.current;
+        gambarPanahPerut(ctx, face, (H + tinggiTampak) / 2 - tinggiTampak * 0.15, t.phase, t.phaseSec, t.sisa);
       }
 
       if (starsRef.current) {

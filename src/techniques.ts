@@ -25,7 +25,7 @@ export interface Technique {
   durations: Durations;
 }
 
-export const TECHNIQUES: Technique[] = [
+const DASAR: Technique[] = [
   {
     id: 'santai',
     name: tx('Santai', 'Relax'),
@@ -103,6 +103,27 @@ export const TECHNIQUES: Technique[] = [
   },
 ];
 
+/** Mode uji: hanya tampil dengan ?debug=1 */
+const NAPAS_PERUT: Technique = {
+  id: 'perut',
+  name: tx('Napas Perut', 'Belly Breathing'),
+  pattern: '5-2-5',
+  tagline: tx('Rasakan napas sampai ke perut', 'Feel the breath in your belly'),
+  context: tx('Duduk santai', 'Sit comfortably'),
+  accent: '#3E9C8F',
+  hue: 0,
+  bg: '#EAF5F3',
+  tip: tx('Letakkan tangan di perut, rasakan naik turun.', 'Rest a hand on your belly and feel it move.'),
+  rounds: 5,
+  exit: 'nose',
+  durations: { INHALE: 5, HOLD_IN: 2, EXHALE: 5, HOLD_OUT: 0 },
+};
+
+const MODE_UJI =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === '1';
+
+export const TECHNIQUES: Technique[] = MODE_UJI ? [...DASAR, NAPAS_PERUT] : DASAR;
+
 export function exitLabel(exit: Exit): string {
   if (exit === 'mouth') return tx('mulut', 'mouth');
   if (exit === 'nose') return tx('hidung', 'nose');
@@ -110,7 +131,7 @@ export function exitLabel(exit: Exit): string {
 }
 
 export function techniqueById(id: string): Technique {
-  return TECHNIQUES.find((t) => t.id === id) ?? TECHNIQUES[0];
+  return [...DASAR, NAPAS_PERUT].find((t) => t.id === id) ?? DASAR[0];
 }
 
 export function techniqueMinutes(t: Technique): number {

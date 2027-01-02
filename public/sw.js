@@ -1,6 +1,6 @@
 // Service worker Napas Jernih AR: aplikasi bisa dibuka tanpa internet setelah
 // kunjungan pertama yang berhasil. Naikkan VERSION bila isi daftar PRECACHE berubah.
-const VERSION = 'nj-v4';
+const VERSION = 'nj-v5';
 const CACHE = VERSION;
 
 const PRECACHE = [

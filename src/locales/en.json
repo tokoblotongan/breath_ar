@@ -206,6 +206,27 @@
           "If 5 seconds feels too long or you start gasping, stop and try Relax or Pursed Lips first."
         ]
       }
+    },
+    "perut": {
+      "info": {
+        "intro": "Practise noticing your breath all the way down to your belly, sitting comfortably.",
+        "steps": [
+          "Sit cross-legged or on a chair, comfortably upright.",
+          "Rest one hand on your belly.",
+          "Breathe in through your nose for 5 seconds and feel your belly rise.",
+          "Hold gently for 2 seconds, without pushing.",
+          "Breathe out through your nose for 5 seconds and feel your belly fall."
+        ],
+        "benefits": [
+          {
+            "title": "Breath awareness",
+            "text": "Your hand and the arrow help you focus on your belly."
+          }
+        ],
+        "safety": [
+          "Do not press or push your belly. Let it move naturally."
+        ]
+      }
     }
   }
 }

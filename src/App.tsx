@@ -356,7 +356,8 @@ export default function App() {
     stopBreathTimer,
     debugModeRef.current ? smokeFlow : 'siklus',
     selectedTech.durations,
-    glass
+    glass,
+    selectedTech.id === 'perut'
   );
 
   // Petunjuk hidung/mulut: sampai pengguna pernah melewati satu putaran
@@ -690,6 +691,15 @@ export default function App() {
       ? `${tx('lewat', 'through')} ${exitLabel(selectedTech.exit)}`
       : '';
 
+  const teksPerut =
+    stage !== 'breathing' || selectedTech.id !== 'perut'
+      ? ''
+      : breath.phase === 'INHALE'
+      ? tx('rasakan perut mengembang', 'feel your belly rise')
+      : breath.phase === 'EXHALE'
+      ? tx('rasakan perut mengempis', 'feel your belly fall')
+      : tx('santai, jangan ditekan', 'relax, do not push');
+
   const nextLabel =
     stage === 'breathing'
       ? nextPhaseLabel(
@@ -765,8 +775,8 @@ export default function App() {
             {(stage === 'countdown' || stage === 'breathing') && (
               <div className="hud-top-inner" aria-live="polite">
                 <div className="hud-phase">{bigPhaseText || tx('Siap', 'Ready')}</div>
-                {stage === 'breathing' && subExitText && (
-                  <div className="hud-sub">{subExitText}</div>
+                {stage === 'breathing' && (teksPerut || subExitText) && (
+                  <div className="hud-sub">{teksPerut || subExitText}</div>
                 )}
                 {countdownNumber !== null && (
                   <div className="hud-count">{countdownNumber}</div>

@@ -206,6 +206,27 @@
           "Jika 5 detik terasa terlalu panjang atau napas jadi terengah, berhenti dan coba Santai atau Bibir Mengerucut dulu."
         ]
       }
+    },
+    "perut": {
+      "info": {
+        "intro": "Latihan memperhatikan napas sampai ke perut, sambil duduk santai.",
+        "steps": [
+          "Duduk bersila atau di kursi dengan punggung nyaman tegak.",
+          "Letakkan satu tangan di perut.",
+          "Tarik napas lewat hidung 5 detik, rasakan perut mengembang.",
+          "Tahan santai 2 detik, tanpa menekan.",
+          "Hembuskan lewat hidung 5 detik, rasakan perut mengempis."
+        ],
+        "benefits": [
+          {
+            "title": "Lebih sadar napas",
+            "text": "Tangan dan panah membantu memusatkan perhatian ke perut."
+          }
+        ],
+        "safety": [
+          "Jangan menekan atau mendorong perut. Biarkan bergerak alami."
+        ]
+      }
     }
   }
 }

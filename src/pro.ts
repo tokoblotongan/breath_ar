@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-export const FREE_IDS: readonly string[] = ['santai'];
+export const FREE_IDS: readonly string[] = ['santai', 'perut']; // 'perut' hanya tampil di mode uji
 export const PRICE_LABEL = 'Rp19.000';
 
 export type SlideFx = 'pita' | 'asap';

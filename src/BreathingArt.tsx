@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BreathBackOverlay, BreathFrontOverlay } from './BreathOverlay';
+import PerutArt from './PerutArt';
 import PhaseIcon from './PhaseIcon';
 import { useSlideFx } from './pro';
 import SlideSmokeCanvas from './SlideSmokeCanvas';
@@ -41,6 +42,14 @@ export default function BreathingArt({ technique, running = true }: Props) {
   const useHue = imgStage === 'fallback';
   const src =
     imgStage === 'primary' && technique.image ? technique.image : fallback;
+
+  if (technique.id === 'perut') {
+    return (
+      <div className="breathing-art">
+        <PerutArt running={!reduced && running} />
+      </div>
+    );
+  }
 
   if (imgStage === 'missing') {
     return (
