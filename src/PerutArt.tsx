@@ -11,11 +11,17 @@ const SIKLUS = TARIK + TAHAN + HEMBUS;
 const X = 399;
 const HIDUNG_Y = 212;
 const ATAS = 322;
-const BAWAH = 502;
+const BAWAH = 512; // ujung panah menyentuh titik pusar
 const PUSAR_Y = 526;
 const PENDEK = 0.15;
 
-const JUMLAH = 15; // butir aliran per lubang hidung
+const JUMLAH = 44; // gumpalan udara per lubang hidung
+
+/** Angka acak tetap per butir, supaya bentuk hembusan alami tapi tidak berkedip. */
+const acak = (n: number) => {
+  const v = Math.sin(n * 127.1) * 43758.5453;
+  return v - Math.floor(v);
+};
 const BIRU = [79, 184, 240];
 const EMAS = [255, 213, 119];
 
@@ -33,26 +39,32 @@ function gambar(svg: SVGSVGElement, detik: number): void {
   const tahan = !tarik && s < TARIK + TAHAN;
   const lewat = tarik ? s : tahan ? s - TARIK : s - TARIK - TAHAN;
 
-  // Aliran udara: masuk hidung saat tarik, keluar saat hembus, tidak ada saat tahan
+  // Aliran udara: masuk hidung saat tarik, berhembus keluar saat hembus, tidak ada saat tahan
   svg.querySelectorAll<SVGCircleElement>('.butir').forEach((el) => {
     const sisi = Number(el.dataset.sisi);
     const i = Number(el.dataset.i);
     let alpha = 0;
     if (!tahan) {
       const lama = tarik ? TARIK : HEMBUS;
-      const tempuh = 1.6;
+      const tempuh = tarik ? 1.9 : 2.3; // detik dari ujung ke ujung
       const u = (lewat - (i * tempuh) / JUMLAH) / tempuh;
       if (u >= 0) {
         const t = u % 1;
-        const hidungX = X + sisi * 9;
-        const luarX = X + sisi * (tarik ? 132 : 112);
-        const luarY = tarik ? 262 : 300;
-        const k = tarik ? 1 - halus(t) : t; // 0 = di hidung, 1 = di luar
-        el.setAttribute('cx', String(bezier(hidungX, X + sisi * 48, luarX, k)));
-        el.setAttribute('cy', String(bezier(HIDUNG_Y, HIDUNG_Y + 44, luarY, k)));
-        el.setAttribute('r', String(7 + 17 * k));
-        const ujung = Math.min(1, (lama - lewat) / 0.5);
-        alpha = Math.sin(Math.PI * Math.min(0.97, t * 0.9 + 0.05)) * ujung;
+        const a1 = acak(i + sisi * 31);
+        const a2 = acak(i * 3 + sisi * 7);
+        // k: 0 = di hidung, 1 = ujung luar. Hembus cepat di awal lalu melambat.
+        const k = tarik ? 1 - t * t * (1.6 - 0.6 * t) : 1 - (1 - t) * (1 - t);
+        const luarX = X + sisi * (tarik ? 175 : 165);
+        const luarY = tarik ? 232 : 322;
+        const kendaliX = X + sisi * (tarik ? 74 : 52);
+        const kendaliY = tarik ? 268 : 268;
+        const gelombang = Math.sin(k * 8 - detik * 3.2 + sisi) * 11 * k;
+        const sebar = (a1 - 0.5) * 34 * k;
+        el.setAttribute('cx', String(bezier(X + sisi * 9, kendaliX, luarX, k) + sisi * sebar * 0.5));
+        el.setAttribute('cy', String(bezier(HIDUNG_Y, kendaliY, luarY, k) + gelombang + sebar));
+        el.setAttribute('r', String(4 + (20 + 16 * a2) * k));
+        const ujung = Math.min(1, (lama - lewat) / 0.7);
+        alpha = Math.min(1, t * 8) * Math.pow(1 - k, 0.55) * (0.55 + 0.4 * a2) * ujung;
       }
     }
     el.setAttribute('opacity', String(alpha));
@@ -63,7 +75,7 @@ function gambar(svg: SVGSVGElement, detik: number): void {
   let kuning = 0;
   if (tahan) {
     kuning = halus((lewat - 0.4) / 0.8);
-    panjang = PENDEK + (1 - PENDEK) * halus((lewat - 0.6) / (TAHAN - 0.6));
+    panjang = PENDEK + (1 - PENDEK) * halus((lewat - 0.5) / (TAHAN - 1.3));
   } else if (!tarik) {
     const maju = halus(lewat / HEMBUS);
     panjang = 1 - (1 - PENDEK) * maju;
@@ -71,9 +83,12 @@ function gambar(svg: SVGSVGElement, detik: number): void {
   }
   const ujung = ATAS + (BAWAH - ATAS) * panjang;
   const warna = `rgb(${BIRU.map((c, i) => Math.round(c + (EMAS[i] - c) * kuning)).join(',')})`;
-  const panah = svg.querySelector('.panah');
-  panah?.setAttribute('d', `M${X - 7} ${ATAS}H${X + 7}V${ujung - 22}H${X + 24}L${X} ${ujung + 6}L${X - 24} ${ujung - 22}H${X - 7}Z`);
-  panah?.setAttribute('fill', warna);
+  // Garis cahaya lembut dengan ujung panah kecil
+  const bentuk = `M${X} ${ATAS}V${ujung}M${X - 17} ${ujung - 19}L${X} ${ujung}L${X + 17} ${ujung - 19}`;
+  svg.querySelectorAll('.panah').forEach((el) => {
+    el.setAttribute('d', bentuk);
+    el.setAttribute('stroke', warna);
+  });
 
   // Perut: cahaya membesar saat panah sampai, cincin berdenyut di pusar
   const isi = (panjang - PENDEK) / (1 - PENDEK);
@@ -111,9 +126,9 @@ export default function PerutArt({ running }: { running: boolean }) {
     <svg ref={ref} className="perut-art" viewBox="50 55 700 700" aria-hidden="true">
       <defs>
         <radialGradient id="perut-udara">
-          <stop offset="0%" stopColor="#4fb8f0" stopOpacity="0.95" />
-          <stop offset="60%" stopColor="#7fcdf5" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#b9e4fb" stopOpacity="0" />
+          <stop offset="0%" stopColor="#46b4f0" stopOpacity="0.92" />
+          <stop offset="55%" stopColor="#80cdf7" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#c4e9fd" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="perut-cahaya">
           <stop offset="0%" stopColor="#ffe3a1" stopOpacity="0.95" />
@@ -124,7 +139,10 @@ export default function PerutArt({ running }: { running: boolean }) {
       <circle className="cahaya" cx={X} cy={PUSAR_Y} r="30" fill="url(#perut-cahaya)" />
       <circle className="cincin" cx={X} cy={PUSAR_Y} r="18" fill="none" stroke="#ffd577" strokeWidth="5" opacity="0" />
       <circle cx={X} cy={PUSAR_Y} r="8" fill="#5e3f5c" stroke="#fff" strokeWidth="3" />
-      <path className="panah" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path className="panah" strokeWidth="24" opacity="0.28" />
+        <path className="panah" strokeWidth="8" />
+      </g>
       {[-1, 1].map((sisi) =>
         Array.from({ length: JUMLAH }, (_, i) => (
           <circle key={`${sisi}-${i}`} className="butir" data-sisi={sisi} data-i={i} fill="url(#perut-udara)" opacity="0" />

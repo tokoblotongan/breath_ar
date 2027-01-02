@@ -5,6 +5,7 @@
 .carousel-track[data-technique='4-7-8'] { --g: 123, 97, 255; }
 .carousel-track[data-technique='bibir-mengerucut'] { --g: 242, 140, 94; }
 .carousel-track[data-technique='seimbang'] { --g: 56, 178, 172; }
+.carousel-track[data-technique='perut'] { --g: 200, 82, 122; }
 
 .carousel-track,
 .carousel-track[data-technique] {

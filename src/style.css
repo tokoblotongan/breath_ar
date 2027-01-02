@@ -90,6 +90,11 @@ body {
   box-shadow: 0 0 24px rgba(139, 92, 246, 0.24), 0 8px 30px rgba(139, 92, 246, 0.13);
 }
 
+.carousel-track[data-technique='perut'] {
+  border-color: rgba(200, 82, 122, 0.35);
+  box-shadow: 0 0 24px rgba(200, 82, 122, 0.25), 0 8px 30px rgba(200, 82, 122, 0.14);
+}
+
 .carousel-track::-webkit-scrollbar {
   display: none;
 }
