@@ -1,11 +1,13 @@
 .perut-art { position: absolute; inset: 0; width: 100%; height: 100%; }
-.perut-art .g { animation: 12s linear infinite; }
-.perut-art.diam .g { animation-play-state: paused; animation-delay: -6s; }
-@keyframes pa-batang { 0% { transform: scaleY(.12); opacity: 1 } 41.7%, 58.3% { transform: scaleY(1); opacity: 1 } 100% { transform: scaleY(.12); opacity: .25 } }
-@keyframes pa-ujung { 0% { transform: translateY(-66px); opacity: 1 } 41.7%, 58.3% { transform: translateY(0); opacity: 1 } 100% { transform: translateY(-66px); opacity: .25 } }
-@keyframes pa-cincin { 0%, 41% { opacity: 0; transform: scale(.5) } 43% { opacity: 1; transform: scale(.8) } 50% { opacity: 0; transform: scale(2) } 51% { opacity: 1; transform: scale(.8) } 58% { opacity: 0; transform: scale(2) } 100% { opacity: 0 } }
-@keyframes pa-perut { 0% { transform: scale(.55) } 41.7%, 58.3% { transform: scale(1.2) } 100% { transform: scale(.55) } }
-@keyframes pa-masuk-kiri { 0% { transform: translate(-42px, 28px); opacity: 0 } 8%, 36% { opacity: 1 } 41.7%, 100% { transform: translate(0, 0); opacity: 0 } }
-@keyframes pa-masuk-kanan { 0% { transform: translate(42px, 28px); opacity: 0 } 8%, 36% { opacity: 1 } 41.7%, 100% { transform: translate(0, 0); opacity: 0 } }
-@keyframes pa-keluar-kiri { 0%, 58.3% { transform: translate(0, 0); opacity: 0 } 65% { opacity: 1 } 100% { transform: translate(-48px, 34px); opacity: 0 } }
-@keyframes pa-keluar-kanan { 0%, 58.3% { transform: translate(0, 0); opacity: 0 } 65% { opacity: 1 } 100% { transform: translate(48px, 34px); opacity: 0 } }
+.perut-art .g { animation: 13s linear infinite; }
+.perut-art.diam .g { animation-play-state: paused; animation-delay: -8s; }
+/* 0-38% tarik, 38-62% tahan, 62-100% hembus */
+@keyframes pa-warna { 0%, 40% { fill: #5cc0ff } 47%, 64% { fill: #ffd577 } 92%, 100% { fill: #5cc0ff } }
+@keyframes pa-batang { 0%, 40% { transform: scaleY(.15) } 61.5% { transform: scaleY(1) } 100% { transform: scaleY(.15) } }
+@keyframes pa-ujung { 0%, 40% { transform: translateY(-64px) } 61.5% { transform: translateY(0) } 100% { transform: translateY(-64px) } }
+@keyframes pa-cincin { 0%, 54% { opacity: 0; transform: scale(.5) } 56% { opacity: 1; transform: scale(.8) } 63% { opacity: 0; transform: scale(2) } 100% { opacity: 0 } }
+@keyframes pa-perut { 0%, 40% { transform: scale(.55) } 61.5% { transform: scale(1.2) } 100% { transform: scale(.55) } }
+@keyframes pa-masuk-kiri { 0% { transform: translate(-42px, 28px); opacity: 0 } 7%, 33% { opacity: 1 } 38.5%, 100% { transform: translate(0, 0); opacity: 0 } }
+@keyframes pa-masuk-kanan { 0% { transform: translate(42px, 28px); opacity: 0 } 7%, 33% { opacity: 1 } 38.5%, 100% { transform: translate(0, 0); opacity: 0 } }
+@keyframes pa-keluar-kiri { 0%, 61.5% { transform: translate(0, 0); opacity: 0 } 68% { opacity: 1 } 100% { transform: translate(-48px, 34px); opacity: 0 } }
+@keyframes pa-keluar-kanan { 0%, 61.5% { transform: translate(0, 0); opacity: 0 } 68% { opacity: 1 } 100% { transform: translate(48px, 34px); opacity: 0 } }

@@ -107,7 +107,7 @@ const DASAR: Technique[] = [
 const NAPAS_PERUT: Technique = {
   id: 'perut',
   name: tx('Napas Perut', 'Belly Breathing'),
-  pattern: '5-2-5',
+  pattern: '5-3-5',
   tagline: tx('Rasakan napas sampai ke perut', 'Feel the breath in your belly'),
   context: tx('Duduk santai', 'Sit comfortably'),
   accent: '#3E9C8F',
@@ -116,7 +116,7 @@ const NAPAS_PERUT: Technique = {
   tip: tx('Letakkan tangan di perut, rasakan naik turun.', 'Rest a hand on your belly and feel it move.'),
   rounds: 5,
   exit: 'nose',
-  durations: { INHALE: 5, HOLD_IN: 2, EXHALE: 5, HOLD_OUT: 0 },
+  durations: { INHALE: 5, HOLD_IN: 3, EXHALE: 5, HOLD_OUT: 0 },
 };
 
 const MODE_UJI =

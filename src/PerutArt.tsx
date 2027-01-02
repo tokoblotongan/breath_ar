@@ -25,8 +25,8 @@ export default function PerutArt({ running }: { running: boolean }) {
       <path d="M155 146C148 98 232 98 225 146C218 128 204 120 190 124C174 120 162 130 155 146Z" fill="#2f3a5c" />
       <path d="M171 143q6 4 12 0M197 143q6 4 12 0M190 147v12M184 160q6 3 12 0M182 170q8 3 16 0" fill="none" stroke="#2f3a5c" strokeWidth="2" strokeLinecap="round" />
       <ellipse className="g" cx="190" cy="305" rx="30" ry="28" fill="#ffd577" opacity="0.4" style={{ transformOrigin: '190px 305px', animationName: 'pa-perut' }} />
-      <rect className="g" x="186" y="208" width="8" height="70" rx="4" fill="#ffd577" style={{ transformOrigin: '190px 208px', animationName: 'pa-batang' }} />
-      <path className="g" d="M176 274L190 296L204 274Z" fill="#ffd577" style={{ animationName: 'pa-ujung' }} />
+      <rect className="g warna" x="186" y="208" width="8" height="70" rx="4" fill="#5cc0ff" style={{ transformOrigin: '190px 208px', animationName: 'pa-batang, pa-warna' }} />
+      <path className="g warna" d="M176 274L190 296L204 274Z" fill="#5cc0ff" style={{ animationName: 'pa-ujung, pa-warna' }} />
       <circle cx="190" cy="305" r="5" fill="#2f3a5c" />
       <circle className="g" cx="190" cy="305" r="16" fill="none" stroke="#f0a830" strokeWidth="3" opacity="0" style={{ transformOrigin: '190px 305px', animationName: 'pa-cincin' }} />
       <g fill="#3fa7e0">

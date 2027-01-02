@@ -114,11 +114,12 @@ export function useFaceTracking(
 
   const getSmoke = useCallback(() => {
     if (!smokeRef.current) {
-      const isAwan = styleRef.current === 'awan';
+      const isAwan = styleRef.current === 'awan' && !panahRef.current;
       const colors = isAwan ? [accentRef.current, '#ffffff'] : themeColorsRef.current;
       const soft = smokeFxRef.current === 'halus';
       // Alur alternatif hanya berlaku untuk gaya Asap.
-      const flow = isAwan ? 'siklus' : smokeFlowRef.current;
+      // Napas Perut selalu: masuk hidung, keluar hidung, tanpa kumpulan di atas kepala
+      const flow = panahRef.current ? 'slide' : isAwan ? 'siklus' : smokeFlowRef.current;
       const smoke: BreathSmoke =
         flow !== 'siklus'
           ? new BreathSmokeFlow(flow, soft, colors)
@@ -162,7 +163,7 @@ export function useFaceTracking(
       smokeRef.current = null;
     }
     // dibuat ulang lazily oleh getSmoke() pada frame berikutnya
-  }, [smokeFx, smokeFlow]);
+  }, [smokeFx, smokeFlow, panahPerut]);
 
   // Alur B/C hanya untuk gaya Asap: buat ulang bila gaya diganti saat alur itu aktif
   useEffect(() => {
@@ -333,7 +334,23 @@ export function useFaceTracking(
       };
 
       const smoke = getSmoke();
-      if (styleRef.current === 'awan') {
+      if (panahRef.current) {
+        // Bergantian: aliran udara hanya saat tarik dan hembus, memudar saat tahan
+        const t = breathRef.current;
+        const lewat = t.phaseSec - t.sisa;
+        const tahan = phase === 'HOLD_IN';
+        const terang = tahan ? Math.max(0, 1 - lewat / 0.6) : 1;
+        smoke.update(dtDetik, input);
+        if (terang > 0) {
+          if (smoke instanceof BreathSmokeFlow) {
+            smoke.redup = terang;
+            smoke.tanpaCincin = true;
+          }
+          smoke.draw(ctx);
+        } else {
+          smoke.clear();
+        }
+      } else if (styleRef.current === 'awan') {
         const pulse = getPulse();
         smoke.hidePool = true;
         pulse.setFrame(W, H, canvas.clientWidth, canvas.clientHeight);

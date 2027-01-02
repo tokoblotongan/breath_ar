@@ -698,7 +698,7 @@ export default function App() {
       ? tx('rasakan perut mengembang', 'feel your belly rise')
       : breath.phase === 'EXHALE'
       ? tx('rasakan perut mengempis', 'feel your belly fall')
-      : tx('santai, jangan ditekan', 'relax, do not push');
+      : tx('arahkan ke perut, santai saja', 'guide it to your belly, gently');
 
   const nextLabel =
     stage === 'breathing'
@@ -895,7 +895,7 @@ export default function App() {
         </div>
       )}
 
-      <StyleColorPanel
+      {selectedTech.id !== 'perut' && <StyleColorPanel
         smokeStyle={style}
         onSmokeStyleChange={setStyle}
         smokeTheme={theme.id}
@@ -918,7 +918,7 @@ export default function App() {
               }
             : undefined
         }
-      />
+      />}
 
       {debugModeRef.current && (
         <div className="session-card">

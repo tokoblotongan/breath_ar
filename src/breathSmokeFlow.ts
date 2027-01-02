@@ -30,6 +30,9 @@ export class BreathSmokeFlow extends BreathSmoke {
   private rate = 0;
   private last: BreathInput | null = null;
   private viewH = 0;
+  /** 0..1: pengali kejelasan (dipakai Napas Perut saat tahan) */
+  redup = 1;
+  tanpaCincin = false;
 
   constructor(flow: AltFlow, soft: boolean, colors: string[]) {
     super(colors);
@@ -215,7 +218,7 @@ export class BreathSmokeFlow extends BreathSmoke {
     ctx.save();
     for (const p of this.list) {
       if (p.alpha < 0.004) continue;
-      ctx.globalAlpha = Math.min(1, p.alpha);
+      ctx.globalAlpha = Math.min(1, p.alpha) * this.redup;
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
@@ -223,7 +226,7 @@ export class BreathSmokeFlow extends BreathSmoke {
       ctx.restore();
     }
     // Cincin tenang di dada saat menahan napas (sama seperti alur A).
-    if (input.phase === 'HOLD_IN') {
+    if (input.phase === 'HOLD_IN' && this.redup === 1 && !this.tanpaCincin) {
       const { chin, width } = input.face;
       const y = Math.min(ctx.canvas.height - width * 0.3, chin.y + width * 0.6);
       const beat = this.clock % 1;

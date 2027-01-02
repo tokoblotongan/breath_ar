@@ -1,8 +1,19 @@
 import type { BreathInput, Phase } from './breathSmoke';
 
-const EMAS = '#ffd577';
+const BIRU = [92, 192, 255];
+const EMAS = [255, 213, 119];
+const PENDEK = 0.15;
 
-/** Panah dari bawah dagu ke arah pusar: memanjang saat tarik, berdenyut saat tahan, naik memudar saat hembus. */
+const halus = (v: number) => {
+  const t = Math.min(1, Math.max(0, v));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * Panah dari bawah dagu ke arah pusar, satu langkah demi satu langkah:
+ * tarik = pendek biru (diam), tahan = berubah kuning lalu memanjang,
+ * hembus = memendek pelan dan kembali biru.
+ */
 export function gambarPanahPerut(
   ctx: CanvasRenderingContext2D,
   face: NonNullable<BreathInput['face']>,
@@ -12,20 +23,31 @@ export function gambarPanahPerut(
   sisa: number
 ): void {
   if (phase === 'IDLE' || phaseSec <= 0) return;
-  const maju = Math.min(1, Math.max(0, 1 - sisa / phaseSec));
+  const lewat = Math.max(0, phaseSec - sisa);
+  let panjang = PENDEK;
+  let kuning = 0;
+  if (phase === 'HOLD_IN') {
+    kuning = halus((lewat - 0.4) / 0.8); // mulai setelah aliran di hidung memudar
+    panjang = PENDEK + (1 - PENDEK) * halus((lewat - 0.6) / (phaseSec - 0.6));
+  } else if (phase === 'EXHALE') {
+    const maju = halus(lewat / phaseSec);
+    panjang = 1 - (1 - PENDEK) * maju;
+    kuning = 1 - maju;
+  }
+
   const w = face.width;
   const x = face.chin.x;
   let atas = face.chin.y + w * 0.35;
   const bawah = Math.min(atas + w * 1.6, batasBawah);
   atas = Math.min(atas, bawah - w * 0.7); // wajah terlalu rendah: tetap terlihat
-  const panjang = phase === 'INHALE' ? 0.15 + 0.85 * maju : phase === 'EXHALE' ? 1 - 0.85 * maju : 1;
   const ujung = atas + (bawah - atas) * panjang;
   const kepala = w * 0.17;
+  const warna = `rgb(${BIRU.map((c, i) => Math.round(c + (EMAS[i] - c) * kuning)).join(',')})`;
 
   ctx.save();
-  ctx.globalAlpha = phase === 'EXHALE' ? 0.95 - 0.7 * maju : 0.95;
-  ctx.fillStyle = EMAS;
-  ctx.strokeStyle = EMAS;
+  ctx.globalAlpha = 0.95;
+  ctx.fillStyle = warna;
+  ctx.strokeStyle = warna;
   ctx.lineCap = 'round';
   ctx.lineWidth = w * 0.06;
   ctx.beginPath();
@@ -39,8 +61,9 @@ export function gambarPanahPerut(
   ctx.closePath();
   ctx.fill();
 
-  if (phase === 'HOLD_IN' || phase === 'HOLD_OUT') {
-    const denyut = (phaseSec - sisa) % 1;
+  // Denyut di ujung setelah panah sampai
+  if (phase === 'HOLD_IN' && panjang > 0.9) {
+    const denyut = lewat % 1;
     ctx.globalAlpha = 1 - denyut;
     ctx.lineWidth = w * 0.035;
     ctx.beginPath();
